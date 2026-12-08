@@ -143,3 +143,4 @@ dialog.confirm .confirm-actions { margin: 15px -15px 0; padding: 15px 15px 0; bo
 .jumbotron p.small { font-size: 14px; }
 /* the Features page: room between the PACKET/P table and the RadioFoundry heading */
 .page-features .section + .section + .section { margin-top: 40px; }
+.modes-panel { margin-top: 30px; }
