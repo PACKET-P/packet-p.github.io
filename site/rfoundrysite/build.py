@@ -442,17 +442,6 @@ class Site:
 			return
 		self.shots.use(b["gallery"], frame_w * geometry["screen_pct"]["width"] / 100)
 
-	def variant_cards(self, lang):
-		out = []
-		for v in self.variants:
-			out.append(self.tpl.partial("variant_card", {
-				"id": v["id"], "title": self.vtitle(lang, v), "summary": self.vsummary(lang, v),
-				"off": ", ".join(self.ftitle(lang, self.fmap[o["name"]]) for o in v["off"])
-				or self.t(lang, "variant.nothing_off")}, lang))
-		out.append(self.tpl.partial("variant_custom_card", {"title": self.t(lang, "variant.custom_title"),
-			"text": self.t(lang, "variant.custom_text")}, lang))
-		return "".join(out)
-
 	def state_cell(self, lang, state):
 		return '<td class="st st-%s"><span aria-hidden="true">%s</span><span class="sr">%s</span></td>' % (
 			state, {"on": "●", "off": "○", "nw": "…", "na": "✕"}[state], html.escape(self.t(lang, "state." + state)))
@@ -488,7 +477,7 @@ class Site:
 			groups.append('<tbody><tr class="group"><th colspan="%d" scope="rowgroup" id="%s">%s</th></tr>%s</tbody>'
 				      % (len(self.boards) + 1, docsmod.slug(g), html.escape(self.group_title(lang, g)),
 					 "".join(rows)))
-		ctx = {"board_head": bhead, "groups": "".join(groups), "variants": self.variant_cards(lang),
+		ctx = {"board_head": bhead, "groups": "".join(groups),
 		       "toc": "".join('<a href="#%s">%s</a>' % (docsmod.slug(g), html.escape(self.group_title(lang, g)))
 				      for g in self.groups if g not in BENCH_ONLY)}
 		self.page(lang, "features/index.html", self.t(lang, "features.title"),

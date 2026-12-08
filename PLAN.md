@@ -20,7 +20,7 @@ The plan is DM32-packet's `docs/SITE-PLAN.md` (steps 1-7). This file tracks wher
   (its own `make print-features` doesn't pass `build.sh`'s CONFIG), so the manifest's `features` equal
   `source/repo.json`'s `config.full` and the installer matches the release. Publish the `.bin`, `.json` and
   `SHA256SUMS` as GitHub release assets; the Pages workflow downloads them into `--firmware`.
-- **Features page** (step 4): only what the build has, packet group first; no variant cards (one build, no Custom);
+- **Features page** (step 4): only what the build has, packet group first (the Build Versions cards are gone, 2026-12-08);
   hide `DMR`-only rows we turned off? Decide with the user.
 - **Install page** (steps 4-5): with one build the build step has nothing to choose; skip it. Task descriptions
   and "Practice…" links still say RadioFoundry. Real `list-group` markup for the task picker.
