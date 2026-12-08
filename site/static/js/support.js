@@ -19,7 +19,7 @@ const FAMILY = ["STM32F4", "HR_C7000"];
 // data: {site, browser, at (Date), version (VERSION kv), chip (Link.chip(), or null), support (SUPPORT INFO kv, or null:
 // firmware without it), hwopts (Link.hwopts(), or null), sha256 (hex, or null)}
 export function supportReport(data, releases) {
-	const out = ["RadioFoundry support info", ""];
+	const out = ["PACKET/P support info", ""];
 	const line = (k, v) => out.push(`${k}: ${v ?? "-"}`);
 	line("generated", (data.at || new Date()).toISOString());
 	line("site", data.site);
@@ -37,7 +37,7 @@ export function supportReport(data, releases) {
 		line("sha256", data.sha256);
 		line("release", matches.length
 			? `one of our release images: ${[...new Set(matches.map((m) => `${m.version} ${m.board} ${m.variant}`))].join(", ")}`
-			: "not a RadioFoundry release image (a fork, a local or build-service build, or a changed image)");
+			: "not a PACKET/P release image (a fork, a local or build-service build, or a changed image)");
 	}
 	const s = data.support;
 	if (s) {

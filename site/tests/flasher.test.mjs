@@ -191,7 +191,7 @@ test("vendor file: an unknown build is told apart by the bootloader key, and its
 	// a container no known key opens
 	const z = await vendorfile.openVendorFile("new.bin", stock, { ...fbX, boards: {} }, "x");
 	assert.equal(z.best, null);
-	assert.match(z.files[0].match.why, /bootloader key RadioFoundry doesn't know/);
+	assert.match(z.files[0].match.why, /bootloader key PACKET\/P doesn't know/);
 });
 
 test("vendor file: only a vendor container the page can't use is offered for analysis", async () => {

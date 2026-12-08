@@ -403,7 +403,7 @@ export class Stub {
 			r = await link.request(DL_STUB, new Uint8Array([0]));
 		} catch (e) {
 			if (!strict || (e instanceof LinkError && /status/.test(e.message))) return null;
-			throw new StubError(`RadioFoundry does not answer on this port (${e.message}): check that the radio is on and running RadioFoundry, then connect again`);
+			throw new StubError(`PACKET/P does not answer on this port (${e.message}): check that the radio is on and running PACKET/P, then connect again`);
 		}
 		if (r.length < 14 || u32le(r, 0) !== STUB_MAGIC) return null;
 		return { load: u32le(r, 4), size: u32le(r, 8), chunk: Math.min(r[12] | (r[13] << 8), 59) };
@@ -422,13 +422,13 @@ export class Stub {
 					if (!(e instanceof LinkError) || /status/.test(e.message)) break;
 				}
 			}
-			throw new StubError(`RadioFoundry refused ${what} (${last?.message})`);
+			throw new StubError(`PACKET/P refused ${what} (${last?.message})`);
 		};
 		const offer = await Stub.rfoundryOffer(link, { strict: true });
-		if (!offer) throw new StubError("this RadioFoundry build cannot hand over to the loader (built without CONFIG_STUB_ENTRY)");
-		if (image.length > offer.size) throw new StubError(`the stub (${image.length} bytes) does not fit RadioFoundry's free RAM (${offer.size} bytes)`);
+		if (!offer) throw new StubError("this PACKET/P build cannot hand over to the loader (built without CONFIG_STUB_ENTRY)");
+		if (image.length > offer.size) throw new StubError(`the stub (${image.length} bytes) does not fit PACKET/P's free RAM (${offer.size} bytes)`);
 		if (entry === null) univFits(image, offer.load, [offer.load, offer.size]);
-		this.log(`RadioFoundry offers ${offer.size} bytes of RAM at 0x${offer.load.toString(16)}; sending the ${image.length}-byte stub`);
+		this.log(`PACKET/P offers ${offer.size} bytes of RAM at 0x${offer.load.toString(16)}; sending the ${image.length}-byte stub`);
 		await dl(concat(new Uint8Array([1]), le32(STUB_MAGIC), le32(image.length), le32(crc32(image)), le32(entry ?? offer.load)), "the stub transfer");
 		for (let off = 0; off < image.length; off += offer.chunk) {
 			await dl(concat(new Uint8Array([2]), le32(off), image.subarray(off, off + offer.chunk)), `the chunk at ${off}`);
@@ -436,7 +436,7 @@ export class Stub {
 		}
 		// Refused (7) with reason 1: the radio's watchdog runs and this loader doesn't feed it (an older copy of the site)
 		await dl(concat(new Uint8Array([3]), le32(STUB_MAGIC)), "to start the loader (image incomplete or CRC mismatch; status 7: this firmware needs a newer loader, reload the page)");
-		this.log("RadioFoundry is jumping to the stub");
+		this.log("PACKET/P is jumping to the stub");
 		this.jumped = true;
 		await this.afterJump();
 	}
@@ -444,7 +444,7 @@ export class Stub {
 	async afterJump() {
 		await sleep(300);
 		await this.drain(300);
-		await this.helloWithin(3000, "RadioFoundry jumped to the stub but it does not answer: switch the radio off and on, then connect again");
+		await this.helloWithin(3000, "PACKET/P jumped to the stub but it does not answer: switch the radio off and on, then connect again");
 	}
 
 	// ---- stub frames: 02 op len(2) chk 03 payload -> 02 status len(2) chk 03 payload

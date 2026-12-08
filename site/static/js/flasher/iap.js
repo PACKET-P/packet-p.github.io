@@ -62,7 +62,7 @@ export function checkInstallImage(image, firstStage) {
 	const { size } = firstStage, head = headBytes(firstStage);
 	if (image.length <= size) throw new IapError("this file holds only the first stage; the install image is the first stage and the application");
 	if (!head.every((b, i) => image[i] === b)) throw new IapError(`this is not an install image for this radio (it does not start with the first stage's ${firstStage.head.toUpperCase()})`);
-	if (!APP_ENTRY.every((b, i) => image[size + i] === b)) throw new IapError("the application after the first stage does not start with RadioFoundry's reset handler");
+	if (!APP_ENTRY.every((b, i) => image[size + i] === b)) throw new IapError("the application after the first stage does not start with PACKET/P's reset handler");
 }
 
 // A program memory backup's application area put back through the loader (a backup of the original firmware, or of

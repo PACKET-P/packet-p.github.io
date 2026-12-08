@@ -197,7 +197,7 @@ export class F4Stub extends Stub {
 				await this.hello();
 				return this.attached();
 			} catch (e) {
-				if (Date.now() > end) throw new StubError("the loader's USB port did not come back within 20 s: switch the radio off and on (RadioFoundry starts again) and check the cable");
+				if (Date.now() > end) throw new StubError("the loader's USB port did not come back within 20 s: switch the radio off and on (PACKET/P starts again) and check the cable");
 				await sleep(300);
 			}
 		}
@@ -206,7 +206,7 @@ export class F4Stub extends Stub {
 	attached() {
 		const i = this.info;
 		const spi = i.spiSize ? `SPI flash ${i.spiSize / 1024} KB (JEDEC ${i.spiId})` : i.version >= CONFIG_VERSION && !this.configured ? "not configured yet" : "no SPI flash";
-		this.log(`STM32F4 stub v${i.version}: ${i.flashKb} KB flash, ${spi}, USB ${i.adopted ? "adopted from RadioFoundry" : "enumerated again"}`);
+		this.log(`STM32F4 stub v${i.version}: ${i.flashKb} KB flash, ${spi}, USB ${i.adopted ? "adopted from PACKET/P" : "enumerated again"}`);
 		return i;
 	}
 

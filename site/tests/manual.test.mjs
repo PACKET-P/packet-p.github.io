@@ -105,7 +105,7 @@ test("kit: file names", () => {
 	assert.equal(kit.kitBase({ image: { file: "local" } }, "b2"), "rfoundry_b2");
 	assert.equal(kit.kitBase({ image: { file: "../x.bin" } }, "b2"), "rfoundry_b2");
 	assert.equal(kit.kitBase(null, "b3"), "rfoundry_b3");
-	assert.equal(kit.kitName({ name: "Maker X-1 (Pro)" }, new Date("2026-10-26T12:00:00Z")), "RadioFoundry_Maker-X-1-Pro_manual_install_2026-10-26.zip");
+	assert.equal(kit.kitName({ name: "Maker X-1 (Pro)" }, new Date("2026-10-26T12:00:00Z")), "PACKET-P_Maker-X-1-Pro_manual_install_2026-10-26.zip");
 });
 
 test("kit README: a USB DFU radio with its stock file", () => {
@@ -211,7 +211,7 @@ test("kit: the zip has the README, the firmware, the stock file and the tool", a
 	assert.deepEqual(JSON.parse(new TextDecoder().decode(got.get(`${fw}.json`))), manifest(DFU));
 	const text = new TextDecoder().decode(got.get("README.txt"));
 	assert.ok(text.includes("\r\n") && !/[^\r]\n/.test(text));
-	assert.ok(text.includes("Made 2026-10-26 by https://radiofoundry.org/flash/ (RadioFoundry abcd1234)"));
+	assert.ok(text.includes("Made 2026-10-26 by https://radiofoundry.org/flash/ (PACKET/P abcd1234)"));
 });
 
 test("kit: without a stock file the folder is there, with a note", async () => {

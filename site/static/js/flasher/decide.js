@@ -85,11 +85,11 @@ export function decideCodec(board, manifest, { requested = null, haveStock = fal
 	if (haveSaved && requested !== KEEP) return { mode: MERGE, source: "saved", why: "the codec is written from the copy saved from your radio, so it does not depend on what the radio holds now", whyKey: W + "saved_first", expectCodec: true };
 	// no version of the original firmware holds the codec where RadioFoundry keeps it, so a kept codec is known to be missing
 	if ((runsStock || stockInstalled) && requested === KEEP && !board.codec.installed.length)
-		return { mode: KEEP, why: "the codec is not changed, as selected, although the original firmware never stores it where RadioFoundry uses it",
+		return { mode: KEEP, why: "the codec is not changed, as selected, although the original firmware never stores it where PACKET/P uses it",
 			whyKey: W + "keep_never_stored", risk: "DMR voice is not available (FM works) until the radio is reinstalled with your stock file", riskKey: R + "no_voice", expectCodec: false };
 	if (stockInstalled) {
 		if (board.codec.installed.some((v) => v.toUpperCase() === stockInstalled.toUpperCase()))
-			return { mode: KEEP, why: `the original firmware ${stockInstalled} stores the codec where RadioFoundry uses it, so it is kept`, whyKey: W + "installed_kept", args: { version: stockInstalled },
+			return { mode: KEEP, why: `the original firmware ${stockInstalled} stores the codec where PACKET/P uses it, so it is kept`, whyKey: W + "installed_kept", args: { version: stockInstalled },
 				risk: "if the radio runs a different version, DMR voice is not available (FM works) until the radio is reinstalled with your stock file", riskKey: R + "other_version", expectCodec: true };
 		if (haveStock) return { mode: MERGE, why: `the original firmware ${stockInstalled} stores its codec elsewhere, so it is taken from your stock file`, whyKey: W + "installed_elsewhere", args: { version: stockInstalled }, expectCodec: true };
 		throw new DecisionError(`The original firmware ${stockInstalled} stores its codec elsewhere; ${mergeHint}.`, `The original firmware ${stockInstalled} stores its codec elsewhere.`,

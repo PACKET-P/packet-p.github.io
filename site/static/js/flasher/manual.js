@@ -44,7 +44,7 @@ export function kitBase(manifest, boardId) {
 
 const day = (d) => d.toISOString().slice(0, 10);
 export const kitName = (radio, when = new Date()) =>
-	`RadioFoundry_${radio.name.replace(/[^A-Za-z0-9-]+/g, "-").replace(/^-|-$/g, "")}_manual_install_${day(when)}.zip`;
+	`PACKET-P_${radio.name.replace(/[^A-Za-z0-9-]+/g, "-").replace(/^-|-$/g, "")}_manual_install_${day(when)}.zip`;
 
 // A path for a command line: always quoted (stock file names carry spaces and brackets)
 const q = (p) => `"${p}"`;
@@ -124,13 +124,13 @@ export function kitReadme(o) {
 	const add = (...lines) => L.push(...lines);
 	const both = (args) => [`  Windows:        venv\\Scripts\\python ${args}`, `  macOS, Linux:   venv/bin/python ${args}`];
 
-	add(`RadioFoundry for the ${name}: manual install kit`, "",
-		`Made ${o.date} by ${o.site}flash/ (RadioFoundry ${o.git || "?"}).`,
-		"This kit installs RadioFoundry from the command line with rfoundry, the tool the web installer is built on.",
+	add(`PACKET/P for the ${name}: manual install kit`, "",
+		`Made ${o.date} by ${o.site}flash/ (PACKET/P ${o.git || "?"}).`,
+		"This kit installs PACKET/P from the command line with rfoundry, the tool the web installer is built on.",
 		"Use it where the web installer can't: a browser without WebUSB or Web Serial (Safari, Firefox), or an install",
 		"that keeps failing.", "",
 		"WHAT'S INSIDE", "",
-		`  ${img.padEnd(40)} the firmware you chose (${[m.version, m.variant].filter(Boolean).join(", ") || "RadioFoundry"})`,
+		`  ${img.padEnd(40)} the firmware you chose (${[m.version, m.variant].filter(Boolean).join(", ") || "PACKET/P"})`,
 		`  ${`firmware/${o.base}.json`.padEnd(40)} its manifest: rfoundry checks the image against it`);
 	if (o.stock) add(`  ${stock.padEnd(40)} your stock firmware file: ${route === "dfu" ? "the codec and the bootloader key" : "the codec"}`);
 	add(`  ${"rfoundry.py".padEnd(40)} starts rfoundry from this folder, nothing to install`,
@@ -150,12 +150,12 @@ export function kitReadme(o) {
 			"radio on when the tool says (PORT: the cable's port, see step 1):", "",
 			...both(`stub/stubtool.py PORT --board ${o.board?.id || o.radio.flash.board} --progmem ${q(stock)}`), "",
 			"It takes about a minute; three green flashes end it. Then switch the radio off and on again.",
-			"A radio that runs RadioFoundry with working DMR voice keeps its codec: leave out --stock below.", "");
+			"A radio that runs PACKET/P with working DMR voice keeps its codec: leave out --stock below.", "");
 	} else if (!o.stock) {
 		add("THE STOCK FILE", "",
 			`The kit has no stock firmware file, which gives the codec${route === "dfu" ? " and the bootloader key" : ""}. Copy yours into the stock folder`,
 			`(${files.slice(0, 3).join(", ")}${files.length > 3 ? ", ..." : ""}) and put its name in the commands below.`,
-			`A radio that runs RadioFoundry with working DMR voice keeps its codec${route === "dfu" ? " and gives the key" : ""}: leave out --stock.`, "");
+			`A radio that runs PACKET/P with working DMR voice keeps its codec${route === "dfu" ? " and gives the key" : ""}: leave out --stock.`, "");
 	}
 	const stockArg = ` --stock ${q(stock || `stock/${files[0] || "STOCK.bin"}`)}`;
 	const port = route === "serial" ? " --port PORT" : "";
@@ -170,10 +170,10 @@ export function kitReadme(o) {
 	const steps = o.radio.flash.bootloader || [];
 	add(`${n++}. INSTALL`, "", ...both(cmd), "");
 	if (route === "dfu") add(
-		"Leave the radio as it is when you start: if it runs RadioFoundry, rfoundry asks it about its codec first.",
+		"Leave the radio as it is when you start: if it runs PACKET/P, rfoundry asks it about its codec first.",
 		"Then rfoundry asks you to put the radio in its bootloader:");
 	else add(
-		"A radio that runs RadioFoundry stays on: rfoundry installs over the cable with no keys to hold.",
+		"A radio that runs PACKET/P stays on: rfoundry installs over the cable with no keys to hold.",
 		"Any other radio: rfoundry asks you to put it in update mode:");
 	if (steps.length) steps.forEach((s, i) => add(`  ${i + 1}. ${s}`));
 	else add(`  rfoundry names the keys to hold. Your radio's section: ${docs("23-radios")}`);

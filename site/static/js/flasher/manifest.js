@@ -38,7 +38,7 @@ export async function verify(m, image, fb, boardId = null) {
 	if (!board) throw new ManifestError(`unknown radio ${m.board}`);
 	if (boardId && boardId !== board.id)
 		throw new ManifestError(`this image is for the ${board.name}, but the radio is a ${fb.boards[boardId]?.name || boardId}: refusing`);
-	if (startsWith(image, fb.magic)) throw new ManifestError("this is a stock firmware file, not a RadioFoundry image");
+	if (startsWith(image, fb.magic)) throw new ManifestError("this is a stock firmware file, not a PACKET/P image");
 	const img = m.image || {};
 	if (num(img.size) !== image.length) throw new ManifestError(`the image is ${image.length} bytes, the manifest says ${img.size}`);
 	const got = await sha256(image);

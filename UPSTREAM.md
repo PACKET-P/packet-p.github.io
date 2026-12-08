@@ -42,6 +42,7 @@ Every change to an upstream file, so a merge knows what to keep. New files of ou
 | `site/templates/home.html` | Replaced: the mock's jumbotron, three columns, disclaimer, packet screens (`static/img/packet/`), packet modes table | Our home page is also the DM-32UV page |
 | `site/templates/base.html` | Name from `site.name`; brand PACKET/P; `bootstrap-look.css`; no theme toggle or stored theme (light only); footer: GitHub card only, Support link, attribution line | Rebrand, look |
 | `site/templates/support.html` | Issue and Update cards; no FAQ; About shot from the DM-32UV gallery | No FAQ; one gallery |
+| `site/i18n/en.json`, `site/static/js/**/*.js` (not `fake*.js`), tests | "RadioFoundry" → "PACKET/P" in every string people read: 93 catalog strings (all but the home page's and the footer attribution) and 45 string literals in `support.js`, `flasher/{backup,c7000,codeplug,decide,f4stub,iap,manifest,manual,stub,vendorfile}.js` (kit file name `PACKET-P_…`). Not renamed: the `"RadioFoundry"` byte marker (`RFOUNDRY_MARK`, `encode("RadioFoundry")`) the installer finds in a firmware image, identifiers (`rfoundry`, `kind: "rfoundry"`), the `rfoundry` tool's name, comments, the simulators. Five test expectations follow | Rebrand; the marker is in PACKET/P's image too |
 | `site/templates/features.html` | No Build Versions section | One build |
 | `site/templates/partials/beta_notice.html` | Rewritten around the README's disclaimer | RadioFoundry's testing claims aren't ours |
 | `site/i18n/languages.json` | English only | Decided 2026-12-08 |

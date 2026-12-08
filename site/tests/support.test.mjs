@@ -50,7 +50,7 @@ test("report: build, hardware lines, options, and the release it matches", () =>
 });
 
 test("report: a fork's image and an old firmware say so", () => {
-	assert.match(supportReport(data({ sha256: "ef".repeat(32) }), releases), /^release: not a RadioFoundry release image/m);
+	assert.match(supportReport(data({ sha256: "ef".repeat(32) }), releases), /^release: not a PACKET\/P release image/m);
 	const old = supportReport(data({ support: null, sha256: null }), releases);
 	assert.match(old, /^sha256: unavailable/m);
 	assert.match(old, /update to the current release/);

@@ -115,7 +115,7 @@ export async function identifyFile(data, fb, boardId = null) {
 			// a known file without a profile (KNOWN_FILES only) is known to give the key, not a codec RadioFoundry can place
 			return { sha, board: b.id, kind: codecAt === null || known ? "key" : "codec-unmapped", how: "key", key, known, codecAt };
 		}
-		return { sha, board: null, known, problem: "wrong-key", why: "a TYT/Baofeng firmware file for a radio whose bootloader key RadioFoundry doesn't know" };
+		return { sha, board: null, known, problem: "wrong-key", why: "a TYT/Baofeng firmware file for a radio whose bootloader key PACKET/P doesn't know" };
 	}
 	if (c) {
 		// the codec signature is the same on every C-SKY radio, so a signature without a profile's hashes tells no radio:
@@ -134,7 +134,7 @@ export async function identifyFile(data, fb, boardId = null) {
 		// (unmapped: it holds a codec build without a recipe, which the codec step says rather than "no codec")
 		if (boardId && c7.isProgmemDump(data, c, boardId))
 			return { sha, board: boardId, kind: "progmem", how: "bootloader id", unmapped: !!unmapped,
-				why: unmapped ? "a program memory dump of this radio whose codec build has no recipe" : "a program memory dump of this radio with no codec RadioFoundry knows" };
+				why: unmapped ? "a program memory dump of this radio whose codec build has no recipe" : "a program memory dump of this radio with no codec PACKET/P knows" };
 		if (unmapped) return { sha, board: null, boards: Object.keys(c.boards), known, problem: "unmapped", how: "codec signature", why: unmapped };
 	}
 	// a readout of an STM32 radio's flash: identified so the page can say what it is, but the page takes the codec and
@@ -143,7 +143,7 @@ export async function identifyFile(data, fb, boardId = null) {
 	// named by its codec's layout, not by the first file that has it: several files can put the same codec in flash
 	if (flash) return { sha, board: flash.profile.board, kind: "readout", how: "readout", profile: flash.profile,
 		known: `${fb.boards[flash.profile.board]?.name || flash.profile.board} ${stockfw.layoutName(flash.profile, fb.profiles)}` };
-	return { sha, board: null, known, problem: "not-vendor", why: known ? `${known}, which gives no codec` : "not a firmware file RadioFoundry knows" };
+	return { sha, board: null, known, problem: "not-vendor", why: known ? `${known}, which gives no codec` : "not a firmware file PACKET/P knows" };
 }
 
 const RANK = { codec: 3, key: 2, "codec-unmapped": 1, progmem: 1, readout: 0 };
@@ -173,7 +173,7 @@ export function describe(opened, fb, boardId) {
 			: m.kind === "codec" ? `${m.known || "known"}: the codec${fb.boards[m.board]?.key_sha256 ? " and the bootloader key" : ""}`
 			: m.kind === "readout" ? `a flash readout of ${m.known}: the installer takes the manufacturer's firmware file instead`
 			: m.kind === "progmem" ? `${m.why}: a restore puts it back, but it gives no codec`
-			: m.kind === "codec-unmapped" ?`${m.known || "a build"} with the codec, but RadioFoundry has no recipe for this build yet${m.key ? " (the bootloader key works)" : ""}`
+			: m.kind === "codec-unmapped" ?`${m.known || "a build"} with the codec, but PACKET/P has no recipe for this build yet${m.key ? " (the bootloader key works)" : ""}`
 			: `${m.known || "a build"}: the bootloader key, not the codec`;
 		return `${f.path}: ${what}${f === opened.best ? " (used)" : ""}`;
 	});

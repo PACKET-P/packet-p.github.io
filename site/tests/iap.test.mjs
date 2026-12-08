@@ -153,7 +153,7 @@ test("a radio whose stock build carries a codec without a recipe is told apart f
 	assert.equal(a.codec, null);
 	assert.equal(a.firmware, "unknown");
 	assert.equal(a.otherCodec, true);
-	await assert.rejects(c7.codecFromFile(other, c, "db25d"), /backup holds a stock codec build RadioFoundry has no recipe for/);
+	await assert.rejects(c7.codecFromFile(other, c, "db25d"), /backup holds a stock codec build PACKET\/P has no recipe for/);
 	const none = new Uint8Array(0x200000).fill(0xFF);
 	none.set(plain.subarray(0, 0x1000), 0xC000);
 	assert.equal((await c7.analyze(none, c, "db25d")).otherCodec, false);

@@ -130,12 +130,12 @@ export async function makeBundle(meta, parts, site = {}) {
 	}
 	const doc = { format: FORMAT, created: new Date().toISOString(), tool: { site: site.git || "", url: site.url || "" }, ...meta, parts: listed };
 	const readme = [
-		`RadioFoundry backup of a ${meta.radio.name}, ${doc.created}`,
+		`PACKET/P backup of a ${meta.radio.name}, ${doc.created}`,
 		meta.radio.chip ? `Chip UID ${meta.radio.chip.uid}` : "",
 		`Firmware when the backup was taken: ${describeFirmware(meta.firmware_now)}`,
-		meta.firmware_before ? `Firmware before RadioFoundry was installed: ${describeFirmware(meta.firmware_before)}` : "",
+		meta.firmware_before ? `Firmware before PACKET/P was installed: ${describeFirmware(meta.firmware_before)}` : "",
 		"",
-		"Keep this file. The RadioFoundry radio programming utility (Restore) can restore the radio from it.",
+		"Keep this file. The PACKET/P radio programming utility (Restore) can restore the radio from it.",
 		"It contains your radio's calibration and codeplug. Do not share it.",
 		"",
 		...listed.map((p) => `${p.file}: ${p.what} at ${p.addr}, ${p.size} bytes${p.complete ? "" : " (incomplete read)"}, sha256 ${p.sha256}`),
@@ -145,7 +145,7 @@ export async function makeBundle(meta, parts, site = {}) {
 
 export function describeFirmware(f) {
 	if (!f) return "unknown";
-	if (f.kind === "rfoundry") return `RadioFoundry ${f.git || ""} (codec ${f.codec || "?"})`.trim();
+	if (f.kind === "rfoundry") return `PACKET/P ${f.git || ""} (codec ${f.codec || "?"})`.trim();
 	if (f.kind === "stock") return `stock ${f.version || "(version unknown)"}`;
 	// another open firmware, backed up over its CPS (openfw.js)
 	if (f.kind === "openfw") return `another open firmware ${f.git || "?"} (built ${f.built || "?"}, CPS radio type ${f.radio_type ?? "?"})`;

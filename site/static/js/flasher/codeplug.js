@@ -23,7 +23,7 @@ const fail = (code, message, params = {}) => Object.assign(new Error(message), {
 
 // name: the English name; the Tools page shows tools.format.<id> (formats) and tools.conv.<id> (converters)
 export const FORMATS = [
-	{ id: "rfoundry-backup", name: "RadioFoundry backup bundle (.zip)", detect: (b) => startsWith(b, "PK\u0003\u0004") },
+	{ id: "rfoundry-backup", name: "PACKET/P backup bundle (.zip)", detect: (b) => startsWith(b, "PK\u0003\u0004") },
 	{ id: "tyt-stock", name: "Stock TYT-family codeplug: DM-1701, RT84, MD-UV380/390, MD-380 (SPI flash dump or memory image)", detect: (b) => b.length > 0x40000 && b.length !== RDT_UV380 && !!stockLayout(b) },
 	{ id: "dm32-stock", name: "Stock Baofeng DM-32UV codeplug (data flash read)", detect: (b) => b.length >= 0xC9000 && classify(b).layout === DM32_STOCK },
 	{ id: "openfw-image", name: "Codeplug image in the open-firmware layout (SPI flash dump)", detect: (b) => b.length === CODEPLUG_SPAN || b.length === 0x1000000 },
@@ -59,14 +59,14 @@ export const CONVERTERS = [
 	},
 	{
 		id: "stock-to-rfoundry", from: "tyt-stock", to: "openfw-image", status: "ready",
-		name: "Stock codeplug to a RadioFoundry codeplug image (open-firmware layout)",
+		name: "Stock codeplug to a PACKET/P codeplug image (open-firmware layout)",
 		async convert(bytes, name) {
 			return { name: `${base(name)}-rfoundry.bin`, data: await fromStock(bytes, stockLayout(bytes)) };
 		},
 	},
 	{
 		id: "stock-to-yaml", from: "tyt-stock", to: "yaml", status: "ready",
-		name: "Stock codeplug to qdmr YAML (through the RadioFoundry layout)",
+		name: "Stock codeplug to qdmr YAML (through the PACKET/P layout)",
 		async convert(bytes, name) {
 			const { exportQdmr } = await import("../codeplug/qdmr.js");
 			const { decode, CodeplugImage } = await codeplugModules();
@@ -76,27 +76,27 @@ export const CONVERTERS = [
 		},
 	},
 	{
-		id: "rdt-to-rfoundry", from: "tyt-rdt", to: "openfw-image", status: "ready", name: "TYT MD-380 CPS file to a RadioFoundry codeplug image",
+		id: "rdt-to-rfoundry", from: "tyt-rdt", to: "openfw-image", status: "ready", name: "TYT MD-380 CPS file to a PACKET/P codeplug image",
 		async convert(bytes, name) {
 			return { name: `${base(name)}-rfoundry.bin`, data: await fromStock(bytes, "tyt-md380") };
 		},
 	},
 	{
-		id: "raw-to-rfoundry", from: "tyt-raw", to: "openfw-image", status: "ready", name: "TYT MD-380 memory image to a RadioFoundry codeplug image",
+		id: "raw-to-rfoundry", from: "tyt-raw", to: "openfw-image", status: "ready", name: "TYT MD-380 memory image to a PACKET/P codeplug image",
 		async convert(bytes, name) {
 			return { name: `${base(name)}-rfoundry.bin`, data: await fromStock(bytes, "tyt-md380") };
 		},
 	},
 	{
 		id: "dm32-stock-to-rfoundry", from: "dm32-stock", to: "openfw-image", status: "ready",
-		name: "Stock DM-32UV codeplug to a RadioFoundry codeplug image (open-firmware layout)",
+		name: "Stock DM-32UV codeplug to a PACKET/P codeplug image (open-firmware layout)",
 		async convert(bytes, name) {
 			return { name: `${base(name)}-rfoundry.bin`, data: await fromDm32(bytes) };
 		},
 	},
 	{
 		id: "dm32-stock-to-yaml", from: "dm32-stock", to: "yaml", status: "ready",
-		name: "Stock DM-32UV codeplug to qdmr YAML (through the RadioFoundry layout)",
+		name: "Stock DM-32UV codeplug to qdmr YAML (through the PACKET/P layout)",
 		async convert(bytes, name) {
 			const { exportQdmr } = await import("../codeplug/qdmr.js");
 			const { decode, CodeplugImage } = await codeplugModules();
@@ -104,10 +104,10 @@ export const CONVERTERS = [
 			return { name: `${base(name)}.yaml`, data: new TextEncoder().encode(text) };
 		},
 	},
-	{ id: "dfuse-to-rfoundry", from: "dfuse", to: "openfw-image", status: "planned", name: "qdmr binary codeplug to a RadioFoundry codeplug" },
+	{ id: "dfuse-to-rfoundry", from: "dfuse", to: "openfw-image", status: "planned", name: "qdmr binary codeplug to a PACKET/P codeplug" },
 	{
 		id: "yaml-to-rfoundry", from: "yaml", to: "openfw-image", status: "ready",
-		name: "qdmr YAML to a RadioFoundry codeplug image (open-firmware layout)",
+		name: "qdmr YAML to a PACKET/P codeplug image (open-firmware layout)",
 		async convert(bytes, name) {
 			// the codeplug modules load only when a conversion runs
 			const { importQdmr } = await import("../codeplug/qdmr.js");
@@ -124,7 +124,7 @@ export const CONVERTERS = [
 	},
 	{
 		id: "rfoundry-to-yaml", from: "openfw-image", to: "yaml", status: "ready",
-		name: "RadioFoundry codeplug image to qdmr YAML",
+		name: "PACKET/P codeplug image to qdmr YAML",
 		async convert(bytes, name) {
 			const { exportQdmr } = await import("../codeplug/qdmr.js");
 			const { decode } = await import("../codeplug/model.js");

@@ -126,7 +126,7 @@ export async function codecFromFile(data, c, boardId) {
 		// a backup without a codec known for this radio: one of a build without a recipe, or another radio's backup
 		const hasCodec = codecSignature(low, c, c.app_start, c.boards[boardId].slot[0]) >= 0;
 		throw new CodecError(hasCodec
-			? `this program memory backup holds a stock codec build RadioFoundry has no recipe for; take the codec from a stock firmware file${supported(c, boardId)}`
+			? `this program memory backup holds a stock codec build PACKET/P has no recipe for; take the codec from a stock firmware file${supported(c, boardId)}`
 			: "this program memory backup contains no codec recognized for this radio", hasCodec ? "unmapped" : "not-vendor");
 	}
 	const sha = await sha256(data);
@@ -136,7 +136,7 @@ export async function codecFromFile(data, c, boardId) {
 		if (got) return got;
 		const hasCodec = codecSignature(data, c) >= 0;
 		throw new CodecError(hasCodec
-			? `this file holds a codec build RadioFoundry has no recipe for${supported(c, boardId)}`
+			? `this file holds a codec build PACKET/P has no recipe for${supported(c, boardId)}`
 			: `not a stock firmware file the codec can be taken from${supported(c, boardId)}`, hasCodec ? "unmapped" : "not-vendor");
 	}
 	// the whole file is identified by its SHA-256 above; the codec hashes, where the profile has them, check the carve too
