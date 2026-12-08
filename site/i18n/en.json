@@ -43,7 +43,6 @@
  "state.na": "not available on this radio",
  "state.nw": "not written for this radio yet",
  "features.title": "Features",
- "features.lead": "Which features the PACKET/P build for the DM-32UV has.",
  "features.all_title": "RadioFoundry Features",
  "features.groups": "Feature groups",
  "features.filter": "Filter features",
