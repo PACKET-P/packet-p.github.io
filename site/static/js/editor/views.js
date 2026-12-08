@@ -11,6 +11,7 @@ import { LIMITS, POWER_NAMES } from "../codeplug/records.js";
 import { refNumber, listenBand, followListen } from "../codeplug/model.js";
 import { keyValid } from "../codeplug/kv.js";
 import { kindRow, kindName, offeredKinds } from "../codeplug/modes.js";
+import { dmrOffered, hasDmrChannel } from "./packetp.js";
 import { setKind } from "../codeplug/channelmodes.js";
 import { specField } from "./modefields.js";
 import { combo, comboText } from "./combo.js";
@@ -73,7 +74,8 @@ function modeColumn(m, t, features) {
 			// PACKET (DM32-packet): with no radio to ask, on a radio whose build has the packet modes (PKT), or a
 			// channel that already is one
 			const pkt = features == null || String(features).split(",").includes("PKT") || r?.mode === "packet";
-			const out = [["fm", "FM"], ["dmr", "DMR"], ...(pkt ? [["packet", "PACKET"]] : []),
+			// PACKET/P: DMR only for a channel that already is one (packetp.js)
+			const out = [["fm", "FM"], ...(dmrOffered(r) ? [["dmr", "DMR"]] : []), ...(pkt ? [["packet", "PACKET"]] : []),
 				...kinds.map((k) => [`k${k.id}`, kindText(k.id, t)])];
 			if (r?.kind && !kinds.some((k) => k.id === r.kind)) out.push([`k${r.kind}`, kindText(r.kind, t)]);
 			return out;
@@ -211,10 +213,13 @@ export function columns(table, m, t, { features = null } = {}) {
 			only("fm", col("bw", "editor.col.bw", "select", pick, { options: () => [[12.5, "12.5"], [25, "25"]] })),
 			only("fm", col("rxTone", "editor.col.rx_tone", "text", tone(t), { format: (v) => toneText(v, t), editValue: (v) => v, combo: toneCombo(t) })),
 			tx(only("fm", col("txTone", "editor.col.tx_tone", "text", tone(t), { format: (v) => toneText(v, t), editValue: (v) => v, combo: toneCombo(t) }))),
-			only("dmr", col("colorCode", "editor.col.cc", "select", pick, { options: () => [...Array(16).keys()].map((n) => [n, String(n)]) })),
-			only("dmr", col("timeslot", "editor.col.ts", "select", pick, { options: () => [[1, "1"], [2, "2"]] })),
-			only("dmr", col("contact", "editor.col.contact", "select", pick, { options: () => refOptions(m.contacts, t), format: (v) => refLabel(v, t), sortValue: (r) => refLabel(r.contact, t) })),
-			only("dmr", col("rxList", "editor.col.rx_list", "select", pick, { options: () => refOptions(m.rxLists, t), format: (v) => refLabel(v, t), sortValue: (r) => refLabel(r.rxList, t) })),
+			// PACKET/P: the DMR columns only while the codeplug has a DMR channel (packetp.js)
+			...(hasDmrChannel(m) ? [
+				only("dmr", col("colorCode", "editor.col.cc", "select", pick, { options: () => [...Array(16).keys()].map((n) => [n, String(n)]) })),
+				only("dmr", col("timeslot", "editor.col.ts", "select", pick, { options: () => [[1, "1"], [2, "2"]] })),
+				only("dmr", col("contact", "editor.col.contact", "select", pick, { options: () => refOptions(m.contacts, t), format: (v) => refLabel(v, t), sortValue: (r) => refLabel(r.contact, t) })),
+				only("dmr", col("rxList", "editor.col.rx_list", "select", pick, { options: () => refOptions(m.rxLists, t), format: (v) => refLabel(v, t), sortValue: (r) => refLabel(r.rxList, t) })),
+			] : []),
 			{ ...col("rxOnly", "editor.col.rx_only", "bool", bool), get: rxOnlyGet, set: (r, v) => rxOnlySet(r, v) },
 			col("zoneSkip", "editor.col.zone_skip", "bool", bool),
 		];

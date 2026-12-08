@@ -25,8 +25,7 @@ The plan is DM32-packet's `docs/SITE-PLAN.md` (steps 1-7). This file tracks wher
 - **Install page** (steps 4-5): with one build the build step has nothing to choose; skip it. Visible "RadioFoundry"
   is renamed (2026-12-08); some strings still describe DMR voice, which PACKET/P has partly removed. Real `list-group` markup for the task picker.
 - **Rebrand** (step 5): the icon and link preview image; the radio drawing's boot screen and the About shot are
-  RadioFoundry's gallery renders (DM32-packet's boot logo isn't in the gallery); the editor's Systems, DMR ID
-  Database and APRS tabs; the remaining "RadioFoundry" in visible strings (not in names the radio reports).
+  RadioFoundry's gallery renders (DM32-packet's boot logo isn't in the gallery); the editor's DMR tabs, settings and modes are gone (2026-12-08); the remaining "RadioFoundry" in visible strings (not in names the radio reports).
 - **Tests** (step 7): four tests in `i18n.test.mjs` and `buildfit.test.mjs` read the removed es/it/zh catalogs
   (test catalogs of their own would fix them). 20 of the Node test files need RadioFoundry's tree (fixtures made by `site/tests/fixtures.py`
   with rfoundry and the HR_C7000 tools, or firmware files). Snapshot the fixtures into `source/` too, or drop the

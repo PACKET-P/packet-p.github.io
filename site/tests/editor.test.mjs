@@ -152,6 +152,7 @@ test("Tier III channels expose the talk target and RX group list in the grid and
 	model.contacts.push(contact);
 	model.rxLists.push(rxList);
 	const channel = { kind: 1, mode: "dmr" };
+	model.channels.push(channel);	// PACKET/P: the DMR columns show while the codeplug has a DMR channel
 	const grid = columns("channels", model, t);
 	const form = channelForm(model, t);
 	for (const [key, entry] of [["contact", contact], ["rxList", rxList]]) {

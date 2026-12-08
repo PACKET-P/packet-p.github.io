@@ -5,6 +5,7 @@
 // bug report (report.js). The working codeplug is kept in this browser (IndexedDB) so a reload doesn't lose edits.
 
 import { h, t, ROOT, HOME, button, notice, download, progressBar, num as fmtNum, date as fmtDate } from "../flasher/dom.js";
+import { editorFeatures, DMR_TABS, DMR_SETTINGS, hasDmrChannel } from "./packetp.js";
 import { equal } from "../flasher/bytes.js";
 import { SerialStream, serialSupported, serialApi, RFOUNDRY_USB, CABLES, browserErrorKey, noDeviceChosen, knownRadioPort } from "../flasher/link.js";
 import { CodeplugImage, IDDB_HEADER, EDITOR_REGIONS } from "../codeplug/image.js";
@@ -120,8 +121,9 @@ function problems() {
 }
 
 // The connected radio's firmware features (its probe), which say the channel modes it runs; null without a radio
+// PACKET/P: the radio's features, else the build's, never the DMR-based kinds (packetp.js)
 function features() {
-	return S.conn ? S.conn.probe?.features ?? "" : null;
+	return editorFeatures(S.conn ? S.conn.probe?.features ?? "" : null, S.radios?.[0]?.config?.full);
 }
 
 function refresh() {
@@ -134,7 +136,8 @@ function refresh() {
 		systems: S.model.systems?.length || 0, iddb: S.model.iddb?.count || 0, problems: p.length,
 	};
 	// the Systems tab only where a mode that has systems is offered, or the codeplug has systems
-	tabs.replaceChildren(...TABS.filter((k) => k !== "systems" || systemsShown(S.model, features())).map((k) => {
+	// PACKET/P: no DMR tabs (packetp.js)
+	tabs.replaceChildren(...TABS.filter((k) => !DMR_TABS.includes(k) && (k !== "systems" || systemsShown(S.model, features()))).map((k) => {
 		const b = h("button", { type: "button", role: "tab", "aria-selected": String(S.tab === k), class: k === "problems" && errors ? "has-errors" : "",
 			onclick: () => show(k) }, t(`editor.tab.${k}`), k in counts && k !== "radio" ? h("span", { class: "ed-count" }, String(counts[k])) : null);
 		return b;
@@ -382,6 +385,7 @@ function openRecord(tab, r) {
 function radioTab() {
 	const g = S.model.general;
 	const field = (key, label, max, help, parse) => {
+		if (DMR_SETTINGS.includes(key) && !hasDmrChannel(S.model)) return null;	// PACKET/P: DMR settings only with a DMR channel (packetp.js)
 		const input = h("input", { type: "text", value: g[key] ?? "", maxlength: max, id: "g-" + key, spellcheck: "false" });
 		const err = h("span", { class: "small ed-err" });
 		input.addEventListener("change", () => {

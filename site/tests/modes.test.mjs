@@ -338,10 +338,11 @@ test("channel form: the mode list offers the radio's kinds; picking one makes th
 	m.channels.push(c);
 	numberAll(m);
 	const mode = (f) => f.find((x) => x.key === "mode");
-	assert.deepEqual(mode(channelForm(m, t, { features: "FM,DMR" })).options(c).map(([v]) => v), ["fm", "dmr"]);
+	// PACKET/P: DMR only for a channel that already is one (editor/packetp.js)
+	assert.deepEqual(mode(channelForm(m, t, { features: "FM,DMR" })).options(c).map(([v]) => v), ["fm"]);
 	const form = channelForm(m, t, { features: "FM,DMR,P25" });
 	const f = mode(form);
-	assert.deepEqual(f.options(c).map(([v]) => v), ["fm", "dmr", "k2"]);
+	assert.deepEqual(f.options(c).map(([v]) => v), ["fm", "k2"]);
 	const work = { ...c };
 	f.set(work, "k2");
 	assert.equal(work.kind, 2);
