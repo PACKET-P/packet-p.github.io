@@ -452,7 +452,10 @@ class Site:
 
 	def features_page(self, lang):
 		bhead = "".join('<th scope="col">%s</th>' % html.escape(b["model"]) for b in self.boards)
-		groups = []
+		# PACKET/P: the groups of our own feature rows (site/data/feature-rows.md: Packet) get a table of their own
+		# above RadioFoundry's
+		ours = {f["group"] for name, f in repo.feature_rows().items()} - BENCH_ONLY
+		groups, packet = [], []
 		for g in self.groups:
 			if g in BENCH_ONLY:
 				continue
@@ -474,12 +477,12 @@ class Site:
 					"name": f["name"], "title": self.ftitle(lang, f), "help": self.fhelp(lang, f),
 					"notes": f["notes"], "needs": ", ".join(needs) or "—", "size": size or "—",
 					"cells": cells, "chips": "".join(chips), "anchor": f["name"].lower()}, lang))
-			groups.append('<tbody><tr class="group"><th colspan="%d" scope="rowgroup" id="%s">%s</th></tr>%s</tbody>'
-				      % (len(self.boards) + 1, docsmod.slug(g), html.escape(self.group_title(lang, g)),
-					 "".join(rows)))
-		ctx = {"board_head": bhead, "groups": "".join(groups),
+			body = ('<tbody><tr class="group"><th colspan="%d" scope="rowgroup" id="%s">%s</th></tr>%s</tbody>'
+				% (len(self.boards) + 1, docsmod.slug(g), html.escape(self.group_title(lang, g)), "".join(rows)))
+			(packet if g in ours else groups).append(body)
+		ctx = {"board_head": bhead, "groups": "".join(groups), "packet_groups": "".join(packet),
 		       "toc": "".join('<a href="#%s">%s</a>' % (docsmod.slug(g), html.escape(self.group_title(lang, g)))
-				      for g in self.groups if g not in BENCH_ONLY)}
+				      for g in self.groups if g not in BENCH_ONLY and g not in ours)}
 		self.page(lang, "features/index.html", self.t(lang, "features.title"),
 			  self.tpl.render("features", ctx, lang), "features", nav="features")
 
