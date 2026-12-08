@@ -10,7 +10,6 @@ upstream doesn't list (the packet modes). Each `##` heading is a group; `Bench` 
 
 | Switch | Feature | Notes |
 |---|---|---|
-| `PKT` | Packet modes: eight NinoTNC modes from AFSK 1200 to C4FSK 19200 | 9600G, 19200CI, 9600GI, 9600CI, 4800GI, 3600QI, 1200A, 1200AI: per channel, for APRS and the KISS port |
 | `APRS_CHAT` | APRS Chat | Group messages in a chat window, reached from the APRS page |
 
 Capabilities without a switch of their own (DM32-packet builds most of them under `PKT`), shown after the switches,
@@ -37,6 +36,7 @@ on when the build has every switch in Needs:
 | `PKT_DIAG` | Packet receiver diagnostics | Developer builds only |
 | `PKT_RX_WIDE` | Wide receive filter for 9600 | Not listed on the page (the user's call) |
 | `PKT_GFSK_SOFT` | GFSK 4800 from the software modulator | Not listed on the page (the user's call) |
+| `PKT` | Packet modes: eight NinoTNC modes from AFSK 1200 to C4FSK 19200 | Not listed on the page (the user's call): the Packet Modes panel and the capability rows cover it |
 
 ## Not offered
 
