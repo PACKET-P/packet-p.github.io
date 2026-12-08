@@ -524,7 +524,7 @@ class Site:
 			   '<script type="module" src="{{root}}static/js/supportpage.js?v=%s"></script>' % (strings, self.asset_version))
 		self.page(lang, "support/index.html", self.t(lang, "support.title"),
 			  self.tpl.render("support", {"issues": self.repo_url + "/issues/new/choose"}, lang), "support",
-			  description=self.t(lang, "support.lead"), scripts=scripts, nav="support")
+			  scripts=scripts, nav="support")
 
 	def codeplug_page(self, lang):
 		strings = json.dumps(self.i18n.subset(lang, ("editor.", "flash.part.", "flash.net.", "report.", "flash.progress.", "flash.stay_on_page")), ensure_ascii=False).replace("</", "<\\/")
