@@ -22,7 +22,7 @@
  "footer.issues_text": "Open an issue on GitHub.",
  "home.title": "Packet Radio Firmware for the Baofeng DM-32UV",
  "home.headline": "PACKET/P",
- "home.lead": "Packet-first firmware for the Baofeng DM-32UV: a KISS and TNC2 interface over serial, a packet terminal on the radio, packet mail from a BBS, and APRS beacons, messages, chat and digipeating. It still works as a standard FM radio.",
+ "home.lead": "Packet-first firmware for the Baofeng DM-32UV: a KISS and TNC2 interface over serial, a packet terminal on the radio, a BBS mail client, and APRS beacons, messages, chat and digipeating. It still works as a standard FM radio, but there's no support for DMR or other digital voice modes - sorry!",
  "home.cta_flash": "Install the firmware",
  "home.screens_title": "On the Radio",
  "home.carousel": "carousel",
