@@ -269,7 +269,7 @@ class Site:
 
 	def nav(self, lang, home, current):
 		# one radio, no Tools or Screenshots page: its page is the home page (SITE-PLAN.md "Pages kept")
-		items = [("flash", "flash/index.html"), ("codeplug", "codeplug/index.html"), ("features", "features/index.html"),
+		items = [("features", "features/index.html"), ("flash", "flash/index.html"), ("codeplug", "codeplug/index.html"),
 			 ("docs", "docs/index.html"), ("support", "support/index.html")]
 		return "".join('<a href="%s%s"%s>%s</a>' % (home, href, ' aria-current="page"' if key == current else "",
 							    html.escape(self.i18n.t(lang, "nav." + key)))
