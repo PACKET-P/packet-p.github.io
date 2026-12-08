@@ -36,6 +36,9 @@ Every change to an upstream file, so a merge knows what to keep. New files of ou
 | `site/rfoundrysite/device.py` | Key names from `repo.key_names()` | `svg_keys.key_names` reads a board C header |
 | `site/rfoundrysite/shots.py`, `social.py`, `device.py` | Gallery screens from `repo.gallery_path()` (`source/screens/`) | No `docs/ux/screens` here |
 | `site/templates/home.html` | Carousel: DM-32UV screens only | Only its gallery is here |
+| `site/static/js/flasher/app.js` | `API = null`; each use guarded (flash log, sample upload, build record, problem report backend); `requestBuild` takes a release the site carries (`takeRelease`, our `release.js`); no Custom card without the API | RadioFoundry's backend isn't ours; upstream installs every image through its build service |
+| `site/rfoundrysite/build.py` | `RFOUNDRY_SENTRY_DSN` not read; `SITE_URL` from `PACKETP_SITE_URL` | RadioFoundry's Sentry project and address aren't ours |
+| `site/i18n/en.json` | `flash.build.fetching`, `.release`, `.release_only`, `.no_release`, `.no_version` added | Release-only installs |
 
 `tools/release_version.py`, `tools/glossary.py` and `tools/svg_keys.py` are upstream's, unchanged; the generator
 imports them by path.

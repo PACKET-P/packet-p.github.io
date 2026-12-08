@@ -34,6 +34,7 @@ import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codep
 import { Selection } from "./select.js";
 import { codecPresent, decideCodec, DecisionError } from "./decide.js";
 import { tooBig } from "./buildfit.js";
+import { releaseFor, fetchRelease } from "./release.js";
 import { suggestPack, packCode, startCode, startLanguages, startLanguage, setStartLanguage } from "./langsuggest.js";
 import { readBootKey } from "./bootkey.js";
 import { codecSegments, loadCodec, readCodec, saveCodec } from "./codecsave.js";
@@ -147,8 +148,10 @@ const initialState = () => ({
 });
 const S = initialState();
 
-// Custom builds and the flash log
-const API = "https://api.radiofoundry.org/v1/";
+// Custom builds and the flash log. This site has no backend: RadioFoundry's (https://api.radiofoundry.org/v1/) isn't
+// ours. With API null there are no custom builds (an install takes a release the site carries: release.js), no flash
+// log, no sample upload and no problem report upload
+const API = null;
 // minimal non-invasive reporting for helping the RadioFoundry project track programming failures; opt out with
 // ?reporting=0
 const FLASH_LOG = new URLSearchParams(location.search).get("reporting") !== "0";
@@ -218,7 +221,7 @@ async function api(method, path, body) {
 // from the radio. problem (explain.js): what went wrong; for a fault in the page its message goes with the user's note.
 // Not offered in a simulation
 function analysisOffer(cand, boardId, problem = null) {
-	if (!cand || S.sim) return null;
+	if (!cand || S.sim || !API) return null;
 	const internal = problem?.problem === "internal";
 	const dump = problem?.problem === "dump";
 	const status = h("p", { class: "small" });
@@ -299,7 +302,7 @@ async function noAnswer(link, { written = null } = {}) {
 }
 
 // One id per use: the custom build requests and the write that follows share it; each write ends the use
-const useId = () => (FLASH_LOG && !S.sim ? (S.useId ||= crypto.randomUUID()) : undefined);
+const useId = () => (API && FLASH_LOG && !S.sim ? (S.useId ||= crypto.randomUUID()) : undefined);
 // The browser's language preferences, for the flash log only (the backend keeps at most 10 tags of 35 characters)
 const browserLanguages = () => (navigator.languages?.length ? [...navigator.languages].slice(0, 5) : (navigator.language ? [navigator.language] : []));
 
@@ -971,7 +974,7 @@ async function connectForUpdate(status) {
 // or when the service doesn't answer in time: the update then goes by off= alone
 async function buildRecord(p, r) {
 	const v = p.version || {};
-	if (S.sim || v.preset !== "custom" || v.off === undefined || !p.git) return null;
+	if (!API || S.sim || v.preset !== "custom" || v.off === undefined || !p.git) return null;
 	const q = new URLSearchParams({ board: r.id, git: p.git, off: v.off,
 		options: Object.entries(S.buildOptions || {}).map(([k, x]) => `${k}=${x}`).sort().join(",") });
 	try {
@@ -1250,7 +1253,8 @@ function buildView() {
 			h("strong", {}, vtitle(v)),
 			h("span", { class: "small" }, v.summary),
 			h("span", { class: "small muted" }, t("flash.build.count", { n: S.radio.config[v.id].length, total: supportedCount }))));
-		cards.push(card(!match, () => {
+		// a custom build needs the build service
+		if (API) cards.push(card(!match, () => {
 			S.customPicked = true;
 			for (const g of S.data.groups) S.openGroups.add(g);
 			draw();
@@ -1419,6 +1423,7 @@ const selectionKey = (sel) => `${VERSION_REF || ""}:${sel.radio.id}:${JSON.strin
 
 // Ask the build API for the current selection, wait for it, and take the image like a release's
 async function requestBuild(redraw) {
+	if (!API) return takeRelease(redraw);
 	const sel = S.selection, key = selectionKey(sel);
 	const current = () => S.build?.selection === key && selectionKey(S.selection) === key;
 	S.build = { selection: key, text: t("flash.build.sending") };
@@ -1489,6 +1494,27 @@ async function loadOwnImage(f, redraw) {
 	} catch (e) {
 		const text = errorText(e);
 		alert(reportingActive() && diag.currentError()?.eventId ? `${text}\n\n${t("report.reported_short")}` : text);
+	}
+	redraw();
+}
+
+// No build service: the release the site carries, when the selection is its build (release.js)
+async function takeRelease(redraw) {
+	const sel = S.selection, key = selectionKey(sel);
+	S.build = { selection: key, text: t("flash.build.fetching") };
+	redraw();
+	try {
+		if (VERSION_REF) throw new Error(t("flash.build.no_version"));
+		const rel = releaseFor(S.data.releases, S.radio.id, sel.on, startCode);
+		if (!rel) throw new Error(t(S.data.releases.some((r) => r.board === S.radio.id) ? "flash.build.release_only" : "flash.build.no_release"));
+		const { manifest: m, image: img } = await fetchRelease(rel, ROOT);
+		await verify(m, img, fb(), S.board.id);
+		if (S.build?.selection !== key) return;
+		S.firmware = { manifest: m, image: img, source: t("flash.build.release", { version: m.version }), origin: "release",
+			variant: rel.variant, selection: key, pinned: false };
+		S.build = null;
+	} catch (e) {
+		if (S.build?.selection === key) S.build.error = { text: t("flash.build.unavailable", { error: errorText(e) }), rec: diag.currentError() };
 	}
 	redraw();
 }
@@ -3265,7 +3291,7 @@ function kitView(api) {
 
 async function main() {
 	showBetaNotice();	// before the data loads: the first thing a visitor reads, once per session
-	initReporting({ tool: "flasher", context: reportContext, attachments: reportAttachments, backend: { api: API, meta: reportMeta, practice: () => !!S.sim || SIM_HASH.test(location.hash) } });
+	initReporting({ tool: "flasher", context: reportContext, attachments: reportAttachments, backend: API ? { api: API, meta: reportMeta, practice: () => !!S.sim || SIM_HASH.test(location.hash) } : null });
 	if (!FLASH_LOG) document.getElementById("flash-log-off")?.replaceWith(t("flash.log.is_off"));
 	// the privacy contact is put together here, so address scrapers don't find it in the page or the repository
 	const mail = ["tseuqer-ycavirp-rdo", "moc.relwofrecneps"].map((x) => [...x].reverse().join("")).join("@");

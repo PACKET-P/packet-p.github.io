@@ -47,8 +47,9 @@ def release_and_beta(versions, beta):
 
 # feature-matrix.md groups of developer tools that never ship in a release: not on the visitor pages
 BENCH_ONLY = {"Bench"}
-# the production address: link previews need absolute URLs (og:url, og:image)
-SITE_URL = "https://radiofoundry.org/"
+# the production address: link previews need absolute URLs (og:url, og:image). The Pages workflow passes its address;
+# a local build gets a placeholder
+SITE_URL = os.environ.get("PACKETP_SITE_URL", "http://localhost:8000/").rstrip("/") + "/"
 # where users help each other: the footer and every failure message link it, next to the GitHub issues
 COMMUNITY_URL = "https://www.facebook.com/groups/radiofoundry/"
 BOARD_ORDER = {"supported": 0, "testing": 1, "in_progress": 2, "planned": 3}
@@ -71,8 +72,9 @@ class Site:
 		self.tpl = tmpl.Templates(repo.path("site", "templates"), self.i18n.t)
 		self.shots = shots.Shots()
 		self.git = repo.git("rev-parse", "--short=8", "HEAD", default="unknown")
-		# where the web tools send error reports (report.js); unset: none are sent
-		self.sentry_dsn = os.environ.get("RFOUNDRY_SENTRY_DSN", "")
+		# where the web tools send error reports (report.js): nowhere. RadioFoundry's Sentry project isn't ours, so
+		# RFOUNDRY_SENTRY_DSN is not read; the privacy note and the reporting switch stay off the pages
+		self.sentry_dsn = ""
 		# the branch this site is built from, for the flasher's default build ref: Cloudflare's, else the checked-out one
 		# (empty on a detached HEAD)
 		self.branch = os.environ.get("CF_PAGES_BRANCH") or repo.git("branch", "--show-current", default="")
