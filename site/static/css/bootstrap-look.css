@@ -20,7 +20,7 @@ a { color: #337ab7; text-decoration: none; } a:hover { color: #23527c; text-deco
 .site-header { background: #222; border: 0; border-bottom: 1px solid #080808; min-height: 50px; }
 .header-row { min-height: 50px; gap: 0; }
 .brand { color: #fff !important; font-size: 18px; font-weight: 400; padding: 15px 15px 15px 0; text-decoration: none !important; }
-.brand b { color: #fff; font-weight: 700; } .brand img { filter: grayscale(1) brightness(1.8); }
+.brand b { color: #fff; font-weight: 700; }
 .site-nav { gap: 0; }
 .site-nav a { color: #9d9d9d; padding: 15px; border-radius: 0; font-weight: 400; line-height: 20px; }
 .site-nav a:hover { color: #fff; background: transparent; text-decoration: none; }

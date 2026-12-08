@@ -47,6 +47,7 @@ Every change to an upstream file, so a merge knows what to keep. New files of ou
 | `site/static/js/editor/views.js` | Mode list: DMR only for a DMR channel (`dmrOffered`); the DMR columns only while the codeplug has a DMR channel (`hasDmrChannel`) | Same |
 | `site/static/js/codeplug/model.js` | The missing DMR ID warning only with a DMR channel | Its field is hidden otherwise |
 | `site/tests/editor.test.mjs`, `modes.test.mjs` | The Tier III test puts its channel in the codeplug; the mode list test expects no DMR for a new channel | The rules above |
+| `site/static/img/icon.svg`, `icon-32.png`, `apple-touch-icon.png` | Replaced with the PACKET/P logo (`assets/`) | Rebrand |
 | `site/templates/features.html` | No Build Versions section | One build |
 | `site/templates/partials/beta_notice.html` | Rewritten around the README's disclaimer | RadioFoundry's testing claims aren't ours |
 | `site/i18n/languages.json` | English only | Decided 2026-12-08 |
