@@ -2261,7 +2261,7 @@
  "features.mode.19200CI_path": "Software modulator",
  "features.mode.9600GI_path": "Software modulator",
  "features.mode.9600CI_path": "Software modulator",
- "features.mode.4800GI_path": "The DMR chip",
+ "features.mode.4800GI_path": "Software modulator",
  "features.mode.3600QI_path": "FM audio",
  "features.mode.1200A_path": "FM audio",
  "features.mode.1200AI_path": "FM audio",

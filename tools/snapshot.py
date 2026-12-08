@@ -110,9 +110,13 @@ def main(argv=None):
 	keys = svg_keys.key_names(BOARD)
 
 	out = os.path.abspath(args.out)
-	if os.path.isdir(out):
-		shutil.rmtree(out)
-	os.makedirs(out)
+	os.makedirs(out, exist_ok=True)
+	# everything is made again, apart from the folder's README (written by hand)
+	for name in os.listdir(out):
+		if name == "README.md":
+			continue
+		p = os.path.join(out, name)
+		shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
 
 	def dump(name, obj):
 		with open(os.path.join(out, name), "w", encoding="utf-8") as f:

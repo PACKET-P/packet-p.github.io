@@ -35,7 +35,7 @@ on when the build has every switch in Needs:
 | `PKT_BENCH` | Packet bench commands | Developer builds only |
 | `PKT_DIAG` | Packet receiver diagnostics | Developer builds only |
 | `PKT_RX_WIDE` | Wide receive filter for 9600 | Not listed on the page (the user's call) |
-| `PKT_GFSK_SOFT` | GFSK 4800 from the software modulator | Not listed on the page (the user's call) |
+| `PKT_GFSK_SOFT` | GFSK 4800 from the software modulator | Not listed on the page (the user's call); on in the build since DM32-packet's build.sh turned it on |
 | `PKT` | Packet modes: eight NinoTNC modes from AFSK 1200 to C4FSK 19200 | Not listed on the page (the user's call): the Packet Modes panel and the capability rows cover it |
 
 ## Not offered

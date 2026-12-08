@@ -48,7 +48,7 @@ mode set on the radio ends that.
 | C4FSK 19200, IL2Pc | 19200CI | 1 | Deviation is limited to about 3.3 kHz |
 | GFSK 9600, IL2Pc | 9600GI | 2 | |
 | C4FSK 9600, IL2Pc | 9600CI | 3 | The default |
-| GFSK 4800, IL2Pc | 4800GI | 4 | Sent by the radio's DMR chip |
+| GFSK 4800, IL2Pc | 4800GI | 4 | |
 | QPSK 3600, IL2Pc | 3600QI | 5 | Through FM audio; decodes flat and microphone audio |
 | AFSK 1200, AX.25 | 1200A | 6 | The APRS standard |
 | AFSK 1200, IL2Pc | 1200AI | 7 | |

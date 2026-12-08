@@ -11,9 +11,10 @@
   "CONFIG_HOTSPOT=n",
   "CONFIG_SFR=n",
   "CONFIG_SATELLITE_TLE=n",
-  "CONFIG_BCAST_FM=n"
+  "CONFIG_BCAST_FM=n",
+  "CONFIG_PKT_GFSK_SOFT=y"
  ],
- "made": "2026-12-08T21:56Z",
+ "made": "2026-12-08T23:36Z",
  "patches": [
   "0001-afsk-raw-bit-hook.patch",
   "0002-pkt-build-switch.patch",
@@ -80,10 +81,12 @@
   "0064-tx-end-wake.patch",
   "0065-qpsk-rx-diag.patch",
   "0066-qpsk-rx-flat.patch",
-  "0067-no-mmdvm-tnc.patch"
+  "0067-no-mmdvm-tnc.patch",
+  "0068-boot-logo-packetp.patch",
+  "0069-tick-in-ram.patch"
  ],
  "screens": 184,
- "tool_sha256": "0b0e4418d5d14d67bed57aaa5e9c0cd01ec19b1350f5ba784e86402212d48c3d",
+ "tool_sha256": "5cce415f715a0193d383093bf80f477d63cf3db3315882432c61f4ff0de538b5",
  "upstream": {
   "commit": "352a320e40445cd8be516e2e4d24dd640597070d",
   "subject": "MD-UV380: Italian out of the maximal build (#1458) (2026-12-04)",

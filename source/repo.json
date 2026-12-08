@@ -81,6 +81,7 @@
      "NET_TCP",
      "NET_WEBCTL",
      "PKT",
+     "PKT_GFSK_SOFT",
      "PKT_RX_WIDE",
      "REF_TRIM",
      "RX_EXT",
