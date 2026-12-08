@@ -1,0 +1,38 @@
+<!-- SPDX-License-Identifier: MIT -->
+
+# Plan and status
+
+The plan is DM32-packet's `docs/SITE-PLAN.md` (steps 1-7). This file tracks where this repository is.
+
+| Step | Status |
+|---|---|
+| 1. Fork and decouple | Done. `source/` from `tools/snapshot.py`; the build reads only this repository |
+| 2. Drop RadioFoundry's services | Done in the site: no Sentry, flash log, sample or report upload, build service. Installs take a release the site carries (`flasher/release.js`). **Open:** our release step (below) |
+| 3. Cut pages | Done: Home, Install, Codeplug, Features, Screenshots, Docs, Support; English only; `--strict` passes |
+| 4. One radio, our features | Not started |
+| 5. Rebrand and re-theme | Started: name, brand, footer, home, support, beta dialog, `bootstrap-look.css` |
+| 6. GitHub Pages | Not started |
+| 7. Check | Not started |
+
+## Next
+
+- **Release step** (DM32-packet): RadioFoundry's `tools/release.py` with `--features` from our build switches
+  (its own `make print-features` doesn't pass `build.sh`'s CONFIG), so the manifest's `features` equal
+  `source/repo.json`'s `config.full` and the installer matches the release. Publish the `.bin`, `.json` and
+  `SHA256SUMS` as GitHub release assets; the Pages workflow downloads them into `--firmware`.
+- **Features page** (step 4): only what the build has, packet group first; no variant cards (one build, no Custom);
+  hide `DMR`-only rows we turned off? Decide with the user.
+- **Install page** (steps 4-5): with one build the build step has nothing to choose; skip it. Task descriptions
+  and "Practice…" links still say RadioFoundry. Real `list-group` markup for the task picker.
+- **Rebrand** (step 5): the icon and link preview image; the radio drawing's boot screen and the About shot are
+  RadioFoundry's gallery renders (DM32-packet's boot logo isn't in the gallery); the editor's Systems, DMR ID
+  Database and APRS tabs; the remaining "RadioFoundry" in visible strings (not in names the radio reports).
+- **Tests** (step 7): 20 of the Node test files need RadioFoundry's tree (fixtures made by `site/tests/fixtures.py`
+  with rfoundry and the HR_C7000 tools, or firmware files). Snapshot the fixtures into `source/` too, or drop the
+  tests of removed parts. The Python tests in `site/tests/` also import RadioFoundry's tools.
+- **Workflow** (step 6): build with `PACKETP_SITE_URL` and `--repo-url` from the Pages environment.
+
+## Open questions
+
+1. The repository's name and address (`*.github.io` or a domain); the GitHub repository for issues and releases.
+2. Where firmware releases live: this repository's releases, or a public firmware repository.
