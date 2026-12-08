@@ -5,11 +5,9 @@
 
 # Packet
 
-PACKET/P makes the radio a packet station. It sends and receives in eight of the NinoTNC's modes, keeps AX.25
-connections of its own, and works as a TNC for a computer:
-
-- **On the radio**: a terminal to connect to a station, a monitor of everything heard, and a mail client for a BBS.
-- **With a computer**: a KISS TNC and a TNC2-style terminal on the programming cable.
+PACKET/P turns a radio into a packet station. It supports 8 of the NinoTNC's modes, with a KISS and TNC2 interface
+over serial, a packet terminal on the radio, a BBS mail client, and APRS beacons, messages, chat and digipeating. It
+still works as a standard FM radio, but there's no support for DMR or other digital voice modes.
 
 Packet works on a **PACKET channel**. On any other channel the radio is an FM radio, and APRS works as the APRS
 chapter says.
