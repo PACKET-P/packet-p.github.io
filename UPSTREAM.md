@@ -30,7 +30,7 @@ Every change to an upstream file, so a merge knows what to keep. New files of ou
 
 | File | Change | Why |
 |---|---|---|
-| `site/rfoundrysite/repo.py` | Rewritten: reads `source/` and `site/data/feature-rows.md`; no `make`, no board registry, no rfoundry imports | No RadioFoundry tree here |
+| `site/rfoundrysite/repo.py` | Rewritten: reads `source/`, `site/data/feature-rows.md` and our screens in `site/data/screens/` (before the gallery's); no `make`, no board registry, no rfoundry imports | No RadioFoundry tree here |
 | `site/rfoundrysite/cache.py` | `tree_state()` and its make-input lists removed | Only the make queries and registry used them |
 | `site/rfoundrysite/toolzip.py` | Copies `source/rfoundry-tool.zip` instead of zipping `tools/rfoundry` | No `tools/rfoundry` here |
 | `site/rfoundrysite/device.py` | Key names from `repo.key_names()` | `svg_keys.key_names` reads a board C header |

@@ -22,10 +22,10 @@ plain HTML, CSS and ES modules. WebUSB needs `localhost` or https.
 | Path | What |
 |---|---|
 | `site/` | The generator (`build.py`, `rfoundrysite/`), templates, string catalogs, static files, tests: upstream's layout |
-| `site/data/` | Data of our own: `screens.json` (which screens show where), `feature-rows.md` (feature titles and groups) |
+| `site/data/` | Data of our own: `screens.json` (which screens show where), `feature-rows.md` (feature titles and groups), `screens/` (screens that replace the gallery's: the boot screen with our logo, `tools/boot_screen.py`) |
 | `source/` | What RadioFoundry's repository provides, captured once by `tools/snapshot.py` ([source/README.md](source/README.md)) |
 | `docs/` | Our documentation, rendered into the site's Docs pages |
-| `tools/` | `snapshot.py`; three upstream scripts the generator imports |
+| `tools/` | `snapshot.py`, `boot_screen.py`; three upstream scripts the generator imports |
 
 ## License
 

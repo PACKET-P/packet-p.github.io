@@ -177,10 +177,16 @@ def key_names(board):
 		raise SourceError("source/repo.json: no key names for %s" % board)
 
 
+OVERRIDES = os.path.join(ROOT, "site", "data", "screens")
+
+
 def gallery_path(gallery, name=None):
-	"""source/screens/<gallery>[/<name>.png]: the radio's UI gallery."""
-	return os.path.join(SOURCE, "screens", gallery) if name is None else os.path.join(SOURCE, "screens", gallery,
-												 name + ".png")
+	"""source/screens/<gallery>[/<name>.png]: the radio's UI gallery. A screen of our own in site/data/screens/<gallery>/
+	takes the gallery's place (the boot screen with our logo: tools/boot_screen.py)."""
+	if name is None:
+		return os.path.join(SOURCE, "screens", gallery)
+	ours = os.path.join(OVERRIDES, gallery, name + ".png")
+	return ours if os.path.exists(ours) else os.path.join(SOURCE, "screens", gallery, name + ".png")
 
 
 def screens(gallery):
