@@ -10,7 +10,7 @@ The plan is DM32-packet's `docs/SITE-PLAN.md` (steps 1-7). This file tracks wher
 | 2. Drop RadioFoundry's services | Done in the site: no Sentry, flash log, sample or report upload, build service. Installs take a release the site carries (`flasher/release.js`). **Open:** our release step (below) |
 | 3. Cut pages | Done: Home, Install, Codeplug, Features, Docs, Support; English only; `--strict` passes. Screenshots page removed too (2026-12-08, the user's call); the home carousel shows the packet screens |
 | 4. One radio, our features | Not started |
-| Docs | Getting started (a stub) and APRS, adapted from RadioFoundry's user manual chapter (2026-12-08) |
+| Docs | Getting started (a stub); APRS, adapted from RadioFoundry's user manual chapter; Packet, written from DM32-packet's README, plan and firmware (2026-12-08) |
 | 5. Rebrand and re-theme | Started: name, brand, footer, home, support, beta dialog, `bootstrap-look.css` |
 | 6. GitHub Pages | Not started |
 | 7. Check | Not started |
