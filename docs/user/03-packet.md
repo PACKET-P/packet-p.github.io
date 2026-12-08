@@ -122,6 +122,8 @@ Packet > **Monitor** shows every packet heard on the PACKET channel, one line ea
 
 ## Mail
 
+**Note:** Mail hasn't been tested against a real BBS. Use at your own risk.
+
 Mail reads and sends your messages on a BBS, such as LinBPQ's. Set **Mail BBS** in the Packet menu first, and select a
 PACKET channel the BBS can hear.
 
