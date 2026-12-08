@@ -35,10 +35,16 @@ Every change to an upstream file, so a merge knows what to keep. New files of ou
 | `site/rfoundrysite/toolzip.py` | Copies `source/rfoundry-tool.zip` instead of zipping `tools/rfoundry` | No `tools/rfoundry` here |
 | `site/rfoundrysite/device.py` | Key names from `repo.key_names()` | `svg_keys.key_names` reads a board C header |
 | `site/rfoundrysite/shots.py`, `social.py`, `device.py` | Gallery screens from `repo.gallery_path()` (`source/screens/`) | No `docs/ux/screens` here |
-| `site/templates/home.html` | Carousel: DM-32UV screens only | Only its gallery is here |
 | `site/static/js/flasher/app.js` | `API = null`; each use guarded (flash log, sample upload, build record, problem report backend); `requestBuild` takes a release the site carries (`takeRelease`, our `release.js`); no Custom card without the API | RadioFoundry's backend isn't ours; upstream installs every image through its build service |
 | `site/rfoundrysite/build.py` | `RFOUNDRY_SENTRY_DSN` not read; `SITE_URL` from `PACKETP_SITE_URL` | RadioFoundry's Sentry project and address aren't ours |
-| `site/i18n/en.json` | `flash.build.fetching`, `.release`, `.release_only`, `.no_release`, `.no_version` added | Release-only installs |
+| `site/i18n/en.json` | `flash.build.fetching`, `.release`, `.release_only`, `.no_release`, `.no_version` added. Rewritten: `site.*`, `home.*`, `footer.*`, `support.lead`, `docs.lead`, `flash.beta.*` (README's disclaimer; no testing, fixes or feedback claims). Removed: `radio(s).*`, `tools.*`, `faq.*`, `planned.*`, the old home sections, community and theme keys | Our wording; English only |
+| `site/rfoundrysite/build.py` | Pages cut: radios index, radio pages, Tools, Satellite TLE, FAQ (their methods deleted); nav Install, Codeplug, Features, Screenshots, Docs, Support; no radio-page links on Screenshots and Features; home context only the radio; `COMMUNITY_URL` empty; no flash log note | SITE-PLAN.md "Pages kept / removed" |
+| `site/templates/home.html` | Replaced: the mock's jumbotron, three columns, disclaimer, packet screens (`static/img/packet/`), packet modes table | Our home page is also the DM-32UV page |
+| `site/templates/base.html` | Name from `site.name`; brand PACKET/P; `bootstrap-look.css`; no theme toggle or stored theme (light only); footer: GitHub card only, Support link, attribution line | Rebrand, look |
+| `site/templates/support.html` | Issue and Update cards; no FAQ; About shot from the DM-32UV gallery | No FAQ; one gallery |
+| `site/templates/partials/beta_notice.html` | Rewritten around the README's disclaimer | RadioFoundry's testing claims aren't ours |
+| `site/i18n/languages.json` | English only | Decided 2026-12-08 |
+| Deleted | `templates/{radios,radio,tools,satellite_tle,faq}.html`, `partials/{radio_card,radio_row,request_card}.html`, `static/js/{tools,satellite-tle,satellite-radio,tletool}.js` and their tests, `faq/`, `i18n/{es,it,zh}.json` | Pages and languages cut |
 
 `tools/release_version.py`, `tools/glossary.py` and `tools/svg_keys.py` are upstream's, unchanged; the generator
 imports them by path.

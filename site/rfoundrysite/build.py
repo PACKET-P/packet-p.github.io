@@ -50,8 +50,9 @@ BENCH_ONLY = {"Bench"}
 # the production address: link previews need absolute URLs (og:url, og:image). The Pages workflow passes its address;
 # a local build gets a placeholder
 SITE_URL = os.environ.get("PACKETP_SITE_URL", "http://localhost:8000/").rstrip("/") + "/"
-# where users help each other: the footer and every failure message link it, next to the GitHub issues
-COMMUNITY_URL = "https://www.facebook.com/groups/radiofoundry/"
+# where users help each other, linked next to the GitHub issues: none (RadioFoundry's Facebook group isn't ours); help
+# goes through GitHub issues. site.json community "" leaves it out of the scripts' help lines
+COMMUNITY_URL = ""
 BOARD_ORDER = {"supported": 0, "testing": 1, "in_progress": 2, "planned": 3}
 # a radio page's documentation links (board.toml [docs]), in this order
 DOC_ORDER = ("hardware", "install", "codec", "bringup")
@@ -267,9 +268,9 @@ class Site:
 		self.write(full, self.tpl.render("base", ctx, lang).replace("{{root}}", root).replace("{{home}}", root + prefix))
 
 	def nav(self, lang, home, current):
-		items = [("radios", "radios/index.html"), ("features", "features/index.html"),
-			 ("flash", "flash/index.html"), ("codeplug", "codeplug/index.html"), ("docs", "docs/index.html"),
-			 ("screenshots", "screenshots/index.html"), ("tools", "tools/index.html"), ("support", "support/index.html")]
+		# one radio, no Tools: its page is the home page (SITE-PLAN.md "Pages kept")
+		items = [("flash", "flash/index.html"), ("codeplug", "codeplug/index.html"), ("features", "features/index.html"),
+			 ("screenshots", "screenshots/index.html"), ("docs", "docs/index.html"), ("support", "support/index.html")]
 		return "".join('<a href="%s%s"%s>%s</a>' % (home, href, ' aria-current="page"' if key == current else "",
 							    html.escape(self.i18n.t(lang, "nav." + key)))
 			       for key, href in items)
@@ -307,38 +308,6 @@ class Site:
 	def vsummary(self, lang, v):
 		return self.i18n.opt(lang, "variant.%s.summary" % v["id"], v["summary"])
 
-	def badge(self, lang, status):
-		return '<span class="badge badge-%s">%s</span>' % (status, html.escape(self.t(lang, "status." + status)))
-
-	def variants_html(self, lang, b):
-		"""The hardware variants sold under the model (board.toml [hardware] variants): each with whether RadioFoundry
-		runs on it, and how to tell which one a radio is. Empty for a radio that lists none."""
-		if not b["variants"]:
-			return ""
-		def state(v):
-			if not v.get("runs"):
-				return self.t(lang, "radio.variant.none")
-			if v["runs"]["board"] != b["id"]:
-				other = next((o["name"] for o in self.boards if o["id"] == v["runs"]["board"]), v["runs"]["board"])
-				return self.t(lang, "radio.variant.other", board=other)
-			return self.t(lang, "status." + repo.LEVEL_STATUS[v["level"]])
-		rows = "".join("<li><code>%s</code> %s: <b>%s</b>%s</li>" % (
-			html.escape(v["code"]), html.escape(v["name"]), html.escape(state(v)),
-			" " + html.escape(v["notice"]) if v.get("notice") else "") for v in b["variants"])
-		return ('<div class="radio-variants"><h3>%s</h3><ul class="small">%s</ul>'
-			'<details class="small"><summary>%s</summary><p>%s</p></details></div>'
-			% (html.escape(self.t(lang, "radio.variants_title")), rows, html.escape(self.t(lang, "radio.variant_how")),
-			   html.escape(b["variant_check"] or "")))
-
-	def board_note(self, lang, b):
-		"""A board's line for visitors: board.toml [status] summary. A catalog may translate it (radio.note.<id>)."""
-		return html.escape(self.i18n.opt(lang, "radio.note." + b["id"], docsmod.plain(b["summary"])))
-
-	def note(self, lang, key, src):
-		"""A survey radio's note for visitors: the survey's Port cell note (src), which a catalog may translate
-		(planned.note.<slug>)."""
-		return html.escape(self.i18n.opt(lang, key, src))
-
 	def md_inline(self, text, src="README.md"):
 		"""A Markdown table cell from the repository as HTML (links rewritten like the docs)."""
 		h = self.docs.md.renderInline(text)
@@ -373,14 +342,9 @@ class Site:
 		for lang in self.i18n.codes:
 			self.docs_assets(lang)
 			self.home(lang)
-			self.radios_index(lang)
-			for b in self.boards:
-				self.radio_page(lang, b)
 			self.screenshots_page(lang)
 			self.features_page(lang)
 			self.flash_page(lang)
-			self.tools_page(lang)
-			self.satellite_tle_page(lang)
 			self.support_pages(lang)
 			self.codeplug_page(lang)
 			self.docs_pages(lang)
@@ -481,70 +445,18 @@ class Site:
 		if lang == self.i18n.default:
 			self.log("docs: %d pages, %d other files" % (len(self.docs.pages), n))
 
-	def bands(self, lang, b):
-		"""The board's transmit bands, then the receive-only ones its hardware can have: air band AM and broadcast FM
-		unless the board lists the switch unsupported (a part the board's code doesn't drive yet still counts)."""
-		extra = [self.t(lang, "radio.bands_" + k) for sw, k in (("AM_RX", "am"), ("BCAST_FM", "bcast"))
-			 if sw not in b["unsupported"]]
-		return " · ".join([b["bands"]] + extra)
-
-	def modes(self, lang, b):
-		"""The voice modes the board's default build runs, "FM·DMR·P25·NXDN": its switches, so a mode the board can't
-		run yet is left out. The names are the same in every language."""
-		on = b["config"]["full"]
-		return "·".join(["FM"] + [m for m in ("DMR", "P25", "NXDN") if m in on])
-
-	def radio_card(self, lang, b):
-		"""The board's card, then one per other body it ships in (board.toml looks), each with its own drawing and the
-		radios in it; the board's card lists the rest."""
-		modes = self.modes(lang, b)
-		moved = {n for lk in b["looks"] for n in [lk["name"]] + lk.get("also", [])}
-		cards = [(b["id"], b["name"], [n for n in b["also"] if n not in moved])]
-		cards += [("%s-%s" % (b["id"], lk["id"]), lk["name"], lk.get("also", [])) for lk in b["looks"]]
-		return "".join(self.tpl.partial("radio_card", {
-			"id": img, "name": name, "also": ", ".join(also),
-			"badge": self.badge(lang, b["status"]), "bands": self.bands(lang, b),
-			"modes": modes,
-			"href": "radios/%s.html" % b["id"]}, lang) for img, name, also in cards)	# under {{home}}
-
-	def request_card(self, lang):
-		return self.tpl.partial("request_card", {"repo": html.escape(self.repo_url)}, lang)
-
-	def dev_rows(self, lang, limit=4):
-		"""The first radios not yet supported, furthest along first: boards still in bring-up, then ports on an open pull
-		request, then the planned ones (each group in the survey's order)."""
-		rows = [(BOARD_ORDER[b["status"]], '<a href="radios/%s.html">%s</a>' % (b["id"], html.escape(b["name"])),
-			 self.badge(lang, b["status"]), b["name"]) for b in self.boards if b["status"] != "supported"]
-		for p in self.planned:
-			name = html.escape(p["radio"])
-			if p["pr"]:
-				name = '<a href="%s/pull/%d">%s</a>' % (html.escape(self.repo_url), p["pr"], name)
-			rows.append((BOARD_ORDER[p["status"]], name, self.badge(lang, p["status"]), p["radio"]))
-		rows.sort(key=lambda r: r[0])	# stable: the survey's order inside a group
-		out = "".join('<li><span class="dev-name" title="%s">%s</span> %s</li>' % (html.escape(full), n, bd) for _, n, bd, full in rows[:limit])
-		if len(rows) > limit:	# say it isn't the whole list
-			out += '<li class="dev-more"><a href="radios/index.html">%s</a></li>' % html.escape(
-				self.t(lang, "home.dev_more", n=len(rows) - limit))
-		return out
-
 	def home(self, lang):
 		flagship = self.boards[0]
-		ctx = {"flagship_id": flagship["id"], "flagship_name": flagship["name"],
-		       "cards": "".join(self.radio_card(lang, b) for b in self.boards),
-		       "dev_rows": self.dev_rows(lang), "request_card": self.request_card(lang), "variants": self.variant_cards(lang),
-		       "radio_count": str(len(self.boards)), "feature_count": str(len(self.features))}
+		ctx = {"flagship_id": flagship["id"], "flagship_name": flagship["name"]}
 		content = self.tpl.render("home", ctx, lang)
 		# the carousel's screens, all one height (site.css --shot-h)
 		shot_h = shots.css_px(".carousel", "--shot-h")
 		for g in set(re.findall(r'<figure class="carousel-slide"><img src="[^"]*static/img/screens/([^/"]+)/', content)):
 			w, h = shots.size(g)
 			self.shots.use(g, w * shot_h / h)
-		# the drawings with the boot screen: the flagship's own in the hero, every one (looks too) on a card
-		hero_h, card_h = shots.css_px(".hero-device img", "max-height"), shots.css_px(".radio-card img", "height")
+		# the drawing with the boot screen in the hero
+		hero_h = shots.css_px(".hero-device img", "max-height")
 		self.drawn(flagship, flagship["frame_geometry"], hero_h * flagship["frame_geometry"]["aspect"])
-		for b in self.boards:
-			for img in [b["render"]] + list(b["look_renders"].values()):
-				self.drawn(b, img["geometry"], card_h * img["geometry"]["aspect"])
 		self.page(lang, "index.html", self.t(lang, "home.title"), content, "home")
 
 	def drawn(self, b, geometry, frame_w):
@@ -563,105 +475,6 @@ class Site:
 		out.append(self.tpl.partial("variant_custom_card", {"title": self.t(lang, "variant.custom_title"),
 			"text": self.t(lang, "variant.custom_text")}, lang))
 		return "".join(out)
-
-	def radios_index(self, lang):
-		# one list: the radios in the tree and the planned ones, in order of how far each is
-		entries = [(BOARD_ORDER[b["status"]], 0, b["name"], self.tpl.partial("radio_row", {
-			"name": '<a href="%s.html">%s</a>' % (b["id"], html.escape(b["name"])), "also": ", ".join(b["also"]),
-			"badge": self.badge(lang, b["status"]), "cpu": b["cpu"],
-			"display": b["display"] if device.has_display(b) else self.t(lang, "radio.display_none"),
-			"support": self.board_note(lang, b)}, lang)) for b in self.boards]
-		for n, p in enumerate(self.planned):
-			st = p["status"]
-			note = self.note(lang, "planned.note." + docsmod.slug(p["radio"]), p["note"])
-			if p["pr"]:	# a port on an open branch: its pull request
-				note = ('<a href="%s/pull/%d">#%d</a>' % (html.escape(self.repo_url), p["pr"], p["pr"])
-					+ (" " + note if note else ""))
-			entries.append((BOARD_ORDER[st], 1 + n, p["radio"], self.tpl.partial("radio_row", {
-				"name": html.escape(p["radio"]), "also": "", "badge": self.badge(lang, st), "cpu": "—", "display": "—",
-				"support": note}, lang)))
-		ctx = {"cards": "".join(self.radio_card(lang, b) for b in self.boards),
-		       "rows": "".join(e[3] for e in sorted(entries, key=lambda e: e[:2])),
-		       "request_card": self.request_card(lang)}
-		self.page(lang, "radios/index.html", self.t(lang, "radios.title"),
-			  self.tpl.render("radios", ctx, lang), "radios", nav="radios")
-
-	def radio_page(self, lang, b):
-		# features: one row per switch the board can run, a column per variant
-		vhead = "".join('<th scope="col">%s</th>' % html.escape(self.vtitle(lang, v)) for v in self.variants)
-		groups = []
-		for g in self.groups:
-			rows = []
-			for f in self.features:
-				if f["group"] != g or self.feature_state(b, f["name"]) == "na" or f["group"] in BENCH_ONLY:
-					continue
-				cells = "".join(self.state_cell(lang, self.feature_state(b, f["name"], v["id"]))
-						for v in self.variants)
-				rows.append('<tr><th scope="row"><span class="ftitle">%s</span><code>%s</code></th>%s</tr>'
-					    % (html.escape(self.ftitle(lang, f)), f["name"], cells))
-			if rows:
-				groups.append('<tbody><tr class="group"><th colspan="%d" scope="rowgroup">%s</th></tr>%s</tbody>'
-					      % (len(self.variants) + 1, html.escape(self.group_title(lang, g)), "".join(rows)))
-		na = [f for f in self.features if self.feature_state(b, f["name"]) == "na" and f["group"] not in BENCH_ONLY]
-		# screenshots: six that show the look and the main features, the first featured ones this radio has, in two
-		# rows of three; a click lays one over the drawing's display
-		display = device.has_display(b)
-		sw, sh = shots.size(b["gallery"])
-		if display:
-			self.shots.use(b["gallery"], shots.css_px(".shots", "--shot-col"))
-		self.drawn(b, b["frame_geometry"], shots.css_px(".device-frame", "max-width"))
-		items = []
-		for n in self.screens["featured"]:
-			if not self.has_screen(b, n):
-				continue
-			cap = self.screen_caption(lang, n)
-			items.append('<figure class="shot"><button type="button" class="shot-show" title="%s" data-src="{{root}}%s">'
-				     '<img src="{{root}}%s" alt="%s" width="%d" height="%d" loading="lazy"></button><figcaption>%s'
-				     '</figcaption></figure>'
-				     % (html.escape(self.t(lang, "radio.show_on_radio")), shots.url(b["gallery"], n),
-					shots.url(b["gallery"], n), html.escape(cap), 2 * sw, 2 * sh, html.escape(cap)))
-			if len(items) == 6:
-				break
-		shot_list = ['<div class="shots">%s</div>' % "".join(items)] if items else []
-		shot_list.append('<p class="shots-all"><a href="{{home}}screenshots/index.html#%s">%s →</a></p>'
-			     % (b["id"], html.escape(self.t(lang, "radio.screens_all"))))
-		docs_links = "".join('<li><a href="{{home}}%s">%s</a></li>'
-				     % (docsmod.site_path(p), html.escape(self.t(lang, "radio.doc." + k)))
-				     for k, p in sorted(b["docs"].items(), key=lambda kv: DOC_ORDER.index(kv[0])))
-		fl = b["flash"]
-		can_flash = ((fl["backend"] == "anyroad-dfu" and bool(self.flash["boards"].get(fl["board"], {}).get("key_sha256")))
-			     or (fl["backend"] == "c7000-stub" and fl["board"] in self.flash["c7000"]["boards"]))
-		g = b["frame_geometry"]
-		pct = g["screen_pct"]
-		# the boot screen over the drawing's display, a note that a click on a shot shows it there, and the shots
-		screen_img = image_note = screens_section = ""
-		if display:
-			screen_img = ('<img class="device-screen" id="device-screen" src="{{root}}%s" alt="" '
-				      'style="left:%g%%;top:%g%%;width:%g%%;height:%g%%">'
-				      % (shots.url(b["gallery"], "boot"), pct["left"], pct["top"], pct["width"], pct["height"]))
-			image_note = '<figcaption class="muted small">%s</figcaption>' % html.escape(self.t(lang, "radio.image_note"))
-			screens_section = ('<section class="wrap section" id="screens">\n\t<h2>%s</h2>\n\t%s\n</section>\n'
-					   % (html.escape(self.t(lang, "radio.screens_title")), "".join(shot_list)))
-		ctx = {"id": b["id"], "name": b["name"], "also": ", ".join(b["also"]) or "—",
-		       "frame_aspect": "%g" % g["aspect"],
-		       "screen_img": screen_img, "image_note": image_note, "screens_section": screens_section,
-		       "badge": self.badge(lang, b["status"]), "support": self.board_note(lang, b),
-		       "bands": self.bands(lang, b), "power": b["power"], "kind": self.t(lang, "radio.kind." + b["kind"]),
-		       "cpu": b["cpu"], "display": b["display"] if display else self.t(lang, "radio.display_none"),
-		       "volts": self.t(lang, "radio.volts." + b["volts"]),
-		       "clock": self.t(lang, "radio.clock." + b["clock"]),
-		       "variants": self.variants_html(lang, b),
-		       "variant_head": vhead, "feature_groups": "".join(groups),
-		       "na_list": ", ".join(html.escape(self.ftitle(lang, f)) for f in na) or "—",
-		       "docs_links": docs_links,
-		       "flash_cta": self.tpl.partial("flash_cta" if can_flash else "flash_soon",
-						     {"id": b["id"], "name": b["name"]}, lang),
-		       # the C7000 radios need no keys held: the page meets the chip's boot ROM when the radio is switched on
-		       "bootloader": "".join("<li>%s</li>" % html.escape(s) for s in (
-			       [self.t(lang, "radio.c7_step%d" % i) for i in (1, 2, 3)] if fl["backend"] == "c7000-stub"
-			       else [self.i18n.opt(lang, "flash.bootloader." + s, s) for s in fl.get("bootloader", [])]))}
-		self.page(lang, "radios/%s.html" % b["id"], b["name"], self.tpl.render("radio", ctx, lang), "radio",
-			  description=self.t(lang, "radio.description", name=b["name"]), nav="radios")
 
 	def screenshots_page(self, lang):
 		"""Every screen each radio's build has, a section per radio, grouped as screens.json groups them, in its order.
@@ -695,9 +508,9 @@ class Site:
 			base = sum(1 for n in names if "__" not in n)
 			count = html.escape(self.t(lang, "screens.count", n=base, display=b["display"]))
 			sections.append('<section class="rshots" id="%s" aria-labelledby="rshots-%s" style="--shot-w:%dpx">'
-					'<h2 id="rshots-%s">%s</h2><p class="muted small">%s · <a href="{{home}}radios/%s.html">%s</a></p>'
-					'%s</section>' % (b["id"], b["id"], scale * sw, b["id"], html.escape(b["name"]), count, b["id"],
-							  html.escape(self.t(lang, "screens.radio_page", name=b["name"])), "".join(groups)))
+					'<h2 id="rshots-%s">%s</h2><p class="muted small">%s</p>'
+					'%s</section>' % (b["id"], b["id"], scale * sw, b["id"], html.escape(b["name"]), count,
+							  "".join(groups)))
 			# site.js marks the radio shown (aria-current); without it the section's heading names the radio
 			picks.append('<a href="#%s">%s</a>' % (b["id"], html.escape(b["name"])))
 		ctx = {"picks": "".join(picks), "sections": "".join(sections)}
@@ -714,8 +527,7 @@ class Site:
 		return self.i18n.opt(lang, key, g)
 
 	def features_page(self, lang):
-		bhead = "".join('<th scope="col"><a href="{{home}}radios/%s.html">%s</a></th>'
-				% (b["id"], html.escape(b["model"])) for b in self.boards)
+		bhead = "".join('<th scope="col">%s</th>' % html.escape(b["model"]) for b in self.boards)
 		groups = []
 		for g in self.groups:
 			if g in BENCH_ONLY:
@@ -758,27 +570,12 @@ class Site:
 		scripts = ('<script type="application/json" id="i18n">%s</script>'
 			   '<script type="module" src="{{root}}static/js/flasher/app.js?v=%s"></script>' % (strings, self.asset_version))
 		# the beta notice, opened once per browser session (static/js/flasher/beta.js)
-		beta = self.tpl.partial("beta_notice", {"repo": self.repo_url, "community": COMMUNITY_URL, "home": "{{home}}"}, lang)	# page() fills in home
+		beta = self.tpl.partial("beta_notice", {"repo": self.repo_url, "home": "{{home}}"}, lang)	# page() fills in home
 		self.page(lang, "flash/index.html", self.t(lang, "flash.title"), self.tpl.render("flash", {"beta": beta}, lang),
-			  "flash", scripts=scripts, nav="flash", footer=self.tpl.partial("flash_log", {"errors": self.errors_paragraph(lang)}, lang))
-
-	def tools_page(self, lang):
-		strings = json.dumps(self.i18n.subset(lang, ("tools.", "flash.convert.")),
-				     ensure_ascii=False).replace("</", "<\\/")
-		scripts = ('<script type="application/json" id="i18n">%s</script>'
-			   '<script type="module" src="{{root}}static/js/tools.js?v=%s"></script>' % (strings, self.asset_version))
-		self.page(lang, "tools/index.html", self.t(lang, "tools.title"), self.tpl.render("tools", {}, lang),
-			  "tools", scripts=scripts, nav="tools")
-
-	def satellite_tle_page(self, lang):
-		strings = json.dumps(self.i18n.subset(lang, ("tools.title", "tools.satellite.", "flash.err.no_serial")), ensure_ascii=False).replace("</", "<\\/")
-		scripts = ('<script type="application/json" id="i18n">%s</script>'
-			   '<script type="module" src="{{root}}static/js/tletool.js?v=%s"></script>' % (strings, self.asset_version))
-		self.page(lang, "tools/satellite/index.html", self.t(lang, "tools.satellite.title"),
-			  self.tpl.render("satellite_tle", {}, lang), "tools", scripts=scripts, nav="tools")
+			  "flash", scripts=scripts, nav="flash")	# no flash log (flash_log.html): app.js API is null
 
 	def support_pages(self, lang):
-		"""Support: the FAQ, the reminder to update, and the support download (static/js/supportpage.js) with the About
+		"""Support: opening an issue, the reminder to update, and the support download (static/js/supportpage.js) with the About
 		page as the way without a computer (docs/spec/support-info.md)."""
 		strings = json.dumps(self.i18n.subset(lang, ("support.dl.", "flash.err.", "flash.net.", "flash.part.incomplete", "flash.progress.", "flash.stay_on_page")),
 				     ensure_ascii=False).replace("</", "<\\/")
@@ -787,39 +584,6 @@ class Site:
 		self.page(lang, "support/index.html", self.t(lang, "support.title"),
 			  self.tpl.render("support", {"issues": self.repo_url + "/issues/new/choose"}, lang), "support",
 			  description=self.t(lang, "support.lead"), scripts=scripts, nav="support")
-		items = self.faq_items(lang)
-		self.page(lang, "support/faq.html", self.t(lang, "faq.title"), self.tpl.render("faq", {"items": items}, lang),
-			  "support", description=self.t(lang, "faq.lead"), nav="support")
-
-	def faq_items(self, lang):
-		"""The FAQ (site/faq/<lang>.md, English where the language has no file): each "## " line a question, the lines
-		under it its answer, as Markdown. Links to the docs are repository links (faq_link); another site's open in a new
-		tab."""
-		path = repo.path("site", "faq", lang + ".md")
-		if not os.path.isfile(path):
-			path = repo.path("site", "faq", "en.md")
-		with open(path, encoding="utf-8") as f:
-			text = re.sub(r"<!--.*?-->", "", f.read(), flags=re.S)
-		items = []
-		for part in re.split(r"^## ", text, flags=re.M)[1:]:
-			question, _, answer = part.partition("\n")
-			body = self.docs.md.render(answer.strip())
-			body = re.sub(r'href="(?!https?://|#|/|\{\{)([^"]*)"', lambda m: 'href="{{home}}%s"' % self.faq_link(m.group(1)), body)
-			body = re.sub(r'href="(https?://[^"]*)"', r'href="\1" target="_blank" rel="noopener"', body)
-			items.append('<details class="faq-item"><summary>%s</summary>%s</details>' % (html.escape(question.strip()), body))
-		if not items:
-			raise repo.SourceError("%s: no FAQ items (\"## \" lines)" % path)
-		return "".join(items)
-
-	@staticmethod
-	def faq_link(href):
-		"""A link in site/faq/*.md to a docs page, written as a repository link (../../docs/user/x.md#a) so
-		tools/check_doc_links.py checks it, as that page's place in the site (docs/user/x.html#a)."""
-		target, sep, anchor = href.partition("#")
-		resolved = posixpath.normpath(posixpath.join("site/faq", target))
-		if resolved.startswith("docs/") and resolved.endswith(".md"):
-			return docsmod.site_path(resolved) + sep + anchor
-		return href
 
 	def codeplug_page(self, lang):
 		strings = json.dumps(self.i18n.subset(lang, ("editor.", "flash.part.", "flash.net.", "report.", "flash.progress.", "flash.stay_on_page")), ensure_ascii=False).replace("</", "<\\/")
