@@ -401,7 +401,8 @@ export function channelForm(m, t, { features = null } = {}) {
 		{ group: t("editor.form.scan") },
 		chk("zoneSkip", "editor.col.zone_skip"),
 		chk("allSkip", "editor.col.all_skip"),
-		chk("noEco", "editor.col.no_eco"),
+		// PACKET/P: not on a PACKET channel (its value is kept as it is)
+		{ ...chk("noEco", "editor.col.no_eco"), show: (r) => r.mode !== "packet" },
 		// roaming hunts DMR repeaters by their own frequencies: a channel of a kind follows its system instead
 		{ ...chk("roam", "editor.col.roam"), show: (r) => !r.kind },
 		{ group: t("editor.form.location") },

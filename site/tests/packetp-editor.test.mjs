@@ -25,3 +25,13 @@ test("DMR is offered only to a DMR channel; its columns show only while there is
 	assert.equal(hasDmrChannel({ channels: [{ mode: "fm" }, { mode: "dmr" }] }), true);
 	assert.deepEqual(DMR_TABS, ["contacts", "rxLists", "systems", "iddb"]);
 });
+
+test("the channel form hides No Power Saving on a PACKET channel, and keeps its value", async () => {
+	const { channelForm } = await import("../static/js/editor/views.js");
+	const { empty } = await import("../static/js/codeplug/model.js");
+	const t = (k) => k;
+	const f = channelForm(empty(), t, { features: "FM,PKT" }).find((x) => x.key === "noEco");
+	assert.equal(f.show({ mode: "packet", noEco: true }), false);
+	assert.equal(f.show({ mode: "fm" }), true);
+	assert.equal(f.show({ mode: "dmr" }), true);
+});
