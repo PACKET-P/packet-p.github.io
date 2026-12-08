@@ -454,7 +454,8 @@ class Site:
 		bhead = "".join('<th scope="col">%s</th>' % html.escape(b["model"]) for b in self.boards)
 		# PACKET/P: the groups of our own feature rows (site/data/feature-rows.md: Packet) get a table of their own
 		# above RadioFoundry's
-		ours = {f["group"] for name, f in repo.feature_rows().items()} - BENCH_ONLY
+		self.caps = repo.capabilities()
+		ours = ({f["group"] for name, f in repo.feature_rows().items()} | {c["group"] for c in self.caps}) - BENCH_ONLY
 		groups, packet = [], []
 		for g in self.groups:
 			if g in BENCH_ONLY:
@@ -477,6 +478,15 @@ class Site:
 					"name": f["name"], "title": self.ftitle(lang, f), "help": self.fhelp(lang, f),
 					"notes": f["notes"], "needs": ", ".join(needs) or "—", "size": size or "—",
 					"cells": cells, "chips": "".join(chips), "anchor": f["name"].lower()}, lang))
+			# PACKET/P: what the build does without a switch of its own (repo.capabilities), on when it has every
+			# switch the capability needs
+			for i, c in enumerate(x for x in self.caps if x["group"] == g):
+				state = "on" if all(n in b["config"]["full"] for b in self.boards for n in c["needs"]) else "off"
+				rows.append(self.tpl.partial("feature_row", {
+					"name": " ".join(c["needs"]), "title": c["title"], "help": c["help"], "notes": "",
+					"needs": ", ".join(c["needs"]), "size": "—",
+					"cells": "".join(self.state_cell(lang, state) for b in self.boards), "chips": "",
+					"anchor": "%s-%d" % (docsmod.slug(g), i + 1)}, lang))
 			body = ('<tbody><tr class="group"><th colspan="%d" scope="rowgroup" id="%s">%s</th></tr>%s</tbody>'
 				% (len(self.boards) + 1, docsmod.slug(g), html.escape(self.group_title(lang, g)), "".join(rows)))
 			(packet if g in ours else groups).append(body)

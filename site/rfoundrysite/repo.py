@@ -121,6 +121,29 @@ def feature_rows():
 	return out
 
 
+def capabilities():
+	"""[{group, title, needs, help}] from site/data/feature-rows.md tables with a Capability column: what the build does
+	that has no switch of its own (DM32-packet puts most of the packet features under PKT). Columns Capability, Needs
+	(the switches it needs, space separated, each in backticks), Description. In the file's order."""
+	if not os.path.exists(path(FEATURE_ROWS)):
+		return []
+	known = set(feature_names())
+	out = []
+	for heading, head, rows in md_tables(read(FEATURE_ROWS)):
+		if "Capability" not in head:
+			continue
+		ci, ni, di = head.index("Capability"), head.index("Needs"), head.index("Description")
+		for r in rows:
+			if len(r) != len(head):
+				raise SourceError("%s: a row of %d cells under a header of %d: %r" % (FEATURE_ROWS, len(r), len(head), r))
+			needs = [n.strip("`") for n in r[ni].split()]
+			unknown = sorted(set(needs) - known)
+			if unknown or not needs:
+				raise SourceError("%s: capability %r needs %s, not switches of the build" % (FEATURE_ROWS, r[ci], unknown or "nothing"))
+			out.append({"group": heading, "title": strip_md(r[ci]), "needs": needs, "help": strip_md(r[di])})
+	return out
+
+
 def features():
 	"""Every switch, in RadioFoundry's order: name, help, default, needs, and the feature matrix's group, title,
 	sizes and notes, ours (feature_rows) in place of upstream's where we have one."""
