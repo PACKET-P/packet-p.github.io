@@ -2230,10 +2230,9 @@
  "home.col_codeplug_text": "Edit channels and zones in the browser, including PACKET channels with their own packet mode. Import and export CSV.",
  "home.col_codeplug_go": "Open the editor",
  "home.col_packet": "Packet",
- "home.col_packet_text": "Eight NinoTNC modes from 1200 to 19200 bit/s, a terminal and mail on the radio, and APRS. DMR is partly removed to free up room.",
+ "home.col_packet_text": "Eight NinoTNC modes from 1200 to 19200 bit/s, a terminal and mail on the radio, and APRS.",
  "home.col_packet_go": "See features",
- "home.disclaimer_title": "A proof of concept.",
- "home.disclaimer_text": "So far tested only on a bench, and the new modes haven't been tested for spectral purity. No guarantee it won't stop your radio working, although it should be recoverable.",
+ "home.disclaimer_text": "PACKET/P is an experimental proof of concept only. It has only been bench tested, and there are no guarantees on spectral purity or performance. Use at your own risk.",
  "home.shot.home": "Home, on a packet channel",
  "home.shot.terminal": "Terminal: a connected session",
  "home.shot.mail": "Packet mail from a BBS",
@@ -2272,5 +2271,7 @@
  "support.issue_card_text": "Say what you did, what you expected and what happened. Attach the support info below.",
  "features.packet_title": "PACKET/P",
  "features.packet_lead": "What PACKET/P adds to the radio.",
- "features.all_lead": "The features of RadioFoundry, the firmware PACKET/P is built on, and which of them this build keeps."
+ "features.all_lead": "The features of RadioFoundry, the firmware PACKET/P is built on, and which of them this build keeps.",
+ "flash.build.title_one": "Firmware",
+ "flash.build.lead_one": "This site installs the PACKET/P build for your radio."
 }

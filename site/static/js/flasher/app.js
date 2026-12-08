@@ -35,6 +35,7 @@ import { Selection } from "./select.js";
 import { codecPresent, decideCodec, DecisionError } from "./decide.js";
 import { tooBig } from "./buildfit.js";
 import { releaseFor, fetchRelease } from "./release.js";
+import { FEATURE_PICKER } from "./packetp.js";
 import { suggestPack, packCode, startCode, startLanguages, startLanguage, setStartLanguage } from "./langsuggest.js";
 import { readBootKey } from "./bootkey.js";
 import { codecSegments, loadCodec, readCodec, saveCodec } from "./codecsave.js";
@@ -1060,11 +1061,11 @@ function updateView() {
 				button(t("flash.update.drop"), () => { S.decided[DROP_OK] = true; draw(); }),
 				// straight to the build step (the Edit Build beside the build only switches this page to it), unless the
 				// backup asked for first isn't made yet: then Next waits for it as usual
-				button(t("flash.update.edit_build"), () => {
+				FEATURE_PICKER ? button(t("flash.update.edit_build"), () => {
 					S.editBuild = true;
 					if (S.updateBackup && backupPanel) render();
 					else next();
-				})));
+				}) : null));
 		// a start language an earlier update may have set by mistake: the user keeps it or goes back to English
 		const askLang = plan.startAsk.map((n) => languageName(startCode(n))).join(", ");
 		const startAsk = !plan.startAsk.length ? null : h("div", { class: `notice ${START_KEEP in S.decided ? "info" : "action"} update-note` },
@@ -1086,7 +1087,7 @@ function updateView() {
 			h("dl", { class: "kv-list" },
 				h("dt", {}, t("flash.update.radio")), h("dd", {}, S.radio.name),
 				h("dt", {}, t("flash.update.version")), h("dd", {}, t("flash.update.from_to", { from: firmwareName(p.version), to: updateVersion() })),
-				h("dt", {}, t("flash.update.build")), h("dd", {}, buildText, " ", cur.kind === "unknown" ? null : edit)),
+				h("dt", {}, t("flash.update.build")), h("dd", {}, buildText, " ", cur.kind === "unknown" || !FEATURE_PICKER ? null : edit)),
 			cur.kind === "unknown" ? notice(t("flash.update.unknown_text", { variant: vtitle(cur.guess) }), "info") : null,
 			S.editBuild ? null : startAsk, S.editBuild ? null : dropped, S.editBuild ? null : asks, S.editBuild ? null : added, S.editBuild ? null : needed, backup, backupPanel, image, status));
 		const busy = building && !S.build.error;
@@ -1252,7 +1253,7 @@ function buildView() {
 		const cards = S.data.variants.map((v) => card(match === v.id, () => { sel.useVariant(v.id); S.langAdded = null; S.customPicked = false; draw(); },
 			h("strong", {}, vtitle(v)),
 			h("span", { class: "small" }, v.summary),
-			h("span", { class: "small muted" }, t("flash.build.count", { n: S.radio.config[v.id].length, total: supportedCount }))));
+			FEATURE_PICKER ? h("span", { class: "small muted" }, t("flash.build.count", { n: S.radio.config[v.id].length, total: supportedCount })) : null));
 		// a custom build needs the build service
 		if (API) cards.push(card(!match, () => {
 			S.customPicked = true;
@@ -1327,16 +1328,17 @@ function buildView() {
 				filePicker(t("flash.build.own_image"), ".bin", (f) => loadOwnImage(f, draw)),
 				filePicker(t("flash.build.own_manifest"), ".json", async (f) => { S.ownManifest = JSON.parse(new TextDecoder().decode(f.data)); })));
 		wrap.replaceChildren(
-			panel(t("flash.build.title"),
+			panel(t(FEATURE_PICKER ? "flash.build.title" : "flash.build.title_one"),
 				// "back up first" only where the original firmware can be backed up before the installation
 				S.radio.status !== "supported" ? notice(t(S.radio.backup?.stock === "none" ? "flash.build.untested_keep_file" : "flash.build.untested", { name: S.radio.name }), "bad") : null,
 				...options,
-				h("p", {}, t("flash.build.lead")),
+				h("p", {}, t(FEATURE_PICKER ? "flash.build.lead" : "flash.build.lead_one")),
 				h("div", { class: "choice-grid", role: "radiogroup" }, cards),
-				packNotice(),
-				startChoice(),
-				h("h3", {}, t("flash.build.features_title")),
-				h("div", { class: "feature-groups" }, groups),
+				// PACKET/P: no choosing features for now (packetp.js FEATURE_PICKER)
+				FEATURE_PICKER ? packNotice() : null,
+				FEATURE_PICKER ? startChoice() : null,
+				FEATURE_PICKER ? h("h3", {}, t("flash.build.features_title")) : null,
+				FEATURE_PICKER ? h("div", { class: "feature-groups" }, groups) : null,
 				image));
 	};
 	draw();
