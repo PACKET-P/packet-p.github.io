@@ -6,6 +6,7 @@
 // their references cleared. A file may hold only some columns: the others keep their values. Problems come back as
 // {row, column, code, params}, and the page words them.
 
+import { PACKET_MODES } from "./packet.js";
 import { parseFreq, parseTone, mhz } from "./fields.js";
 import { LIMITS, POWER_NAMES, CALL_TYPES, validDtmf } from "./records.js";
 import { newChannel, newContact, remove, assignNumbers } from "./model.js";
@@ -145,7 +146,7 @@ const asWord = (words, dflt, lo, hi) => (s) => {
 
 const POWER = { ...POWER_NAMES };
 const powerText = (n) => POWER_NAMES[n] || String(n);
-const MODES = { fm: "FM", dmr: "DMR" };
+const MODES = { fm: "FM", dmr: "DMR", packet: "PACKET" };
 const TYPES = Object.fromEntries(CALL_TYPES.map((k) => [k, k[0].toUpperCase() + k.slice(1)]));
 
 // --- References by name ---
@@ -310,6 +311,14 @@ export const TABLES = {
 			c("TX Tone", "txTone", asTone, undefined, ["TX CTCSS/DCS", "Encode", "TX CTCSS"]),
 			c("Squelch", "squelch", asInt(0, 21, 0)),
 			c("Color Code", "colorCode", asInt(0, 15, 1), undefined, ["CC", "Colour Code"]),
+			// DM32-packet: a PACKET channel's packet mode, the same field (after Color Code, so it wins when given)
+			{ header: "Packet Mode", aliases: ["Packet Modem", "Modem"], key: "packetMode",
+				get: (r) => (r.mode === "packet" ? PACKET_MODES[r.colorCode] ?? String(r.colorCode) : ""),
+				set: (r, s) => {
+					const v = s.trim();
+					if (!v) return;
+					r.colorCode = asWord(PACKET_MODES, 3, 3, 7)(v);
+				} },
 			c("Timeslot", "timeslot", asInt(1, 2, 1), undefined, ["TS", "Time Slot", "Slot"]),
 			ref("TX Contact", "contact", "contacts", ["Contact"]),
 			ref("RX Group List", "rxList", "rxLists", ["Group List", "RX List"]),

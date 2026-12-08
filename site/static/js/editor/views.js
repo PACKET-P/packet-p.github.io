@@ -4,6 +4,7 @@
 // membership editor for zones and RX group lists. Setters parse what was typed and return an error text, or
 // nothing when the value was taken.
 
+import { PACKET_MODES, packetModeOk } from "../codeplug/packet.js";
 import { h, button } from "../flasher/dom.js";
 import { parseFreq, parseTone, mhz, TONES } from "../codeplug/fields.js";
 import { LIMITS, POWER_NAMES } from "../codeplug/records.js";
@@ -61,7 +62,7 @@ const kindText = (id, t) => {
 	const key = `editor.mode_name.${kindRow(id)?.token}`, s = kindRow(id) ? t(key) : key;
 	return s === key ? kindName(id) : s;
 };
-const modeText = (r, t) => (r.kind ? kindText(r.kind, t) : r.mode === "dmr" ? "DMR" : listenBand(r.rxHz) ? t(`editor.mode.${listenBand(r.rxHz)}`) : "FM");
+const modeText = (r, t) => (r.kind ? kindText(r.kind, t) : r.mode === "dmr" ? "DMR" : r.mode === "packet" ? "PACKET" : listenBand(r.rxHz) ? t(`editor.mode.${listenBand(r.rxHz)}`) : "FM");
 
 // A channel's Mode, in its form and in the table: FM, DMR and the kinds offered (modes.js), the channel's own kind too.
 // The value is "fm", "dmr" or "k<kind>"
@@ -69,7 +70,11 @@ function modeColumn(m, t, features) {
 	const kinds = offeredKinds(m, features);
 	return {
 		options: (r) => {
-			const out = [["fm", "FM"], ["dmr", "DMR"], ...kinds.map((k) => [`k${k.id}`, kindText(k.id, t)])];
+			// PACKET (DM32-packet): with no radio to ask, on a radio whose build has the packet modes (PKT), or a
+			// channel that already is one
+			const pkt = features == null || String(features).split(",").includes("PKT") || r?.mode === "packet";
+			const out = [["fm", "FM"], ["dmr", "DMR"], ...(pkt ? [["packet", "PACKET"]] : []),
+				...kinds.map((k) => [`k${k.id}`, kindText(k.id, t)])];
 			if (r?.kind && !kinds.some((k) => k.id === r.kind)) out.push([`k${r.kind}`, kindText(r.kind, t)]);
 			return out;
 		},
@@ -78,6 +83,7 @@ function modeColumn(m, t, features) {
 			if (v === (r.kind ? `k${r.kind}` : r.mode)) return;
 			if (v.startsWith("k")) setKind(m, r, Number(v.slice(1)));
 			else setKind(m, r, 0, v);
+			if (v === "packet" && !packetModeOk(r.colorCode)) r.colorCode = 3;	// a new PACKET channel: C4FSK 9600
 		},
 	};
 }
@@ -310,6 +316,9 @@ export function channelForm(m, t, { features = null } = {}) {
 	// the FM and DMR parts show only for a channel of that mode; the other mode's values are kept as they are. A
 	// channel of a kind shows the DMR record fields its module uses
 	const fm = (f) => ({ ...f, show: (r) => r.mode === "fm" && !r.kind });
+	// DM32-packet: a PACKET channel's own part, and the FM fields it shares (width, tones, squelch)
+	const pkt = (f) => ({ ...f, show: (r) => r.mode === "packet" && !r.kind });
+	const fmPkt = (f) => ({ ...f, show: (r) => (r.mode === "fm" || r.mode === "packet") && !r.kind });
 	const dmr = (f) => ({ ...f, show: (r) => r.mode === "dmr" && recordField(r, f.key) && (!f.show || f.show(r)) });
 	const sfr = (f, label, options) => dmr({ ...sfrField(...f), label: t(label), type: "select", options, show: (r) => r.sfr && !r.kind });
 	const kinds = offeredKinds(m, features);
@@ -364,11 +373,13 @@ export function channelForm(m, t, { features = null } = {}) {
 		{ ...chk("rxOnly", "editor.col.rx_only"), implied: listening, get: rxOnlyGet, set: rxOnlySet },
 		{ group: t("editor.form.mode_params"), show: (r) => !!r.kind },
 		...kindFields,
+		pkt({ group: t("editor.form.packet") }),
+		pkt(sel("colorCode", "editor.col.packet_mode", () => Object.entries(PACKET_MODES).map(([n, name]) => [Number(n), name]))),
 		fm({ group: t("editor.form.analog") }),
-		fm(sel("bw", "editor.col.bw", () => [[12.5, "12.5 kHz"], [25, "25 kHz"]])),
-		fm({ ...txt("rxTone", "editor.col.rx_tone", tone(t), (v) => v), combo: toneCombo(t) }),
-		fm({ ...txt("txTone", "editor.col.tx_tone", tone(t), (v) => v), combo: toneCombo(t), disabled: noTx }),
-		fm(sel("squelch", "editor.col.squelch", () => [[0, t("editor.squelch.default")], ...[...Array(21).keys()].map((n) => [n + 1, String(n + 1)])])),
+		fmPkt(sel("bw", "editor.col.bw", () => [[12.5, "12.5 kHz"], [25, "25 kHz"]])),
+		fmPkt({ ...txt("rxTone", "editor.col.rx_tone", tone(t), (v) => v), combo: toneCombo(t) }),
+		fmPkt({ ...txt("txTone", "editor.col.tx_tone", tone(t), (v) => v), combo: toneCombo(t), disabled: noTx }),
+		fmPkt(sel("squelch", "editor.col.squelch", () => [[0, t("editor.squelch.default")], ...[...Array(21).keys()].map((n) => [n + 1, String(n + 1)])])),
 		fm({ ...chk("vox", "editor.col.vox"), disabled: noTx }),
 		fm({ ...chk("toneBurst", "editor.col.tone_burst"), disabled: noTx }),
 		dmr({ group: t("editor.form.digital") }),

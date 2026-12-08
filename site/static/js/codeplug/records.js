@@ -5,6 +5,7 @@
 // field covers survive an edit. Addresses are image addresses (image.js). References between records (a channel's
 // contact, a zone's channels) are 1-based numbers here; model.js turns them into objects.
 
+import { PACKET_MODE_BYTE } from "./packet.js";
 import { EE, FL } from "./image.js";
 import {
 	getFreq, putFreq, getBcdId, putBcdId, getTone, putTone, getName, putName, getCoord, coordBytes, u16, put16,
@@ -67,7 +68,7 @@ export function decodeChannel(r) {
 	return {
 		name: getName(r, 0, 16),
 		rxHz, txHz,
-		mode: r[0x18] === 1 ? "dmr" : "fm",
+		mode: r[0x18] === 1 ? "dmr" : r[0x18] === PACKET_MODE_BYTE ? "packet" : "fm",
 		power: r[0x19],
 		tot: r[0x1B] * 15,
 		rxTone: getTone(r, 0x20),
@@ -107,7 +108,7 @@ export function encodeChannel(c, r) {
 	putName(r, 0, 16, c.name);
 	putFreq(r, 0x10, c.rxHz);
 	putFreq(r, 0x14, c.txHz);
-	r[0x18] = c.mode === "dmr" ? 1 : 0;
+	r[0x18] = c.mode === "dmr" ? 1 : c.mode === "packet" ? PACKET_MODE_BYTE : 0;
 	r[0x19] = clamp(c.power, 0, 255);
 	r[0x1B] = clamp(Math.ceil((c.tot || 0) / 15), 0, 255);
 	putTone(r, 0x20, c.rxTone);
