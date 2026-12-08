@@ -34,5 +34,6 @@ The plan is DM32-packet's `docs/SITE-PLAN.md` (steps 1-7). This file tracks wher
 
 ## Open questions
 
-1. The repository's name and address (`*.github.io` or a domain); the GitHub repository for issues and releases.
+1. The site's address (`*.github.io` or a domain). The GitHub repository is https://github.com/marrold/Packet_P
+   (issues, releases and source links; decided 2026-12-08).
 2. Where firmware releases live: this repository's releases, or a public firmware repository.
