@@ -8,7 +8,7 @@ The plan is DM32-packet's `docs/SITE-PLAN.md` (steps 1-7). This file tracks wher
 |---|---|
 | 1. Fork and decouple | Done. `source/` from `tools/snapshot.py`; the build reads only this repository |
 | 2. Drop RadioFoundry's services | Done in the site: no Sentry, flash log, sample or report upload, build service. Installs take a release the site carries (`flasher/release.js`). **Open:** our release step (below) |
-| 3. Cut pages | Done: Home, Install, Codeplug, Features, Screenshots, Docs, Support; English only; `--strict` passes |
+| 3. Cut pages | Done: Home, Install, Codeplug, Features, Docs, Support; English only; `--strict` passes. Screenshots page removed too (2026-12-08, the user's call); the home carousel shows the packet screens |
 | 4. One radio, our features | Not started |
 | 5. Rebrand and re-theme | Started: name, brand, footer, home, support, beta dialog, `bootstrap-look.css` |
 | 6. GitHub Pages | Not started |

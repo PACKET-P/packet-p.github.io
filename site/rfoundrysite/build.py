@@ -268,9 +268,9 @@ class Site:
 		self.write(full, self.tpl.render("base", ctx, lang).replace("{{root}}", root).replace("{{home}}", root + prefix))
 
 	def nav(self, lang, home, current):
-		# one radio, no Tools: its page is the home page (SITE-PLAN.md "Pages kept")
+		# one radio, no Tools or Screenshots page: its page is the home page (SITE-PLAN.md "Pages kept")
 		items = [("flash", "flash/index.html"), ("codeplug", "codeplug/index.html"), ("features", "features/index.html"),
-			 ("screenshots", "screenshots/index.html"), ("docs", "docs/index.html"), ("support", "support/index.html")]
+			 ("docs", "docs/index.html"), ("support", "support/index.html")]
 		return "".join('<a href="%s%s"%s>%s</a>' % (home, href, ' aria-current="page"' if key == current else "",
 							    html.escape(self.i18n.t(lang, "nav." + key)))
 			       for key, href in items)
@@ -342,7 +342,6 @@ class Site:
 		for lang in self.i18n.codes:
 			self.docs_assets(lang)
 			self.home(lang)
-			self.screenshots_page(lang)
 			self.features_page(lang)
 			self.flash_page(lang)
 			self.support_pages(lang)
@@ -359,7 +358,6 @@ class Site:
 		scales = self.shots.write(self.out)
 		self.log("screenshots: " + ", ".join("%s x%d" % gk for gk in scales.items()))
 		self.write(".nojekyll", "")
-		self.check_screenshots()
 		self.check_links()
 		for problem in i18n.check(self.i18n_dir):
 			self.warn(problem)
@@ -368,27 +366,6 @@ class Site:
 			self.warn("keys missing from the %s catalog: %s" % (self.i18n.default, ", ".join(missing)))
 		return self.warnings
 
-	SHOTS_SECTION = re.compile(r'<section class="rshots" id="([^"]+)".*?</section>', re.S)
-
-	def check_screenshots(self):
-		"""The screenshots page has a section for every board in boards/ with a display, and each section every gallery
-		screen that board's build has: what the page shows comes from the registry, the gallery and screens.json alone."""
-		with open(os.path.join(self.out, "screenshots", "index.html"), encoding="utf-8") as fh:
-			sections = {m.group(1): m.group(0) for m in self.SHOTS_SECTION.finditer(fh.read())}
-		for b in self.boards:
-			sec = sections.get(b["id"])
-			if not device.has_display(b):
-				if sec is not None:
-					self.warn("screenshots page: a section for %s, which has no display" % b["id"])
-				continue
-			if sec is None:
-				self.warn("screenshots page: no section for %s" % b["id"])
-				continue
-			shown = set(re.findall(r'static/img/screens/%s/([^"/]+)\.png' % re.escape(b["gallery"]), sec))
-			want = {n for n in repo.screens(b["gallery"]) if self.has_screen(b, n)}
-			if shown != want:
-				self.warn("screenshots page, %s: missing %s; unexpected %s" % (
-					b["id"], ", ".join(sorted(want - shown)) or "none", ", ".join(sorted(shown - want)) or "none"))
 
 	LINK = re.compile(r'(?:href|src)="([^"]*)"')
 
@@ -475,48 +452,6 @@ class Site:
 		out.append(self.tpl.partial("variant_custom_card", {"title": self.t(lang, "variant.custom_title"),
 			"text": self.t(lang, "variant.custom_text")}, lang))
 		return "".join(out)
-
-	def screenshots_page(self, lang):
-		"""Every screen each radio's build has, a section per radio, grouped as screens.json groups them, in its order.
-		A color page's shots in other highlight colors and themes follow it, hidden until the visitor asks for them.
-		Without the script the first radio shows, or the one the address names (#<radio>, CSS :target)."""
-		order = list(self.screens["screens"])
-		picks, sections = [], []
-		for b in self.boards:
-			if not device.has_display(b):
-				continue	# nothing to show
-			sw, sh = shots.size(b["gallery"])
-			# a small display at twice its pixels; a QVGA one as it is
-			scale = 2 if sw <= 160 else 1
-			self.shots.use(b["gallery"], scale * sw)
-			names = [n for n in b["screens"] if self.has_screen(b, n)]
-			names.sort(key=lambda n: (order.index(n.partition("__")[0]), n.partition("__")[2]))
-			groups = []
-			for g in self.screens["groups"]:
-				items = []
-				for n in names:
-					if self.screen(n)["group"] != g:
-						continue
-					cap = html.escape(self.screen_caption(lang, n))
-					items.append('<figure class="gshot%s"><img src="{{root}}%s" alt="%s" width="%d" height="%d" '
-						     'loading="lazy"><figcaption>%s</figcaption></figure>'
-						     % (" gshot-variant" if "__" in n else "", shots.url(b["gallery"], n), cap, scale * sw,
-							scale * sh, cap))
-				if items:
-					groups.append('<h3>%s</h3><div class="gshots">%s</div>'
-						      % (html.escape(self.t(lang, "screens.group." + g)), "".join(items)))
-			base = sum(1 for n in names if "__" not in n)
-			count = html.escape(self.t(lang, "screens.count", n=base, display=b["display"]))
-			sections.append('<section class="rshots" id="%s" aria-labelledby="rshots-%s" style="--shot-w:%dpx">'
-					'<h2 id="rshots-%s">%s</h2><p class="muted small">%s</p>'
-					'%s</section>' % (b["id"], b["id"], scale * sw, b["id"], html.escape(b["name"]), count,
-							  "".join(groups)))
-			# site.js marks the radio shown (aria-current); without it the section's heading names the radio
-			picks.append('<a href="#%s">%s</a>' % (b["id"], html.escape(b["name"])))
-		ctx = {"picks": "".join(picks), "sections": "".join(sections)}
-		self.page(lang, "screenshots/index.html", self.t(lang, "screens.title"),
-			  self.tpl.render("screenshots", ctx, lang), "screenshots", description=self.t(lang, "screens.lead"),
-			  nav="screenshots")
 
 	def state_cell(self, lang, state):
 		return '<td class="st st-%s"><span aria-hidden="true">%s</span><span class="sr">%s</span></td>' % (
