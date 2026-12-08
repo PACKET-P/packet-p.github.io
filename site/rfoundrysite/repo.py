@@ -121,6 +121,24 @@ def feature_rows():
 	return out
 
 
+def not_offered():
+	"""{switch: why} from the site/data/feature-rows.md table with columns Switch and Why: switches the image builds
+	that PACKET/P doesn't offer (DMR), shown as left out."""
+	if not os.path.exists(path(FEATURE_ROWS)):
+		return {}
+	known = set(feature_names())
+	out = {}
+	for heading, head, rows in md_tables(read(FEATURE_ROWS)):
+		if head != ["Switch", "Why"]:
+			continue
+		for r in rows:
+			name = r[0].strip("`")
+			if name not in known:
+				raise SourceError("%s: %s is not a switch of the build" % (FEATURE_ROWS, name))
+			out[name] = strip_md(r[1])
+	return out
+
+
 def capabilities():
 	"""[{group, title, needs, help}] from site/data/feature-rows.md tables with a Capability column: what the build does
 	that has no switch of its own (DM32-packet puts most of the packet features under PKT). Columns Capability, Needs

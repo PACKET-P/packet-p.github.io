@@ -145,12 +145,16 @@ class Site:
 		for f in self.features:
 			if f["group"] not in self.groups:
 				self.groups.append(f["group"])
+		self.not_offered = repo.not_offered()
 		self.releases = repo.releases(self.firmware)
 		self.release, self.beta = release_and_beta([m["version"] for m, _ in self.releases], self.beta)
 
 	def feature_state(self, board, name, variant="full"):
 		"""on: in this build; off: the board supports it but this build leaves it out; nw: the hardware can, the
-		board's code isn't written yet; na: the hardware can't."""
+		board's code isn't written yet; na: the hardware can't. PACKET/P: a switch it doesn't offer (repo.not_offered,
+		DMR) reads off although the image builds it."""
+		if name in self.not_offered:
+			return "off"
 		if name in board["config"][variant]:
 			return "on"
 		if name in board["unsupported"]:

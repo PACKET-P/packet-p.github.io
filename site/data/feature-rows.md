@@ -37,3 +37,38 @@ on when the build has every switch in Needs:
 | `PKT_DIAG` | Packet receiver diagnostics | Developer builds only |
 | `PKT_RX_WIDE` | Wide receive filter for 9600 | Not listed on the page (the user's call) |
 | `PKT_GFSK_SOFT` | GFSK 4800 from the software modulator | Not listed on the page (the user's call) |
+
+## Not offered
+
+Switches the image still builds (DM32-packet keeps DMR: the FM receive path and the packet modem run on its code) that
+PACKET/P doesn't offer. The page shows them as left out (○). The IP services over USB or PPP on the serial port
+(TCP, HTTP, KISS over TCP, TFTP, mDNS, SNMP) aren't DMR features and stay as built.
+
+| Switch | Why |
+|---|---|
+| `DMR` | DMR is not offered: the radio's mode choices leave it out (DM32-packet patch 0021) |
+| `DMR_PRIVACY` | Part of DMR |
+| `DMR_AES` | Part of DMR |
+| `DMR_TALKER_ALIAS` | Part of DMR |
+| `DMR_GPS` | Part of DMR |
+| `DMR_SMS` | Part of DMR |
+| `DMR_TMS` | Part of DMR |
+| `DMR_ARS` | Part of DMR |
+| `DMR_LRRP` | Part of DMR |
+| `DMR_SIGNALING` | Part of DMR |
+| `DMR_EMERGENCY` | Part of DMR |
+| `DMR_ROAMING` | Part of DMR |
+| `DMR_TRUNK` | Part of DMR |
+| `DMR_TRUNK_TX` | Part of DMR |
+| `DMR_TRUNK_SUPL` | Part of DMR |
+| `DMR_TRUNK_GW` | Part of DMR |
+| `DMR_IP_GATEWAY` | Part of DMR |
+| `ZONE_SHARE` | Works over DMR only |
+| `DMR_UDP_COMPRESS` | Part of DMR |
+| `TFTP_IDDB` | The DMR ID database |
+| `IDDB_COMPACT` | The DMR ID database |
+| `DMR_CONTROL_STATION` | Part of DMR |
+| `VFO_DMR` | Part of DMR |
+| `CRASH_REPORT` | Works over DMR only |
+| `APRS_DMR` | Part of DMR |
+| `CONTACT_EDIT` | Works over DMR only |
