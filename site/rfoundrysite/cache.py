@@ -12,13 +12,6 @@ import functools
 import hashlib
 import os
 
-from . import repo
-
-# not the make queries' inputs. Of docs/, they read which files there are and the radio survey.
-NOT_BUILD_INPUTS = {".git", ".claude", "build", "codecs", "third_party", "node_modules", "__pycache__", "site", "docs"}
-SURVEY = "docs/spec/radios.md"
-
-
 def directory():
 	return os.environ.get("RFOUNDRY_SITE_CACHE")
 
@@ -54,25 +47,3 @@ def code(module_file):
 	"""A module's source, as an input of what it computes."""
 	with open(module_file, "rb") as f:
 		return hashlib.sha256(f.read()).hexdigest()
-
-
-@functools.lru_cache(maxsize=None)
-def tree_state():
-	"""What the make queries and the board registry read, as an input: every file's size and time outside
-	NOT_BUILD_INPUTS, the names under docs/, the survey, and the environment make takes switches from."""
-	seen = []
-	for dirpath, dirs, files in os.walk(repo.ROOT):
-		dirs[:] = sorted(d for d in dirs if d not in NOT_BUILD_INPUTS)
-		for f in sorted(files):
-			p = os.path.join(dirpath, f)
-			try:
-				st = os.stat(p)
-			except OSError:
-				continue	# a dangling link
-			seen.append((os.path.relpath(p, repo.ROOT), st.st_size, st.st_mtime_ns))
-	for dirpath, dirs, files in os.walk(repo.path("docs")):
-		dirs.sort()
-		seen += [(os.path.relpath(os.path.join(dirpath, f), repo.ROOT),) for f in sorted(files)]
-	env = sorted((k, v) for k, v in os.environ.items()
-		     if k.startswith(("CONFIG_", "RFOUNDRY_", "MAKE")) and k != "RFOUNDRY_SITE_CACHE")
-	return repr((seen, repo.read(SURVEY), env))

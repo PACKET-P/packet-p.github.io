@@ -46,7 +46,7 @@ def check_keys(src, frame, radio_id):
 	"""The drawing's key tags (tools/svg_keys.py check): each names a key of the radio, once, and each key of the
 	radio is tagged or listed in data-undrawn, so a redrawn radio can't drop its tags unnoticed."""
 	mod = svg_keys()
-	bad = mod.problems(frame, mod.key_names(radio_id))
+	bad = mod.problems(frame, repo.key_names(radio_id))
 	if bad:
 		raise repo.SourceError("%s: %s" % (src, "; ".join(bad)))
 
@@ -65,7 +65,7 @@ def render(radio, label, look=None):
 	as percentages, for each key the drawing shows}, so any screenshot can be laid over the frame (data/radios.json,
 	the radio pages) and the flasher can mark a key (radiotop.js). Without a display, screen and screen_pct are None."""
 	screen = has_display(radio)
-	with open(repo.path("docs", "ux", "screens", radio["gallery"], "boot.png"), "rb") as f:
+	with open(repo.gallery_path(radio["gallery"], "boot"), "rb") as f:
 		png = f.read()
 	# a look (board.toml looks): the same radio in another body, drawn in <id>-<look>.svg, with the same keys
 	src = repo.path("site", "static", "img", "radios", "src", radio["id"] + ("-" + look if look else "") + ".svg")

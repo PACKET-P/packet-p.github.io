@@ -82,7 +82,7 @@ def card(boards):
 		have = set(repo.screens(b["gallery"]))
 		name = next((n for n in SCREENS if n in have and n not in used), "boot")
 		used.add(name)
-		with open(repo.path("docs", "ux", "screens", b["gallery"], name + ".png"), "rb") as f:
+		with open(repo.gallery_path(b["gallery"], name), "rb") as f:
 			png = f.read()
 		drawing = with_screen(b["render"]["frame"], b["render"]["geometry"], png)
 		vb, body = inner(drawing)

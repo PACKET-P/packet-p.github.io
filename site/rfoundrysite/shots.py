@@ -136,7 +136,7 @@ def _chunk(kind, data):
 @functools.lru_cache(maxsize=None)
 def size(gallery):
 	"""A gallery's screen size in its own pixels (every screen of a gallery is one size)."""
-	with open(repo.path("docs", "ux", "screens", gallery, "boot.png"), "rb") as f:
+	with open(repo.gallery_path(gallery, "boot"), "rb") as f:
 		return device.png_size(f.read(24))
 
 
@@ -157,7 +157,7 @@ class Shots:
 		"""One screen's copy (PNG bytes). Call it once every page has reported (use())."""
 		key = (gallery, name, self.factor(gallery))
 		if key not in self.done:
-			with open(repo.path("docs", "ux", "screens", gallery, name + ".png"), "rb") as f:
+			with open(repo.gallery_path(gallery, name), "rb") as f:
 				self.done[key] = copy(f.read(), key[2])
 		return self.done[key]
 
