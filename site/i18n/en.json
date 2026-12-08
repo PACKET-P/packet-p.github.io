@@ -43,7 +43,7 @@
  "state.na": "not available on this radio",
  "state.nw": "not written for this radio yet",
  "features.title": "Features",
- "features.all_title": "RadioFoundry Features",
+ "features.all_title": "RadioFoundry",
  "features.groups": "Feature groups",
  "features.filter": "Filter features",
  "features.col_feature": "Feature",
@@ -2270,7 +2270,7 @@
  "footer.attribution": "Built on RadioFoundry by The RadioFoundry Authors, used under the MIT License:",
  "support.issue_title": "Open an issue",
  "support.issue_card_text": "Say what you did, what you expected and what happened. Attach the support info below.",
- "features.packet_title": "Packet Features",
+ "features.packet_title": "PACKET/P",
  "features.packet_lead": "What PACKET/P adds to the radio.",
  "features.all_lead": "The features of RadioFoundry, the firmware PACKET/P is built on, and which of them this build keeps."
 }

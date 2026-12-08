@@ -141,3 +141,5 @@ dialog.confirm .confirm-actions { margin: 15px -15px 0; padding: 15px 15px 0; bo
 .modes-table tbody tr:nth-of-type(odd) td { background: #f9f9f9; }
 .carousel-slide img { width: 240px; height: auto; }
 .jumbotron p.small { font-size: 14px; }
+/* the Features page: room between the PACKET/P table and the RadioFoundry heading */
+.page-features .section + .section + .section { margin-top: 40px; }
