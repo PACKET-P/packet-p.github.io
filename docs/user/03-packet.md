@@ -57,6 +57,8 @@ IL2Pc is IL2P with a CRC: forward error correction for AX.25 frames, as the Nino
 short names everywhere: the channel, Home, the Packet tile and the Packet menu. Every mode has been tested on a bench
 (AFSK 1200 AX.25 in RadioFoundry, which PACKET/P is built on).
 
+[Eye diagrams](04-eye-diagrams.md) shows each mode as the radio transmits it: the eye, the levels and the spectrum.
+
 ## The Packet menu
 
 Press **OK**, **7** (Packet).

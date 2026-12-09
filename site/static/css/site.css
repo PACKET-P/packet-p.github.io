@@ -742,3 +742,13 @@ abbr.gl:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; bo
 	background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm);
 	box-shadow: 0 4px 16px rgb(0 0 0 / 0.2); font-size: var(--text-sm); line-height: var(--line); }
 .gl-pop[hidden] { display: none; }
+
+/* docs: linked images open in a lightbox (site.js) */
+.doc-body a.zoomable { cursor: zoom-in; display: inline-block; }
+dialog.lightbox { max-width: none; max-height: none; width: 100vw; height: 100dvh; margin: 0; padding: var(--space-4);
+	border: 0; background: transparent; display: none; place-items: center; cursor: zoom-out; box-sizing: border-box; }
+dialog.lightbox[open] { display: grid; }
+dialog.lightbox::backdrop { background: rgb(0 0 0 / 0.8); }
+dialog.lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; border-radius: var(--radius); }
+.lightbox-close { position: fixed; top: var(--space-3); right: var(--space-4); font-size: 2rem; line-height: 1; color: #fff;
+	background: none; border: 0; cursor: pointer; }

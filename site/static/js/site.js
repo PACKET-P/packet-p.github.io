@@ -192,3 +192,28 @@ if (terms.length) {
 	document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") hide(); });
 	document.addEventListener("click", (ev) => { if (!ev.target.closest("abbr.gl, #gl-pop")) hide(); });
 }
+
+// docs: an image linked to its own file (Markdown [![alt](x.png)](x.png)) opens full size in a lightbox. Click, Escape
+// or the close button shuts it; without the script the link opens the image.
+const zoomLinks = [...document.querySelectorAll(".doc-body a")].filter((a) => {
+	const img = a.querySelector("img");
+	return img && a.children.length === 1 && img.src === a.href;
+});
+if (zoomLinks.length) {
+	const box = document.createElement("dialog");
+	box.className = "lightbox";
+	box.innerHTML = '<button type="button" class="lightbox-close" aria-label="Close">×</button><img alt="">';
+	document.body.append(box);
+	const big = box.querySelector("img");
+	box.addEventListener("click", () => box.close());
+	for (const a of zoomLinks) {
+		a.classList.add("zoomable");
+		a.addEventListener("click", (ev) => {
+			if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0) return;	// new tab etc. still work
+			ev.preventDefault();
+			big.src = a.href;
+			big.alt = a.querySelector("img").alt;
+			box.showModal();
+		});
+	}
+}
