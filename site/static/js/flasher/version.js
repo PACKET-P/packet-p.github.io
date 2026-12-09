@@ -29,9 +29,20 @@ export function defaultRef(siteBranch) {
 	return siteBranch && siteBranch !== "main" && siteBranch !== "master" && isBranch(siteBranch) ? siteBranch : "main";
 }
 
-// What a radio running RadioFoundry says it runs (its VERSION reply): the release name and the commit, or the commit
+// Whether a radio's firmware is PACKET/P: its VERSION reply says product=packetp (DM32-packet patch 0081). Our release
+// names can look like RadioFoundry's (v26.11.1 is valid in both), so a radio's release= is ours only with it. Earlier
+// PACKET/P builds didn't say it, and count as other firmware: a fresh install, not an update
+export function isPacketP(version) {
+	return (version?.version || version)?.product === "packetp";
+}
+
+// What a radio running RadioFoundry or PACKET/P says it runs (its VERSION reply, or the probe holding it): the release
+// name and the commit, or the commit. Another firmware's release is named as RadioFoundry's, not taken for ours
 export function firmwareName(version) {
-	return version.release ? `${version.release} (${version.git})` : version.git;
+	const v = version?.version || version;
+	const git = v.git || version.git;
+	if (!v.release) return git;
+	return `${isPacketP(v) ? "" : "RadioFoundry "}${v.release} (${git})`;
 }
 
 // The link that opts in to a pre-release newer than the release (site.json beta): this page with ?version=<beta>, or

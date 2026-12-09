@@ -28,7 +28,7 @@ import { extensions } from "./extensions.js";
 import "./parts.js";
 import * as diag from "../diag.js";
 import { initReporting, reportedLine } from "../report.js";
-import { updateFor } from "../flasher/version.js";
+import { updateFor, isPacketP } from "../flasher/version.js";
 
 const TABS = ["radio", "channels", "zones", "contacts", "rxLists", "dtmfContacts", "aprs", "systems", "iddb", "problems"];
 const TABLE_MAX = { channels: LIMITS.channels, zones: LIMITS.zones, contacts: LIMITS.contacts, rxLists: LIMITS.rxLists, dtmfContacts: LIMITS.dtmfContacts, aprs: LIMITS.aprs };
@@ -946,7 +946,8 @@ let releaseList = null;
 async function offerUpdate(c) {
 	const v = c.transport.probe?.version || {};
 	const gitTime = Number(v.git_time) || 0;
-	if (!v.release && !gitTime) return;
+	// only a radio running PACKET/P is offered an update: another firmware's release name or date says nothing about ours
+	if (!isPacketP(v) || (!v.release && !gitTime)) return;
 	if (!releaseList) {
 		try {
 			releaseList = (await (await fetch(`${ROOT}data/releases.json`)).json()).releases || [];

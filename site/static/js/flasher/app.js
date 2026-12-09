@@ -25,7 +25,7 @@ import { pickProblem, errorProblem, vendorContext, supportedFiles, foldSupported
 import { confirmNoCodec } from "./nocodec.js";
 import { makePlan, KEEP, MERGE } from "./plan.js";
 import { radioPicture, holdKeys, hasNoScreen } from "./radiotop.js";
-import { validRef, refShort, defaultRef, firmwareName, betaLink } from "./version.js";
+import { validRef, refShort, defaultRef, firmwareName, betaLink, isPacketP } from "./version.js";
 import { verify, segments, forDevBuild } from "./manifest.js";
 import { Dfu, DfuError, NormalModeError, WebUsbTransport, checkKey, usbSupported } from "./dfu.js";
 import { Link, LinkError, CableError, SerialStream, RFOUNDRY_USB, RFOUNDRY_NET, CABLES, probe, whyNoAnswer, noAnswerKey, serialSupported, serialApi, browserErrorKey, noDeviceChosen, knownRadioPort } from "./link.js";
@@ -960,7 +960,8 @@ async function connectForUpdate(status) {
 		await codecFromRadio(S.link, p, status);
 	}
 	const record = await buildRecord(p, r);
-	S.current = currentBuild(p, r, S.data.releases.filter((x) => x.board === r.id), S.data.reported, record);
+	// the release the radio's build came from, only for PACKET/P: another firmware's commit or date matches none of ours
+	S.current = currentBuild(p, r, isPacketP(p.version) ? S.data.releases.filter((x) => x.board === r.id) : [], S.data.reported, record);
 	S.decided = {};
 	planUpdate(S.current, S.selection, S.decided);
 	// a build the radio doesn't say: the build step, starting from the closest variant

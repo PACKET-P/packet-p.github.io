@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { validRef, refShort, defaultRef, firmwareName, betaLink, releaseKey, updateFor } from "../static/js/flasher/version.js";
+import { validRef, refShort, defaultRef, firmwareName, betaLink, releaseKey, updateFor, isPacketP } from "../static/js/flasher/version.js";
 
 test("tags, full hashes and branch names are valid refs", () => {
 	for (const ok of ["v0.3.0", "v1.2.3-rc1", "a".repeat(40), "main", "feature/mduv380_bringup", "fix-1.2", "a/b/c/d"])
@@ -31,8 +31,12 @@ test("a preview builds its own branch, main and an unset branch build main", () 
 });
 
 test("a release names the radio's firmware with its commit, a plain build by its commit", () => {
-	assert.equal(firmwareName({ git: "a1b2c3d4", release: "v0.1.0" }), "v0.1.0 (a1b2c3d4)");
+	assert.equal(firmwareName({ git: "a1b2c3d4", release: "v0.1.0", product: "packetp" }), "v0.1.0 (a1b2c3d4)");
 	assert.equal(firmwareName({ git: "a1b2c3d4-dirty" }), "a1b2c3d4-dirty");
+	// another firmware's release (no product=packetp) is named as RadioFoundry's, not taken for ours
+	assert.equal(firmwareName({ git: "a1b2c3d4", release: "v26.11.1" }), "RadioFoundry v26.11.1 (a1b2c3d4)");
+	// the probe (link.js probe) holds the VERSION reply in version
+	assert.equal(firmwareName({ git: "a1b2c3d4", version: { git: "a1b2c3d4", release: "v0.2.0", product: "packetp" } }), "v0.2.0 (a1b2c3d4)");
 });
 
 test("a beta is offered as a version link on this page, never over one in use", () => {
@@ -81,4 +85,13 @@ test("a build that isn't a release is offered the newest final release with a ne
 	assert.equal(updateFor(rels, "board-a", "", 2000), null, "the release's own commit");
 	assert.equal(updateFor([{ board: "board-a", version: "v0.11.0" }], "board-a", "", 1000), null, "a release without git_time");
 	assert.equal(updateFor(rels, "board-a", "v0.10.0", 9999)?.version, "v0.11.0", "a release is compared by name");
+});
+
+test("isPacketP: only a VERSION that says product=packetp", () => {
+	assert.equal(isPacketP({ product: "packetp", release: "v0.1.0" }), true);
+	assert.equal(isPacketP({ version: { product: "packetp" } }), true, "a probe");
+	assert.equal(isPacketP({ release: "v26.11.1" }), false, "RadioFoundry");
+	assert.equal(isPacketP({ product: "other" }), false);
+	assert.equal(isPacketP({}), false);
+	assert.equal(isPacketP(null), false);
 });
