@@ -758,3 +758,7 @@ dialog.lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; ba
 #about.card { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
 #about .about-text { flex: 1 1 18rem; }
 #about figure { flex: 0 0 auto; margin: 0; }
+
+/* home: the wordmark as the page heading, about the size the text heading was */
+.jumbotron .hero-logo { margin: 0 0 24px; line-height: 0; }
+.hero-logo img { width: 300px; max-width: 100%; height: auto; }
