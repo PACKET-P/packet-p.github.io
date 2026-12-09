@@ -144,3 +144,5 @@ dialog.confirm .confirm-actions { margin: 15px -15px 0; padding: 15px 15px 0; bo
 /* the Features page: room between the PACKET/P table and the RadioFoundry heading */
 .page-features .section + .section + .section { margin-top: 40px; }
 .modes-panel { margin-top: 30px; }
+/* every page title one size: the Codeplug Editor's compact head too (site.css gives it --h2) */
+.page-head.compact h1 { font-size: var(--h1); }
