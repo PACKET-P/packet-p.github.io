@@ -1,5 +1,6 @@
 {
  "_about": "English strings for the site (site/i18n/README in docs/dev/website.md). Keys are grouped by page; {name} placeholders are filled in by the generator or the scripts.",
+ "site.disclaimer": "PACKET/P is an experimental proof of concept only. It has only been bench tested, and there are no guarantees on spectral purity or performance. Use at your own risk.",
  "site.tagline": "Packet radio firmware for the Baofeng DM-32UV.",
  "site.preview_alt": "The Baofeng DM-32UV running PACKET/P.",
  "nav.skip": "Skip to content",
@@ -2231,7 +2232,6 @@
  "home.col_packet": "Packet",
  "home.col_packet_text": "Eight NinoTNC modes from 1200 to 19200 bit/s, a terminal and mail on the radio, and APRS.",
  "home.col_packet_go": "See features",
- "home.disclaimer_text": "PACKET/P is an experimental proof of concept only. It has only been bench tested, and there are no guarantees on spectral purity or performance. Use at your own risk.",
  "home.shot.home": "Home, on a packet channel",
  "home.shot.terminal": "Terminal: a connected session",
  "home.shot.mail": "Packet mail from a BBS",

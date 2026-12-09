@@ -762,3 +762,18 @@ dialog.lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; ba
 /* home: the wordmark as the page heading, about the size the text heading was */
 .jumbotron .hero-logo { margin: 0 0 24px; line-height: 0; }
 .hero-logo img { width: 300px; max-width: 100%; height: auto; }
+
+/* every page: the proof-of-concept warning, a strip above the nav bar (scrolls away; the nav bar stays) */
+.site-disclaimer { display: flex; align-items: stretch; background: #c25b56; color: #fff; font-size: 12px; font-weight: 600; line-height: 1.35; }
+/* warning-tape chevrons from each screen edge to the text, the bar's full height, pointing at the text. Each chevron is
+   one whole shape scaled to the bar's height (whole ones beside the text, a part one at the screen edge). They are flex
+   items beside the text, so they never overlap it at any width. */
+.site-disclaimer::before, .site-disclaimer::after { content: ""; flex: 1 1 40px; min-width: 32px;
+	background-repeat: repeat-x; background-size: auto 100%; }
+.site-disclaimer::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpolygon points='0,0 10,0 20,10 10,20 0,20 10,10' fill='%23fff' fill-opacity='0.7'/%3E%3C/svg%3E"); background-position: right center; }
+.site-disclaimer::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpolygon points='20,0 10,0 0,10 10,20 20,20 10,10' fill='%23fff' fill-opacity='0.7'/%3E%3C/svg%3E"); background-position: left center; }
+.site-disclaimer-text { flex: 0 1 1200px; min-width: 0; text-align: center; padding: 3px 14px; }
+@media (max-width: 600px) {
+	.site-disclaimer-text { padding: 3px 8px; }
+	.site-disclaimer::before, .site-disclaimer::after { min-width: 24px; }
+}
