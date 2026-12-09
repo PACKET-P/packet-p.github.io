@@ -19,8 +19,6 @@
  "footer.source": "Source Code",
  "footer.firmware": "Firmware {version}",
  "footer.changelog": "Changelog",
- "footer.issues_title": "Found a bug or need help?",
- "footer.issues_text": "Open an issue on GitHub.",
  "home.title": "Packet Radio Firmware for the Baofeng DM-32UV",
  "home.headline": "PACKET/P",
  "home.lead": "PACKET/P is a packet-first firmware for the Baofeng DM-32UV: a KISS and TNC2 interface over serial, a packet terminal on the radio, a BBS mail client, and APRS beacons, messages, chat and digipeating. It still works as a standard FM radio, but there's no support for DMR or other digital voice modes - sorry!",
