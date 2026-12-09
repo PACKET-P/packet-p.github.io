@@ -37,6 +37,10 @@ on when the build has every switch in Needs:
 | `PKT_RX_WIDE` | Wide receive filter for 9600 | Not listed on the page (the user's call) |
 | `PKT_GFSK_SOFT` | GFSK 4800 from the software modulator | Not listed on the page (the user's call); on in the build since DM32-packet's build.sh turned it on |
 | `PKT` | Packet modes: eight NinoTNC modes from AFSK 1200 to C4FSK 19200 | Not listed on the page (the user's call): the Packet Modes panel and the capability rows cover it |
+| `PKT_C4_TAP` | C4FSK 9600 on the 4-level tap receiver | Not listed on the page: a receiver choice inside 9600CI (DM32-packet patch 0072, on in the build) |
+| `APRS_REGION_EU` | APRS starts on Europe's 144.800 MHz | Not listed on the page: the APRS frequency's default region (DM32-packet patch 0077, on in the build) |
+| `SCREEN_STREAM` | Live screen capture over the debug link | Developer builds' tool (DM32-packet patch 0082, tools/screencap.py) |
+| `CODEC_HOST` | Host for the stock DMR voice codec | Off in the build: no DMR voice in PACKET/P (DM32-packet patch 0073) |
 
 ## Not offered
 
