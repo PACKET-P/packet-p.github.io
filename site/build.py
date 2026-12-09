@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rfoundrysite import repo  # noqa: E402
 
 # the repository: issues, releases, the source links (RFOUNDRY_REPO_URL or --repo-url override it)
-DEFAULT_REPO = "https://github.com/marrold/Packet_P"
+DEFAULT_REPO = "https://github.com/PACKET-P/PACKET-P"
 
 
 def main(argv=None):

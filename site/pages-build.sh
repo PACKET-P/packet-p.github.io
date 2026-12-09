@@ -14,7 +14,7 @@ python3 -m pip install -q -r site/requirements.txt
 # owner/name), and a newer pre-release's name (a bN tag), which the flasher offers as an opt-in version link. Release
 # names are tools/release_version.py's (v0.2.0, v0.2.0b1). No release yet is fine. Any other failure stops the build,
 # so a deployment never loses the images by accident
-export PACKETP_RELEASE_REPO="${PACKETP_RELEASE_REPO:-marrold/Packet_P}"
+export PACKETP_RELEASE_REPO="${PACKETP_RELEASE_REPO:-PACKET-P/PACKET-P}"
 mkdir -p build/dist
 # Without a token the API allows 60 requests an hour per address, and the Pages builders share theirs, so a build can
 # get 403 "rate limit exceeded". GITHUB_TOKEN (a read-only token in the Pages project's variables) raises that to 5000;

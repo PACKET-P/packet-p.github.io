@@ -32,14 +32,15 @@ The plan is DM32-packet's `docs/SITE-PLAN.md` (steps 1-7). This file tracks wher
   with rfoundry and the HR_C7000 tools, or firmware files). Snapshot the fixtures into `source/` too, or drop the
   tests of removed parts. The Python tests in `site/tests/` also import RadioFoundry's tools.
 - **Workflow** (step 6): done (above). `PACKETP_SITE_URL` comes from `actions/configure-pages`; `--repo-url` keeps
-  build.py's default (`marrold/Packet_P`). The site is served at the domain root, so no project-path check is needed.
+  build.py's default (`PACKET-P/PACKET-P`). The site is served at the domain root, so no project-path check is needed.
 
 ## Open questions
 
 1. ~~The site's address~~: decided 2026-12-09: https://packet-p.github.io/ from the repository
-   `PACKET-P/packet-p.github.io` (was `PACKET-P/web`). Issues, releases and source links still point at
-   https://github.com/marrold/Packet_P (decided 2026-12-08) until the firmware moves to the PACKET-P organisation.
-2. ~~Where firmware releases live~~: decided 2026-12-09: the firmware repository is the public `marrold/Packet_P`
-   (DM32-packet) and its GitHub releases carry `packetp-dm32-<version>.bin/.json`; names are `v0.1.0`, betas
+   `PACKET-P/packet-p.github.io` (was `PACKET-P/web`). Issues, releases and source links point at the firmware
+   repository https://github.com/PACKET-P/PACKET-P (moved 2026-12-09 from `marrold/Packet_P`); the docs' "help wanted"
+   link points here, where the pages are.
+2. ~~Where firmware releases live~~: decided 2026-12-09: the firmware repository is the public `PACKET-P/PACKET-P`
+   (DM32-packet; was `marrold/Packet_P`) and its GitHub releases carry `packetp-dm32-<version>.bin/.json`; names are `v0.1.0`, betas
    `v0.1.0b1` (DM32-packet docs/RELEASE-AND-TEST-PLAN.md). `site/pages-build.sh` and the release-name rule
    follow it.

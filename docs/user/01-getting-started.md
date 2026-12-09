@@ -12,7 +12,7 @@ This guide is being written. Until it is ready:
 - ask for help on the <a href="{{home}}support/index.html">Support</a> page.
 
 <div class="notice info"><p><b>Help wanted.</b> We're looking for help writing this documentation. Pull requests are
-welcome on <a href="https://github.com/marrold/Packet_P">GitHub</a>: the pages are Markdown files in <code>docs/</code>.</p></div>
+welcome on <a href="https://github.com/PACKET-P/packet-p.github.io">GitHub</a>: the pages are Markdown files in <code>docs/</code>.</p></div>
 
 ## RadioFoundry's documentation
 

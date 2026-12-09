@@ -2,13 +2,13 @@
 # Copyright (c) 2026 The PACKET/P Authors
 #
 # Builds the site and deploys it to GitHub Pages (PLAN.md step 6). site/pages-build.sh fetches the newest firmware
-# release's files (packetp-<board>-<version>.bin/.json) and the newest newer beta's name from marrold/Packet_P's
-# releases, then runs site/build.py --strict. Before Packet_P has a release (or exists) the site deploys without
+# release's files (packetp-<board>-<version>.bin/.json) and the newest newer beta's name from PACKET-P/PACKET-P's
+# releases, then runs site/build.py --strict. Before PACKET-P has a release (or exists) the site deploys without
 # firmware, with a warning.
 #
 # When it runs:
 #   - a push to main;
-#   - a firmware release published in Packet_P: its release workflow sends a repository_dispatch of type
+#   - a firmware release published in PACKET-P/PACKET-P: its release workflow sends a repository_dispatch of type
 #     "firmware-release" here (needs a token with access to this repository; see PLAN.md), and the daily run catches
 #     a release if that ping is missed;
 #   - a release in this repository (if the site and the firmware ever share a repository);
@@ -58,7 +58,7 @@ jobs:
       - name: Build the site with the newest firmware release
         env:
           GITHUB_TOKEN: ${{ github.token }}                      # the release lookup's rate limit
-          PACKETP_RELEASE_REPO: marrold/Packet_P
+          PACKETP_RELEASE_REPO: PACKET-P/PACKET-P
           PACKETP_SITE_URL: ${{ steps.pages.outputs.base_url }}   # link previews need absolute URLs
           PACKETP_SITE_BRANCH: main
         # source links point at the commit built
