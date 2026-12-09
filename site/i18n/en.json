@@ -1494,6 +1494,8 @@
  "editor.col.contacts": "Contacts",
  "editor.col.members": "Members",
  "editor.col.id": "DMR ID or Talkgroup",
+ "editor.col.aprs_call": "APRS callsign",
+ "editor.aprs_call.iddb": "From the ID database",
  "editor.col.call_type": "Call Type",
  "editor.col.ts_override": "Timeslot Override",
  "editor.col.dtmf_code": "DTMF Code",
