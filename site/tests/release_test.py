@@ -40,5 +40,31 @@ class Release(unittest.TestCase):
 					 ' · <a href="https://github.com/o/r/releases">Changelog</a>')
 
 
+class Manifests(unittest.TestCase):
+	"""repo.releases: the release files site/pages-build.sh downloads, under PACKET/P's names (packetp-<board>-<version>,
+	DM32-packet tools/package-release.py) as well as RadioFoundry's (rfoundry-...)"""
+
+	def write(self, d, name, image_ok=True):
+		import json
+		with open(os.path.join(d, name + ".json"), "w") as f:
+			json.dump({"format": "rfoundry-release/1", "board": "dm32", "version": "v0.1.0b1",
+				   "image": {"file": name + ".bin"}}, f)
+		if image_ok:
+			with open(os.path.join(d, name + ".bin"), "wb") as f:
+				f.write(b"\0")
+
+	def test_packetp_and_rfoundry_names(self):
+		with tempfile.TemporaryDirectory() as d:
+			self.write(d, "packetp-dm32-v0.1.0b1")
+			self.write(d, "rfoundry-dm32-v26.11")
+			self.assertEqual(sorted(os.path.basename(img) for _, img in repo.releases(d)),
+					 ["packetp-dm32-v0.1.0b1.bin", "rfoundry-dm32-v26.11.bin"])
+
+	def test_manifest_without_its_image_is_skipped(self):
+		with tempfile.TemporaryDirectory() as d:
+			self.write(d, "packetp-dm32-v0.1.0b1", image_ok=False)
+			self.assertEqual(repo.releases(d), [])
+
+
 if __name__ == "__main__":
 	unittest.main()

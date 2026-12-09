@@ -265,14 +265,18 @@ def reported_features():
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# release images for the flasher: a directory of rfoundry-*.json manifests and their images (tools/release.py output)
+# release images for the flasher: a directory of release manifests and their images: PACKET/P's packetp-<board>-<version>.json
+# (DM32-packet tools/package-release.py) or RadioFoundry's rfoundry-*.json (tools/release.py)
 
 def releases(dist):
 	"""[(manifest dict, image path)] for every manifest in dist whose image is next to it."""
 	out = []
 	if not dist:
 		return out
-	for p in sorted(glob.glob(os.path.join(dist, "**", "rfoundry-*.json"), recursive=True)):
+	found = set()
+	for pattern in ("packetp-*.json", "rfoundry-*.json"):
+		found.update(glob.glob(os.path.join(dist, "**", pattern), recursive=True))
+	for p in sorted(found):
 		with open(p, encoding="utf-8") as f:
 			m = json.load(f)
 		img = os.path.join(os.path.dirname(p), m.get("image", {}).get("file", ""))
