@@ -844,7 +844,7 @@ function render() {
 		info, fwd));
 }
 
-// A pre-release newer than the release (site.json beta, site/cloudflare-build.sh): offered as a version link, never
+// A pre-release newer than the release (site.json beta, site/pages-build.sh): offered as a version link, never
 // installed by default. Not while a version link is in use
 function betaNotice() {
 	const beta = S.data?.site?.beta, href = betaLink(beta, location.href, VERSION_REF);

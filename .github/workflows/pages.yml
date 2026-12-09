@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The PACKET/P Authors
+#
+# Builds the site and deploys it to GitHub Pages (PLAN.md step 6). site/pages-build.sh fetches the newest firmware
+# release's files (packetp-<board>-<version>.bin/.json) and the newest newer beta's name from marrold/Packet_P's
+# releases, then runs site/build.py --strict. Before Packet_P has a release (or exists) the site deploys without
+# firmware, with a warning.
+#
+# When it runs:
+#   - a push to main;
+#   - a firmware release published in Packet_P: its release workflow sends a repository_dispatch of type
+#     "firmware-release" here (needs a token with access to this repository; see PLAN.md), and the daily run catches
+#     a release if that ping is missed;
+#   - a release in this repository (if the site and the firmware ever share a repository);
+#   - by hand (Actions, Pages, Run workflow).
+#
+# One-time set-up in the repository: Settings, Pages, Source "GitHub Actions". The address the site is served at
+# (github.io or a custom domain) comes from actions/configure-pages, so link previews use it without editing this file.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  repository_dispatch:
+    types: [firmware-release]
+  schedule:
+    - cron: "17 5 * * *"   # daily, for a firmware release whose dispatch was missed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# one deployment at a time; a newer run waits rather than cancelling one that is deploying
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main               # the site is always main's, whichever event started the run
+          fetch-depth: 0          # the generator reads tags and commit times (git describe, git show)
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build the site with the newest firmware release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}                      # the release lookup's rate limit
+          PACKETP_RELEASE_REPO: marrold/Packet_P
+          PACKETP_SITE_URL: ${{ steps.pages.outputs.base_url }}   # link previews need absolute URLs
+          PACKETP_SITE_BRANCH: main
+        # source links point at the commit built
+        run: PACKETP_SITE_REF=$(git rev-parse HEAD) sh site/pages-build.sh
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

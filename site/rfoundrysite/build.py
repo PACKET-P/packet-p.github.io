@@ -64,7 +64,7 @@ class Site:
 		self.repo_url = repo_url.rstrip("/")
 		self.ref = ref
 		self.firmware = firmware
-		self.beta = beta	# a pre-release newer than the release in firmware (site/cloudflare-build.sh), or ""
+		self.beta = beta	# a pre-release newer than the release in firmware (site/pages-build.sh), or ""
 		self.strict = strict
 		self.log = log
 		self.warnings = []
@@ -76,9 +76,9 @@ class Site:
 		# where the web tools send error reports (report.js): nowhere. RadioFoundry's Sentry project isn't ours, so
 		# RFOUNDRY_SENTRY_DSN is not read; the privacy note and the reporting switch stay off the pages
 		self.sentry_dsn = ""
-		# the branch this site is built from, for the flasher's default build ref: Cloudflare's, else the checked-out one
-		# (empty on a detached HEAD)
-		self.branch = os.environ.get("CF_PAGES_BRANCH") or repo.git("branch", "--show-current", default="")
+		# the branch this site is built from, for the flasher's default build ref: the workflow's (PACKETP_SITE_BRANCH),
+		# else the checked-out one (empty on a detached HEAD)
+		self.branch = os.environ.get("PACKETP_SITE_BRANCH") or repo.git("branch", "--show-current", default="")
 		self.git_dirty = bool(repo.git("status", "--porcelain", "--untracked-files=no"))
 		self.version = repo.git("describe", "--tags", "--always", "--dirty", default=self.git)
 		now = datetime.datetime.now(datetime.timezone.utc)
