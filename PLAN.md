@@ -12,7 +12,7 @@ The plan is DM32-packet's `docs/SITE-PLAN.md` (steps 1-7). This file tracks wher
 | 4. One radio, our features | Not started |
 | Docs | Getting started (a stub); APRS, adapted from RadioFoundry's user manual chapter; Packet, written from DM32-packet's README, plan and firmware (2026-12-08); Eye diagrams, from DM32-packet's EYE-DIAGRAMS.md and figures (2026-12-09) |
 | 5. Rebrand and re-theme | Started: name, brand, footer, home, support, beta dialog, `bootstrap-look.css` |
-| 6. GitHub Pages | Workflow written 2026-12-09: `.github/workflows/pages.yml` runs `site/pages-build.sh` (was `cloudflare-build.sh`) on a push to main, a release, a `firmware-release` dispatch, daily and by hand; built end to end in a container on the VM (no Packet_P yet: warning, no firmware; `--strict` 0 warnings). **Open:** a remote for this repository, Settings > Pages > Source "GitHub Actions", the dispatch token from Packet_P's release workflow |
+| 6. GitHub Pages | Workflow written 2026-12-09: `.github/workflows/pages.yml` runs `site/pages-build.sh` (was `cloudflare-build.sh`) on a push to main, a release, a `firmware-release` dispatch, daily and by hand; built end to end in a container on the VM (no Packet_P yet: warning, no firmware; `--strict` 0 warnings). **Open:** Settings > Pages > Source "GitHub Actions", the dispatch token from Packet_P's release workflow |
 | 7. Check | Not started |
 
 ## Next
@@ -32,12 +32,13 @@ The plan is DM32-packet's `docs/SITE-PLAN.md` (steps 1-7). This file tracks wher
   with rfoundry and the HR_C7000 tools, or firmware files). Snapshot the fixtures into `source/` too, or drop the
   tests of removed parts. The Python tests in `site/tests/` also import RadioFoundry's tools.
 - **Workflow** (step 6): done (above). `PACKETP_SITE_URL` comes from `actions/configure-pages`; `--repo-url` keeps
-  build.py's default (`marrold/Packet_P`). Check the pages under a project path (`<user>.github.io/<repo>/`) once deployed.
+  build.py's default (`marrold/Packet_P`). The site is served at the domain root, so no project-path check is needed.
 
 ## Open questions
 
-1. The site's address (`*.github.io` or a domain). The GitHub repository is https://github.com/marrold/Packet_P
-   (issues, releases and source links; decided 2026-12-08).
+1. ~~The site's address~~: decided 2026-12-09: https://packet-p.github.io/ from the repository
+   `PACKET-P/packet-p.github.io` (was `PACKET-P/web`). Issues, releases and source links still point at
+   https://github.com/marrold/Packet_P (decided 2026-12-08) until the firmware moves to the PACKET-P organisation.
 2. ~~Where firmware releases live~~: decided 2026-12-09: the firmware repository is the public `marrold/Packet_P`
    (DM32-packet) and its GitHub releases carry `packetp-dm32-<version>.bin/.json`; names are `v0.1.0`, betas
    `v0.1.0b1` (DM32-packet docs/RELEASE-AND-TEST-PLAN.md). `site/pages-build.sh` and the release-name rule
