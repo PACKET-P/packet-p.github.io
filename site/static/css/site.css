@@ -752,3 +752,9 @@ dialog.lightbox::backdrop { background: rgb(0 0 0 / 0.8); }
 dialog.lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; border-radius: var(--radius); }
 .lightbox-close { position: fixed; top: var(--space-3); right: var(--space-4); font-size: 2rem; line-height: 1; color: #fff;
 	background: none; border: 0; cursor: pointer; }
+
+/* support page: two cards per row across the full width; the About card puts its photo beside the text */
+.cards.pair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+#about.card { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
+#about .about-text { flex: 1 1 18rem; }
+#about figure { flex: 0 0 auto; margin: 0; }
