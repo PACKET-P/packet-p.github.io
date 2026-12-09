@@ -7,9 +7,12 @@ packet and a KISS TNC on the radio's programming cable.
 
 This guide is being written. Until it is ready:
 
-- install the firmware from the Install page, which backs up the radio first;
-- set up channels with the Codeplug editor;
-- ask for help on the Support page.
+- install the firmware from the <a href="{{home}}flash/index.html">Install</a> page, which backs up the radio first;
+- set up channels with the <a href="{{home}}codeplug/index.html">Codeplug editor</a>;
+- ask for help on the <a href="{{home}}support/index.html">Support</a> page.
+
+<div class="notice info"><p><b>Help wanted.</b> We're looking for help writing this documentation. Pull requests are
+welcome on <a href="https://github.com/marrold/Packet_P">GitHub</a>: the pages are Markdown files in <code>docs/</code>.</p></div>
 
 ## RadioFoundry's documentation
 
