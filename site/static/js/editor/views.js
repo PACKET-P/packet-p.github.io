@@ -11,7 +11,7 @@ import { LIMITS, POWER_NAMES } from "../codeplug/records.js";
 import { refNumber, listenBand, followListen } from "../codeplug/model.js";
 import { keyValid } from "../codeplug/kv.js";
 import { kindRow, kindName, offeredKinds } from "../codeplug/modes.js";
-import { dmrOffered, hasDmrChannel, aprsCallOf } from "./packetp.js";
+import { dmrOffered, hasDmrChannel } from "./packetp.js";
 import { setKind } from "../codeplug/channelmodes.js";
 import { specField } from "./modefields.js";
 import { combo, comboText } from "./combo.js";
@@ -234,12 +234,8 @@ export function columns(table, m, t, { features = null } = {}) {
 			num,
 			col("name", "editor.col.name", "text", name(LIMITS.name)(t)),
 			col("id", "editor.col.id", "text", int(1, 0xFFFFFF)(t), { numeric: true, readOnly: false }),
-			// PACKET/P: where the radio sends an APRS message to the contact (packetp.js aprsCallOf)
-			{ key: "aprsCall", label: t("editor.col.aprs_call"), type: "text", readOnly: true, width: "9rem",
-				get: (r) => (r.type !== "private" ? "" : aprsCallOf(r.name) ?? t("editor.aprs_call.iddb")) },
 			col("type", "editor.col.call_type", "select", pick, { options: () => [["group", t("editor.call.group")], ["private", t("editor.call.private")], ["all", t("editor.call.all")]] }),
-			// PACKET/P: the timeslot override only while the codeplug has a DMR channel (packetp.js)
-			...(hasDmrChannel(m) ? [col("timeslot", "editor.col.ts_override", "select", pick, { options: () => [[0, t("editor.none")], [1, "1"], [2, "2"]] })] : []),
+			col("timeslot", "editor.col.ts_override", "select", pick, { options: () => [[0, t("editor.none")], [1, "1"], [2, "2"]] }),
 		];
 	case "rxLists":
 		return [
