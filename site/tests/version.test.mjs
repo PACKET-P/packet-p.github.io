@@ -31,21 +31,21 @@ test("a preview builds its own branch, main and an unset branch build main", () 
 });
 
 test("a release names the radio's firmware with its commit, a plain build by its commit", () => {
-	assert.equal(firmwareName({ git: "a1b2c3d4", release: "v26.11" }), "v26.11 (a1b2c3d4)");
+	assert.equal(firmwareName({ git: "a1b2c3d4", release: "v0.1.0" }), "v0.1.0 (a1b2c3d4)");
 	assert.equal(firmwareName({ git: "a1b2c3d4-dirty" }), "a1b2c3d4-dirty");
 });
 
 test("a beta is offered as a version link on this page, never over one in use", () => {
-	assert.equal(betaLink("v26.12b1", "https://radiofoundry.org/flash/?reporting=0#radio=x", null),
-		"/flash/?reporting=0&version=v26.12b1#radio=x");
-	assert.equal(betaLink("v26.12b1", "https://radiofoundry.org/flash/", "main"), null);
+	assert.equal(betaLink("v0.2.0b1", "https://radiofoundry.org/flash/?reporting=0#radio=x", null),
+		"/flash/?reporting=0&version=v0.2.0b1#radio=x");
+	assert.equal(betaLink("v0.2.0b1", "https://radiofoundry.org/flash/", "main"), null);
 	for (const none of ["", null, undefined, "bad tag"]) assert.equal(betaLink(none, "https://radiofoundry.org/flash/", null), null);
 });
 
-const NAMES = ["v26.11", "v26.1", "v26.11.1", "v26.12b1", "v26.12b2", "v26.12", "v27.3.2b10", "v27.3.2", "v26.11.12"];
+const NAMES = ["v0.1.0", "v0.1.1", "v0.2.0b1", "v0.2.0b2", "v0.2.0b10", "v0.2.0", "v0.10.0", "v1.0.0b1", "v1.0.0", "v0.1.12"];
 
 test("release names sort as tools/release_version.py sorts them", () => {
-	for (const bad of ["v0.1.0", "v26.011", "v26.13", "v26.11.0", "v26.11b0", "v26.11-rc.1", "v25.12", "", null])
+	for (const bad of ["v26.11", "v26.12b1", "v0.1", "v0.01.0", "v0.1.0b0", "v0.1.0-rc.1", "v0.1.0-beta.1", "v1000.0.0", "", null])
 		assert.equal(releaseKey(bad), null, String(bad));
 	const cmp = (a, b) => {
 		const x = releaseKey(a), y = releaseKey(b);
@@ -62,23 +62,23 @@ test("release names sort as tools/release_version.py sorts them", () => {
 });
 
 test("a radio is offered the newest release of its own board, a pre-release only when it runs one", () => {
-	const rels = [{ board: "board-a", version: "v26.11" }, { board: "board-a", version: "v26.12b1" }, { board: "board-a", version: "v26.11.2" },
-		{ board: "board-b", version: "v27.1" }];
-	assert.equal(updateFor(rels, "board-a", "v26.10")?.version, "v26.11.2");
-	assert.equal(updateFor(rels, "board-a", "v26.11.2"), null, "up to date");
-	assert.equal(updateFor(rels, "board-a", "v26.12"), null, "newer than any listed");
-	assert.equal(updateFor(rels, "board-a", "v26.11b3")?.version, "v26.12b1", "a beta tester gets the newest beta");
+	const rels = [{ board: "board-a", version: "v0.11.0" }, { board: "board-a", version: "v0.12.0b1" }, { board: "board-a", version: "v0.11.2" },
+		{ board: "board-b", version: "v1.1.0" }];
+	assert.equal(updateFor(rels, "board-a", "v0.10.0")?.version, "v0.11.2");
+	assert.equal(updateFor(rels, "board-a", "v0.11.2"), null, "up to date");
+	assert.equal(updateFor(rels, "board-a", "v0.12.0"), null, "newer than any listed");
+	assert.equal(updateFor(rels, "board-a", "v0.11.0b3")?.version, "v0.12.0b1", "a beta tester gets the newest beta");
 	assert.equal(updateFor(rels, "board-a", ""), null, "a build that isn't a release");
 	assert.equal(updateFor(rels, "board-a", undefined), null);
-	assert.equal(updateFor(rels, "board-c", "v26.10"), null, "no release for the board");
-	assert.equal(updateFor(null, "board-a", "v26.10"), null);
+	assert.equal(updateFor(rels, "board-c", "v0.10.0"), null, "no release for the board");
+	assert.equal(updateFor(null, "board-a", "v0.10.0"), null);
 });
 
 test("a build that isn't a release is offered the newest final release with a newer commit", () => {
-	const rels = [{ board: "board-a", version: "v26.11", git_time: 2000 }, { board: "board-a", version: "v26.12b1", git_time: 3000 }];
-	assert.equal(updateFor(rels, "board-a", "", 1000)?.version, "v26.11", "an older developer build");
+	const rels = [{ board: "board-a", version: "v0.11.0", git_time: 2000 }, { board: "board-a", version: "v0.12.0b1", git_time: 3000 }];
+	assert.equal(updateFor(rels, "board-a", "", 1000)?.version, "v0.11.0", "an older developer build");
 	assert.equal(updateFor(rels, "board-a", undefined, 2500), null, "newer than the release, a pre-release isn't offered");
 	assert.equal(updateFor(rels, "board-a", "", 2000), null, "the release's own commit");
-	assert.equal(updateFor([{ board: "board-a", version: "v26.11" }], "board-a", "", 1000), null, "a release without git_time");
-	assert.equal(updateFor(rels, "board-a", "v26.10", 9999)?.version, "v26.11", "a release is compared by name");
+	assert.equal(updateFor([{ board: "board-a", version: "v0.11.0" }], "board-a", "", 1000), null, "a release without git_time");
+	assert.equal(updateFor(rels, "board-a", "v0.10.0", 9999)?.version, "v0.11.0", "a release is compared by name");
 });

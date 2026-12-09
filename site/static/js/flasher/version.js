@@ -43,14 +43,14 @@ export function betaLink(beta, href, versionRef) {
 	return u.pathname + u.search + u.hash;
 }
 
-// A release name's sort key (newer is larger), or null when it isn't one: tools/release_version.py's parse(). vYY.M,
-// vYY.M.N, either with bN for a pre-release, which sorts before its final
-const RELEASE_RE = /^v(2[6-9]|[3-9][0-9])\.(1[0-2]|[1-9])(?:\.([1-9][0-9]{0,2}))?(?:b([1-9][0-9]{0,2}))?$/;
+// A release name's sort key (newer is larger), or null when it isn't one: tools/release_version.py's parse().
+// vMAJOR.MINOR.PATCH (v0.2.0), with bN for a pre-release (v0.2.0b1), which sorts before its final
+const RELEASE_RE = /^v(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})(?:b([1-9][0-9]{0,2}))?$/;
 
 export function releaseKey(name) {
 	const m = RELEASE_RE.exec(name || "");
 	if (!m) return null;
-	return [+m[1], +m[2], +(m[3] || 0), m[4] ? 0 : 1, +(m[4] || 0)];
+	return [+m[1], +m[2], +m[3], m[4] ? 0 : 1, +(m[4] || 0)];
 }
 
 const newer = (a, b) => {

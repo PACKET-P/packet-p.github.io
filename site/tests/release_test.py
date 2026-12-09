@@ -16,27 +16,27 @@ from rfoundrysite import build, repo  # noqa: E402
 
 class Release(unittest.TestCase):
 	def test_newest_release_and_newer_beta(self):
-		self.assertEqual(build.release_and_beta(["v26.11", "v26.11"], "v26.12b1"), ("v26.11", "v26.12b1"))
+		self.assertEqual(build.release_and_beta(["v0.11.0", "v0.11.0"], "v0.12.0b1"), ("v0.11.0", "v0.12.0b1"))
 
 	def test_beta_older_than_release_is_dropped(self):
-		self.assertEqual(build.release_and_beta(["v26.12"], "v26.12b2"), ("v26.12", ""))
-		self.assertEqual(build.release_and_beta(["v27.1"], "v26.12b1"), ("v27.1", ""))
+		self.assertEqual(build.release_and_beta(["v0.12.0"], "v0.12.0b2"), ("v0.12.0", ""))
+		self.assertEqual(build.release_and_beta(["v1.1.0"], "v0.12.0b1"), ("v1.1.0", ""))
 
 	def test_no_release(self):
 		self.assertEqual(build.release_and_beta([], ""), ("", ""))
-		self.assertEqual(build.release_and_beta([], "v26.12b1"), ("", "v26.12b1"))
+		self.assertEqual(build.release_and_beta([], "v0.12.0b1"), ("", "v0.12.0b1"))
 
 	def test_bad_beta_refused(self):
 		with self.assertRaises(repo.SourceError):
-			build.release_and_beta(["v26.11"], "v1.0.0")
+			build.release_and_beta(["v0.11.0"], "v26.11")
 
 	def test_footer_line(self):
 		with tempfile.TemporaryDirectory() as out:
 			site = build.Site(out, "https://github.com/o/r", "main", log=lambda *a: None)
 			site.release = ""
 			self.assertEqual(site.firmware_line("en"), '<a href="https://github.com/o/r/commits/main">Changelog</a>')
-			site.release = "v26.11"
-			self.assertEqual(site.firmware_line("en"), '<a href="https://github.com/o/r/releases/tag/v26.11">Firmware v26.11</a>'
+			site.release = "v0.11.0"
+			self.assertEqual(site.firmware_line("en"), '<a href="https://github.com/o/r/releases/tag/v0.11.0">Firmware v0.11.0</a>'
 					 ' · <a href="https://github.com/o/r/releases">Changelog</a>')
 
 

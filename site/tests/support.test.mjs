@@ -14,8 +14,8 @@ import { Link, LinkError, CMD, CABLES } from "../static/js/flasher/link.js";
 
 const SHA = "ab".repeat(32);
 const releases = [
-	{ board: "radio1", variant: "full", version: "v26.11", sha256: SHA },
-	{ board: "radio1", variant: "amateur", version: "v26.11", sha256: "cd".repeat(32) },
+	{ board: "radio1", variant: "full", version: "v0.11.0", sha256: SHA },
+	{ board: "radio1", variant: "amateur", version: "v0.11.0", sha256: "cd".repeat(32) },
 ];
 
 const data = (over = {}) => ({
@@ -43,7 +43,7 @@ test("report: build, hardware lines, options, and the release it matches", () =>
 	assert.match(r, /^dmr: HR_C6000$/m);
 	assert.match(r, /^rf: AT1846S$/m);
 	assert.match(r, /^option Board revision: not set$/m);
-	assert.match(r, /^release: one of our release images: v26\.11 radio1 full$/m);
+	assert.match(r, /^release: one of our release images: v0\.11\.0 radio1 full$/m);
 	assert.match(r, /^size: 639012$/m);
 	// never the chip UID: its low word is the REBOOT token
 	assert.doesNotMatch(r, /00112233445566778899aabb|33221100/i);

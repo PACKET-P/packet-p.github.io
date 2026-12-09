@@ -1,28 +1,31 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
-"""Release names (docs/dev/release.md): calendar versions, so a user sees at a glance how old the firmware is.
+# Copyright (c) 2026 The PACKET/P Authors
+"""PACKET/P release names (DM32-packet docs/RELEASE-AND-TEST-PLAN.md): semantic versions, not RadioFoundry's calendar
+names (vYY.M), so our v0.2.0 is never read as RadioFoundry's release of a month.
 
-  vYY.M          the first release of a month (v26.11)
-  vYY.M.N        the next ones that month (v26.11.1, v26.11.2)
-  ...bN          a pre-release of that name (v26.12b1); the final keeps the name even if it ships later
+  vMAJOR.MINOR.PATCH   a release (v0.1.0; v0.1.1 fixes only; v0.2.0 new features, a settings change or a new
+                       RadioFoundry base)
+  ...bN                a pre-release (beta) of that name (v0.2.0b1), sorting before its final
 
-The month has no leading zero and the count starts at 1, so v26.11.3 never reads as March. The Makefile (the
-RFOUNDRY_RELEASE the radio shows), tools/release_build.sh, the release workflow and the web site's build all ask this
-file, so the rule lives in one place.
+No leading zeros, at most three digits a part, the beta count from 1: a bare `b` and its count, not semver's
+`-beta.N`, to save room on the radio's small display. DM32-packet's firmware build carries the same rule (a patch to
+RadioFoundry's copy of this file); the site's build, site/pages-build.sh and the flasher (static/js/flasher/version.js
+releaseKey, which site/tests/version.test.mjs checks against this file) all follow it.
 
   tools/release_version.py check TAG       exit 0 for a release name, else 1 with the reason
   tools/release_version.py pick TAG...     print the newest release name among TAGs (other tags ignored), or nothing
   tools/release_version.py prerelease TAG  exit 0 when TAG is a pre-release (GitHub marks it so)
   tools/release_version.py --self-test
 """
-import os
 import re
-import subprocess
 import sys
 
-# the year in two digits (26 is 2026, saving room on small displays), from the first release on
-NAME_RE = re.compile(r"v(2[6-9]|[3-9][0-9])\.(1[0-2]|[1-9])(?:\.([1-9][0-9]{0,2}))?(?:b([1-9][0-9]{0,2}))?")
+# RadioFoundry's fix releases (v26.11.1) have this shape too: the name alone doesn't say whose release it is. The
+# flasher reads a radio's release as ours only when its VERSION says the firmware is PACKET/P
+_PART = r"(0|[1-9][0-9]{0,2})"
+NAME_RE = re.compile(r"v%s\.%s\.%s(?:b([1-9][0-9]{0,2}))?" % (_PART, _PART, _PART))
 
 
 def parse(tag):
@@ -30,9 +33,9 @@ def parse(tag):
     m = NAME_RE.fullmatch(tag or "")
     if m is None:
         return None
-    year, month, n, beta = m.groups()
-    # a beta sorts before its final: v26.12b2 < v26.12
-    return (int(year), int(month), int(n or 0), (0, int(beta)) if beta else (1, 0))
+    major, minor, patch, beta = m.groups()
+    # a beta sorts before its final: v0.2.0b2 < v0.2.0
+    return (int(major), int(minor), int(patch), (0, int(beta)) if beta else (1, 0))
 
 
 def is_prerelease(tag):
@@ -53,37 +56,18 @@ def self_test():
             print("FAIL:", what)
             ok = False
 
-    for good in ("v26.11", "v26.1", "v26.11.1", "v26.12b1", "v27.3.2b10"):
+    for good in ("v0.1.0", "v0.1.0b1", "v0.1.1", "v0.10.0", "v1.0.0", "v0.0.1", "v12.345.678b999", "v26.11.1"):
         want(parse(good) is not None, "accepts " + good)
-    for bad in ("v0.1.0", "v26.011", "v26.13", "v26.0", "v26.11.0", "2026.11", "v26.11-rc.1",
-                "v26.11b0", "v26.11b", "v26.11B1", "v26.12-beta.1", "v26.12-b1", "v2026", "v26.11.1.1", "v2026.11", "v25.12", "v026.1", ""):
+    for bad in ("v26.11", "v26.12b1", "0.1.0", "v0.1", "v0.1.0.1", "v00.1.0", "v0.01.0", "v0.1.00",
+                "v0.1.0b0", "v0.1.0b", "v0.1.0B1", "v0.1.0-beta.1", "v0.1.0-b1", "v0.1.0-rc1", "v1000.0.0", "V0.1.0", ""):
         want(parse(bad) is None, "refuses " + repr(bad))
-    want(newest(["v26.11", "v26.12b1", "v26.11.1", "v0.9.0"]) == "v26.12b1", "newest with a beta")
-    want(newest(["v26.12b2", "v26.12", "v26.12b10"]) == "v26.12", "the final after its betas")
-    want(newest(["v26.2", "v26.10"]) == "v26.10", "months sort as numbers")
-    want(newest(["main", "v1.0.0"]) is None, "no release name")
-    want(is_prerelease("v26.12b1") and not is_prerelease("v26.12"), "pre-release")
-
-    # the Makefile takes RELEASE= only when it is a release name
-    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-
-    # any board will do (print-vars builds nothing): the first in boards/
-    board = sorted(d for d in os.listdir(os.path.join(root, "boards"))
-                   if os.path.isfile(os.path.join(root, "boards", d, "board.mk")))[0]
-
-    def make(*args):
-        return subprocess.run(["make", "-s", "-C", root, "BOARD=" + board, "print-vars", "VARS=RFOUNDRY_RELEASE"] + list(args),
-                              capture_output=True, text=True, timeout=120)
-    r = make("RELEASE=v26.11.1")
-    want(r.returncode == 0 and "RFOUNDRY_RELEASE=v26.11.1" in r.stdout.splitlines(), "make RELEASE=v26.11.1: " + r.stdout + r.stderr)
-    r = make("RELEASE=v1.2.0")
-    want(r.returncode != 0 and "not a release name" in r.stderr, "make RELEASE=v1.2.0 refused: " + r.stdout + r.stderr)
-    r = make("RELEASE=")
-    want(r.returncode == 0 and "RFOUNDRY_RELEASE=" in r.stdout.splitlines(), "make RELEASE= (none): " + r.stdout + r.stderr)
-    # tools/release_build.sh refuses a tag that isn't one before it builds anything
-    r = subprocess.run([os.path.join(root, "tools", "release_build.sh"), "--toolchain", "arm", "--version", "v1.2.0",
-                        "--out", os.devnull], capture_output=True, text=True, timeout=120)
-    want(r.returncode == 2 and "not a release name" in r.stderr, "release_build.sh v1.2.0 refused: " + r.stdout + r.stderr)
+    want(newest(["v0.1.0", "v0.2.0b1", "v0.1.1", "v26.12"]) == "v0.2.0b1", "newest with a beta")
+    want(newest(["v0.2.0b2", "v0.2.0", "v0.2.0b10"]) == "v0.2.0", "the final after its betas")
+    want(newest(["v0.2.0b2", "v0.2.0b10"]) == "v0.2.0b10", "betas sort as numbers")
+    want(newest(["v0.9.0", "v0.10.0"]) == "v0.10.0", "parts sort as numbers")
+    want(newest(["v0.9.9", "v1.0.0b1"]) == "v1.0.0b1", "a major beta after the last minor")
+    want(newest(["main", "v26.11"]) is None, "no release name")
+    want(is_prerelease("v0.2.0b1") and not is_prerelease("v0.2.0"), "pre-release")
 
     print("release_version self-test: %s" % ("passed" if ok else "FAILED"))
     return ok
@@ -94,7 +78,7 @@ def main(argv):
         return 0 if self_test() else 1
     if len(argv) == 2 and argv[0] == "check":
         if parse(argv[1]) is None:
-            print("%r is not a release name: vYY.M, vYY.M.N, either with bN (docs/dev/release.md)" % argv[1],
+            print("%r is not a release name: vMAJOR.MINOR.PATCH, optionally with bN (v0.2.0, v0.2.0b1)" % argv[1],
                   file=sys.stderr)
             return 1
         return 0

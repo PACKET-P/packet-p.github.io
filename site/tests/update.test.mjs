@@ -19,16 +19,16 @@ const RADIO = { id: "r1", unsupported: [], not_written: [], required: [],
 const REPORTED = ["A", "B", "C", "NEW"];	// D is never named in features=
 const rel = (version, git, git_time, variant, features) => ({ board: "r1", version, git, git_time, variant, features: features.join(",") });
 const RELEASES = [
-	rel("v26.9", "aaaa111", 1000, "full", ["A", "B", "C"]), rel("v26.9", "aaaa111", 1000, "amateur", ["A", "C"]),
-	rel("v26.10", "bbbb222", 2000, "full", ["A", "B", "C", "NEW"]), rel("v26.10", "bbbb222", 2000, "amateur", ["A", "C"]),
+	rel("v0.9.0", "aaaa111", 1000, "full", ["A", "B", "C"]), rel("v0.9.0", "aaaa111", 1000, "amateur", ["A", "C"]),
+	rel("v0.10.0", "bbbb222", 2000, "full", ["A", "B", "C", "NEW"]), rel("v0.10.0", "bbbb222", 2000, "amateur", ["A", "C"]),
 ];
 const sel = () => new Selection(RADIO, FEATURES, [{ id: "full" }, { id: "amateur" }]);
 const probe = (version, features = "") => ({ git: version.git, features, version });
 
 test("the release a build came from: its commit's, else the newest one before it", () => {
 	assert.deepEqual(releaseOf(probe({ git: "aaaa111" }), RELEASES).map((e) => e.variant), ["full", "amateur"]);
-	assert.equal(releaseOf(probe({ git: "aaaa111-dirty" }), RELEASES)[0].version, "v26.9");
-	assert.equal(releaseOf(probe({ git: "cccc333", git_time: "1500" }), RELEASES)[0].version, "v26.9");
+	assert.equal(releaseOf(probe({ git: "aaaa111-dirty" }), RELEASES)[0].version, "v0.9.0");
+	assert.equal(releaseOf(probe({ git: "cccc333", git_time: "1500" }), RELEASES)[0].version, "v0.9.0");
 	assert.deepEqual(releaseOf(probe({ git: "cccc333", git_time: "500" }), RELEASES), []);
 });
 
@@ -46,7 +46,7 @@ test("a preset build updates to the same preset; its new features are only said"
 });
 
 // releases whose manifests list what they have off (tools/release.py): every switch they knew
-const WITH_OFF = RELEASES.map((e) => ({ ...e, off: ["A", "B", "C", "D", ...(e.version === "v26.10" ? ["NEW"] : [])]
+const WITH_OFF = RELEASES.map((e) => ({ ...e, off: ["A", "B", "C", "D", ...(e.version === "v0.10.0" ? ["NEW"] : [])]
 	.filter((n) => !e.features.split(",").includes(n)).join(",") }));
 
 test("a custom build keeps its switches and must decide the features added since", () => {
@@ -178,7 +178,7 @@ test("a custom build equal to a variant, from releases with off lists", () => {
 
 test("a variant built to start in another language is still that variant, and its update keeps the language", () => {
 	const feats = [...FEATURES, { name: "LANG_DEFAULT_ES", needs: { all: [], any: [] } }];
-	const off = (variant, list) => ({ ...rel("v26.9", "aaaa111", 1000, variant, list[0]), off: list[1].join(",") });
+	const off = (variant, list) => ({ ...rel("v0.9.0", "aaaa111", 1000, variant, list[0]), off: list[1].join(",") });
 	const releases = [off("full", [["A", "B", "C"], ["D", "LANG_DEFAULT_ES"]]), off("amateur", [["A", "C"], ["B", "D", "LANG_DEFAULT_ES"]])];
 	const cur = currentBuild(probe({ git: "aaaa111", preset: "custom", off: "D" }), RADIO, releases, REPORTED);
 	assert.deepEqual([cur.kind, cur.preset, cur.start], ["preset", "full", ["LANG_DEFAULT_ES"]]);
