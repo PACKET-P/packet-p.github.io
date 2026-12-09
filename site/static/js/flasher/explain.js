@@ -69,7 +69,7 @@ export const foldSupported = (files) => files.length > SUPPORTED_OPEN_MAX;
 // "ok" when the radio reported its codec; null when the file isn't the issue (no problem, no decision yet, or the codec
 // comes from elsewhere)
 export function keepNote(problem, decision) {
-	if (problem?.problem !== "unmapped" || !decision || decision.mode !== "keep") return null;
+	if (problem?.problem !== "unmapped" || !decision || decision.mode !== "keep" || decision.unused) return null;
 	if (!decision.expectCodec) return "none";
 	return decision.risk ? "unverified" : "ok";
 }

@@ -1080,3 +1080,27 @@ test("the backup after a first install reads through the loader the new build of
 	const done = src.slice(src.indexOf("function doneView()"));
 	assert.match(done.slice(0, done.indexOf("backupNow(")), /afterOffer: f4Board\(\) \? await Stub\.rfoundryOffer\(link\) : null/);
 });
+
+test("an image without the codec host leaves the codec alone and asks for nothing", async () => {
+	const { usesCodec } = await import("../static/js/flasher/decide.js");
+	const { codecUnused } = await import("../static/js/flasher/iapui.js");
+	assert.equal(usesCodec({ features: "FM,PKT,APRS", off: "P25,CODEC_HOST" }), false);	// PACKET/P's manifests
+	assert.equal(usesCodec({ features: "FM,CODEC_HOST" }), true);
+	assert.equal(usesCodec({ features: "FM,DMR" }), null);		// from before the switch: DMR implied the codec
+	assert.equal(usesCodec({}), null);		// a manifest that doesn't list its switches: unknown
+	assert.equal(usesCodec({ features: "" }), null);	// a user's own image without a manifest (manifest.js)
+	assert.equal(codecUnused({ firmware: { manifest: { features: "FM,PKT", off: "CODEC_HOST" } } }), true);
+	assert.equal(codecUnused({ selection: { on: new Set(["FM", "CODEC_HOST"]) } }), false);
+	// a file without a manifest (a pull request's CI image): the selection says, PACKET/P's has no codec host
+	assert.equal(codecUnused({ firmware: { manifest: { features: "" } }, selection: { on: new Set(["FM", "PKT"]) } }), true);
+	assert.equal(codecUnused({ firmware: { manifest: { features: "" } }, selection: { on: new Set(["FM", "CODEC_HOST"]) } }), false);
+	// a board whose installs always rewrite the codec, with nothing to take it from: the codec-less image goes ahead
+	const board = { name: "DM-32UV", keep_codec_supported: false, codec: { id: "dm32-049", former: [], installed: [], windows: [] },
+		codec_tagged: true, debuglink_names: ["DM-32UV"] };
+	const d = decideCodec(board, { features: "FM,PKT", off: "CODEC_HOST" }, {});
+	assert.deepEqual([d.mode, d.unused, d.expectCodec, d.whyKey], ["keep", true, false, "flash.codec.why.not_used"]);
+	assert.throws(() => decideCodec(board, { features: "FM,CODEC_HOST" }, {}), DecisionError);
+	// no switches in the manifest: as before, unless the caller says the codec isn't used
+	assert.throws(() => decideCodec(board, { features: "" }, {}), DecisionError);
+	assert.equal(decideCodec(board, { features: "" }, { codecUnused: true }).unused, true);
+});

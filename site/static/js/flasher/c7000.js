@@ -241,7 +241,11 @@ export async function analyze(progmem, c, boardId) {
 
 // The codec decision for an install. have: {slotInFlash, movedSlot, savedSlot, flashCodec, fileCodec} (any may be null):
 // slots (Uint8Array) or located codecs; movedSlot: a version 1 slot rebuilt by c7000v1.js (temporary) (fileCodec either: a merged image's slot, or a codec out of a stock file). Returns {mode: "keep" | "write" | "none", slot, why, source}.
-export async function decide(c, boardId, { slotInFlash = null, movedSlot = null, savedSlot = null, flashCodec = null, fileCodec = null, allowNone = false } = {}) {
+// codecUnused: the image doesn't use the codec (no CODEC_HOST: PACKET/P has no DMR voice), so none is looked for and
+// the slot's sectors are left as they are either way ("keep" where the radio has a slot, else "none"), marked unused
+export async function decide(c, boardId, { slotInFlash = null, movedSlot = null, savedSlot = null, flashCodec = null, fileCodec = null, allowNone = false, codecUnused = false } = {}) {
+	if (codecUnused) return slotInFlash ? { mode: "keep", slot: null, source: "flash", why: "unused", unused: true }
+		: { mode: "none", slot: null, source: null, why: "unused", unused: true };
 	if (slotInFlash) return { mode: "keep", slot: null, source: "flash", why: "keep" };
 	if (movedSlot) return { mode: "write", slot: movedSlot, source: "moved" };
 	if (flashCodec) return { mode: "write", slot: slotBytes(c, boardId, flashCodec), source: "radio", name: flashCodec.profile.name, tag: flashCodec.profile.tag };

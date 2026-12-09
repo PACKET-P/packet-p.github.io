@@ -32,7 +32,7 @@ import { Link, LinkError, CableError, SerialStream, RFOUNDRY_USB, RFOUNDRY_NET, 
 import { readRadio, makeBundle, openBundle, bundleFolder, notBundle, bundleName, describeFirmware, CODEPLUG_SPAN } from "./backup.js";
 import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codeplugLayout } from "./restore.js";
 import { Selection } from "./select.js";
-import { codecPresent, decideCodec, DecisionError } from "./decide.js";
+import { codecPresent, decideCodec, DecisionError, usesCodec } from "./decide.js";
 import { tooBig } from "./buildfit.js";
 import { releaseFor, fetchRelease } from "./release.js";
 import { FEATURE_PICKER } from "./packetp.js";
@@ -1564,7 +1564,7 @@ function nowView() {
 			detail.append(h("dl", { class: "kv-list" },
 				h("dt", {}, t("flash.now.board")), h("dd", {}, p.board),
 				h("dt", {}, t("flash.now.firmware")), h("dd", {}, firmwareName(p)),
-				h("dt", {}, t("flash.now.codec")), h("dd", {}, codecText(p.codec))),
+				...codecRow(codecText(p.codec))),
 			S.now.storage?.region === "nomap" ? notice(t("flash.now.no_storage"), "info") : "",
 			S.backupDone ? notice(t("flash.backup.done_before"), "ok") : backupNow({ when: "before", onDone: draw, actions: (b) => { runBackup = b; } }));
 		} else if (S.now?.kind === "stock") {
@@ -1826,6 +1826,14 @@ async function hwoptPrompt(link) {
 
 // What the radio's codec report means to a user
 const codecText = (c) => (codecPresent(S.board, c) ? t("flash.now.codec_ok") : !c || c === "absent" ? t("flash.now.codec_none") : c);
+// Whether the install uses the radio's voice codec: the image's switches (decide.js usesCodec), or before there is an
+// image, the selection's. PACKET/P builds without it, so the pages don't mention the codec or DMR voice
+const codecInUse = () => {
+	const uses = S.firmware ? usesCodec(S.firmware.manifest) : null;
+	return uses !== null ? uses : S.selection ? S.selection.on.has("CODEC_HOST") : true;
+};
+// the "Codec" line of a radio's details, only where the codec matters
+const codecRow = (text) => (codecInUse() ? [h("dt", {}, t("flash.now.codec")), h("dd", {}, text)] : []);
 
 // The backup panel used on a RadioFoundry radio (before an update, the backup task, after a first install)
 // actions(run): where the "save a backup" button goes (the nav bar); without it, in the panel
@@ -2150,7 +2158,7 @@ function codecView() {
 				haveStock, haveSaved: !!S.savedCodec, savedKept: savedKept(), requested: S.requested || null,
 				probe: S.now?.kind === "rfoundry" ? S.now.probe : null,
 				stockInstalled: S.now?.kind === "stock" ? S.now.version : null,
-				runsStock: S.now?.kind === "stock",
+				runsStock: S.now?.kind === "stock", codecUnused: !codecInUse(),
 			});
 		} catch (e) {
 			S.decision = null;
@@ -2195,7 +2203,8 @@ function codecView() {
 					h("ul", {}, S.board.codec.sources.map((n) => h("li", {}, n)))) : null];
 		// the install goes on without the codec from the picked file: say what DMR voice then depends on, before writing
 		const keeping = keepNote(problem, S.decision);
-		const parts = [h("p", {}, t("flash.codec.lead")), openfwCodecNote(needs)].filter(Boolean);
+		const unused = !!S.decision?.unused;
+		const parts = [h("p", {}, t(unused ? "flash.codec.lead_unused" : "flash.codec.lead")), unused ? null : openfwCodecNote(needs)].filter(Boolean);
 		const viaStub = stubRoute();
 		if (viaStub) {
 			parts.push(h("div", { class: "notice ok" }, h("strong", {}, t("flash.f4.codec_title")),
@@ -2207,7 +2216,7 @@ function codecView() {
 		} else if (!S.decision) {
 			parts.push(notice(err, "bad"));
 		} else {
-			parts.push(h("div", { class: "notice ok" }, h("strong", {}, t(haveStock && S.stock ? "flash.codec.ready_title" : "flash.codec.none_title")),
+			parts.push(h("div", { class: "notice ok" }, h("strong", {}, t(unused ? "flash.codec.unused_title" : haveStock && S.stock ? "flash.codec.ready_title" : "flash.codec.none_title")),
 				h("p", {}, plan), codecLine ? h("p", {}, codecLine) : null, keyLine ? h("p", {}, keyLine) : null, problem ? null : loaded));
 			// a file that gives no codec has its own notice, outside the "ready" one, and then what the install does instead
 			if (problem) parts.push(...loaded.filter(Boolean));
@@ -2216,8 +2225,9 @@ function codecView() {
 			if (S.decision.risk) parts.push(h("p", { class: "small muted" }, S.decision.riskKey ? t(S.decision.riskKey)
 				: S.decision.risk[0].toUpperCase() + S.decision.risk.slice(1) + "."));
 		}
-		// writing the codec from the stock file anyway, or forcing a mode: always there, never in the way
-		parts.push(h("details", { class: "small" }, h("summary", {}, t("flash.codec.advanced")),
+		// writing the codec from the stock file anyway, or forcing a mode: always there, never in the way (not for an
+		// image that doesn't use the codec)
+		if (!unused) parts.push(h("details", { class: "small" }, h("summary", {}, t("flash.codec.advanced")),
 			needs.length ? null : h("div", {}, h("p", {}, t("flash.codec.anyway_text")), where, picker),
 			h("label", {}, t("flash.codec.force"), " ", h("select", { onchange: (e) => { S.requested = e.target.value || null; draw(); } },
 				h("option", { value: "" }, t("flash.codec.force_auto")),
@@ -2371,7 +2381,7 @@ function writeView() {
 		// from the cable route the codec step was skipped: decide now, from what the radio reported. A decision made here
 		// is made again after another stock file is picked; one from the codec step is the user's and stays
 		if (!S.decision || (S.decision.inline && S.decision.stock !== S.stock))
-			S.decision = { ...decideCodec(S.board, fw.manifest, { haveStock: stockGivesCodec(), haveSaved: !!S.savedCodec, savedKept: savedKept(), probe: S.now?.probe || null }), inline: true, stock: S.stock };
+			S.decision = { ...decideCodec(S.board, fw.manifest, { haveStock: stockGivesCodec(), haveSaved: !!S.savedCodec, savedKept: savedKept(), probe: S.now?.probe || null, codecUnused: !codecInUse() }), inline: true, stock: S.stock };
 		let codec = [], prof = null;
 		if (S.decision.mode === MERGE && S.decision.source === "saved") {
 			prof = S.savedCodec.profile;
@@ -2591,8 +2601,8 @@ function doneView() {
 			intro.replaceChildren();	// "the radio is restarting" is over: what it says now replaces it
 			status.replaceChildren(h("dl", { class: "kv-list" },
 				h("dt", {}, t("flash.now.firmware")), h("dd", {}, firmwareName(p)),
-				h("dt", {}, t("flash.now.codec")), h("dd", {}, codecText(p.codec))),
-			notice(good ? t("flash.done.ready") : t("flash.done.no_codec"), good ? "ok" : "bad"), ...(good ? [] : [helpLink(), reportLine()]));	// the DOM writes a null as "null"
+				...codecRow(codecText(p.codec))),
+			notice(good ? t(codecInUse() ? "flash.done.ready" : "flash.done.ready_nocodec") : t("flash.done.no_codec"), good ? "ok" : "bad"), ...(good ? [] : [helpLink(), reportLine()]));	// the DOM writes a null as "null"
 			if ((S.task === "install" || S.task === "update") && !S.sim) {
 				const features = new Set([...String(p.features || "").split(","), ...String(S.firmware?.manifest?.features || "").split(",")]);
 				if (features.has("SATELLITE_TLE"))
@@ -2778,7 +2788,7 @@ function backupView() {
 			if (!S.board.debuglink_names.includes(p.board)) throw new Error(t("flash.err.wrong_board", { board: p.board, name: S.board.name }));
 			S.now = await rfoundryNow(link, p);
 			status.replaceChildren(h("dl", { class: "kv-list" }, h("dt", {}, t("flash.now.firmware")), h("dd", {}, firmwareName(p)),
-				h("dt", {}, t("flash.now.codec")), h("dd", {}, p.codec || "?")),
+				...codecRow(p.codec || "?")),
 			h("details", { class: "small" }, h("summary", {}, t("flash.backup.add_stock")),
 				filePicker(t("flash.codec.stock_pick"), ".bin,.zip", async (f) => { S.stock = await pickedStock(f); })),
 			backupNow({ when: "task", actions: (b) => S.forward(b),

@@ -20,6 +20,18 @@ export function codecPresent(board, reported) {
 	return /^\d{3,5}$/.test(reported.slice(board.id.length + 1));
 }
 
+// Whether an image uses the radio's voice codec: true when its manifest's switches (features) include CODEC_HOST, false
+// when the switches it was built without (off) do. PACKET/P builds without it (no DMR voice), so its images leave the
+// codec alone. null when the manifest says neither (one from before the switch, which implied the codec with DMR, or a
+// user's own image without a manifest: manifest.js): the caller decides then (app.js codecInUse, iapui.js codecUnused:
+// the selection's switches)
+export function usesCodec(manifest) {
+	const has = (list) => String(list || "").split(",").includes("CODEC_HOST");
+	if (has(manifest?.features)) return true;
+	if (has(manifest?.off)) return false;
+	return null;
+}
+
 export class DecisionError extends Error {
 	constructor(message, reason = message, { key = null, args = {}, hint = false } = {}) {
 		super(message);
@@ -40,8 +52,14 @@ const W = "flash.codec.why.", R = "flash.codec.risk.", E = "flash.codec.why_not.
 // short leaves no codec in the radio and is finished from the copy or the stock file. A merge says where its codec comes
 // from: source "stock" or "saved"; moves: it moves the codec out of a former layout (the bootloader route then writes
 // the vector table's sector last: plan.js vectorLast).
-export function decideCodec(board, manifest, { requested = null, haveStock = false, probe = null, stockInstalled = null, runsStock = false, haveSaved = false, savedKept = true }) {
+export function decideCodec(board, manifest, { requested = null, haveStock = false, probe = null, stockInstalled = null, runsStock = false, haveSaved = false, savedKept = true, codecUnused = null }) {
 	const profile = (manifest.codec || {}).profile || board.codec.id;
+	// an image without the codec host: nothing reads the codec, so whatever the radio holds is left where it is (the
+	// image never reaches the codec's sectors: makePlan checks), and nothing is asked of the user for it
+	// codecUnused: the caller's answer (null: from the manifest alone)
+	if ((codecUnused ?? usesCodec(manifest) === false) && requested !== MERGE)
+		return { mode: KEEP, why: "this firmware has no DMR voice and doesn't use the voice codec, so the radio's codec is left as it is",
+			whyKey: W + "not_used", expectCodec: false, unused: true };
 	const mergeHint = "select your stock firmware file, and the codec is taken from it";
 	if (requested === MERGE) {
 		if (!haveStock) throw new DecisionError("Using the codec from your stock firmware file requires that file.", undefined, { key: E + "need_stock" });

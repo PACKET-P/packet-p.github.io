@@ -26,6 +26,7 @@ import { CodecError } from "./c7000.js";
 import { errorNotice, reportLine } from "../report.js";
 import { radioPicture, holdKeys } from "./radiotop.js";
 import { confirmNoCodec } from "./nocodec.js";
+import { usesCodec } from "./decide.js";
 
 const LISTEN_MS = 180000;	// how long the page waits for update mode
 
@@ -47,6 +48,14 @@ export function factoryInstallImage(c, boardId, image, decision) {
 	return trimTail(c7.target(c, boardId, image, decision.mode === "write" ? decision.slot : null)[1]);
 }
 const WORD_RATE = 14;		// console frames per second, written or read back (radio, 2026-10-18: 3,470 in 242 s)
+
+// Whether the install's image leaves the codec unused (decide.js usesCodec: no CODEC_HOST, PACKET/P's builds), from the
+// image, or before there is one, the selection. s: the page's state
+export function codecUnused(s) {
+	const uses = s.firmware ? usesCodec(s.firmware.manifest) : null;
+	if (uses !== null) return !uses;
+	return s.selection ? !s.selection.on.has("CODEC_HOST") : false;
+}
 
 // The install goes on without a codec: why there is none, and how to get one. skipped: the radio's firmware was not read
 // (a first install without a backup, or the factory update mode), else its firmware holds no codec the page knows. Either
@@ -331,7 +340,7 @@ export function makeStockRoutes(host) {
 		} catch (e) {
 			return panel(t("flash.write.title"), errorNotice(ctx.errorText(e)));
 		}
-		const what = d.mode === "keep" ? t("flash.c7.codec.keep") : d.mode === "none" ? t("flash.c7.codec.none")
+		const what = d.unused ? t("flash.c7.codec.unused") : d.mode === "keep" ? t("flash.c7.codec.keep") : d.mode === "none" ? t("flash.c7.codec.none")
 			: t(`flash.c7.codec.from_${d.source}`, { name: d.name || "", tag: String(d.tag ?? "").padStart(3, "0") });
 		// the variant: read on the way here (judged again: the build options may have changed since), or picked now.
 		// Update mode itself can't tell it
@@ -344,8 +353,8 @@ export function makeStockRoutes(host) {
 			return now ? writable(now) : !!S().variant || !S().radio.variants?.length;
 		};
 		return iapPanel({ title: t("flash.c7.write.title"), image, restore: false, gate, allowed,
-			notices: d.mode === "none" ? [noCodecNotice(true)] : [],
-			confirm: d.mode === "none" ? () => confirmNoCodec(() => { S().c7none = false; S().step--; ctx.render(); }) : null,
+			notices: d.mode === "none" && !d.unused ? [noCodecNotice(true)] : [],
+			confirm: d.mode === "none" && !d.unused ? () => confirmNoCodec(() => { S().c7none = false; S().step--; ctx.render(); }) : null,
 			rows: [[t("flash.c7.write.firmware"), `${fw.source} (${Math.round(fw.image.length / 1024)} KB)`], [t("flash.c7.write.codec"), what]],
 			report: { task: "install", source: fw.origin || "", radio: boardId(), firmware: String(fw.manifest.version || ""),
 				variant: fw.variant || fw.manifest.variant || (fw.manifest.dev_build ? "dev" : ""), features: fw.manifest.features || "", build: fw.build || null },

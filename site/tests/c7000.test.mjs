@@ -666,6 +666,12 @@ test("a codec from a stock file or a program memory backup", async () => {
 	assert.ok(!text["flash.c7.codec.from_image"].includes("{name}"));
 	assert.equal(await c7.decide(sim.c, "dm1801pro", {}), null);
 	assert.equal((await c7.decide(sim.c, "dm1801pro", { allowNone: true })).mode, "none");
+	// an image without the codec host (PACKET/P): nothing asked for, the slot's sectors left as they are, marked unused
+	const unusedNone = await c7.decide(sim.c, "dm1801pro", { codecUnused: true });
+	assert.deepEqual([unusedNone.mode, unusedNone.unused, unusedNone.slot], ["none", true, null]);
+	const unusedKeep = await c7.decide(sim.c, "dm1801pro", { codecUnused: true, slotInFlash: slot, savedSlot: slot });
+	assert.deepEqual([unusedKeep.mode, unusedKeep.unused], ["keep", true]);
+	assert.ok(text["flash.c7.codec.unused"] && text["flash.done.ready_nocodec"]);
 	assert.equal(crc32(slot.subarray(128, 136)), crc32(c7.sigBytes(sim.c)));
 });
 
