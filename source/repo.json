@@ -25,14 +25,13 @@
      "APRS",
      "APRS_AFSK",
      "APRS_CHAT",
-     "APRS_DMR",
      "APRS_IGATE",
+     "APRS_REGION_EU",
      "APRS_RX",
      "BATTERY_SAVE",
      "BEEP",
      "CHANNEL_EDIT",
      "CHANNEL_LIST",
-     "CONTACT_EDIT",
      "CPS_FAST",
      "CPS_OPENFW",
      "CRASH_LOG",
@@ -41,23 +40,8 @@
      "DEBUGLINK",
      "DIAG",
      "DMR",
-     "DMR_AES",
-     "DMR_ARS",
      "DMR_CONTROL_STATION",
-     "DMR_EMERGENCY",
-     "DMR_GPS",
      "DMR_IP_GATEWAY",
-     "DMR_LRRP",
-     "DMR_PRIVACY",
-     "DMR_ROAMING",
-     "DMR_SIGNALING",
-     "DMR_SMS",
-     "DMR_TALKER_ALIAS",
-     "DMR_TMS",
-     "DMR_TRUNK",
-     "DMR_TRUNK_GW",
-     "DMR_TRUNK_SUPL",
-     "DMR_TRUNK_TX",
      "DMR_UDP_COMPRESS",
      "DTMF",
      "FAULT_TRACE",
@@ -81,11 +65,13 @@
      "NET_TCP",
      "NET_WEBCTL",
      "PKT",
+     "PKT_C4_TAP",
      "PKT_GFSK_SOFT",
      "PKT_RX_WIDE",
      "REF_TRIM",
      "RX_EXT",
      "SCAN",
+     "SCREEN_STREAM",
      "SIG_TONES",
      "SNMP",
      "STUB_ENTRY",
@@ -101,8 +87,7 @@
      "VFO_FM",
      "VOLUME_BAR",
      "WATCHDOG",
-     "ZONE_EDIT",
-     "ZONE_SHARE"
+     "ZONE_EDIT"
     ]
    },
    "cpu": "HR_C7000",
@@ -2122,7 +2107,8 @@
    "name": "NXDN",
    "needs": {
     "all": [
-     "DMR"
+     "DMR",
+     "CODEC_HOST"
     ],
     "any": []
    },
@@ -2172,7 +2158,8 @@
    "name": "PKT_BENCH",
    "needs": {
     "all": [
-     "PKT"
+     "PKT",
+     "CODEC_HOST"
     ],
     "any": []
    }
@@ -2209,6 +2196,37 @@
    }
   },
   {
+   "default": "n",
+   "help": "DM32-packet: 9600CI (C4FSK 9600) received on the receive tap by pkt_gfsk's 4-level receiver at 8 kHz, as 19200CI is, instead of an air session's soft modem and framer (about an eighth of the CPU, DM32-packet docs/FSK-RX-CPU.md). Off: the session as before. Needs PKT",
+   "name": "PKT_C4_TAP",
+   "needs": {
+    "all": [
+     "PKT"
+    ],
+    "any": []
+   }
+  },
+  {
+   "default": "n",
+   "help": "DM32-packet: the debug link's screen stream, SCREENSHOT format 4 (docs/spec/debuglink.md 3.3): the frame buffer rows that changed since the last reply, for a live capture of the screen over the cable. Needs DEBUGLINK",
+   "name": "SCREEN_STREAM",
+   "needs": {
+    "all": [
+     "DEBUGLINK"
+    ],
+    "any": []
+   }
+  },
+  {
+   "default": "n",
+   "help": "DM32-packet: APRS's region Europe (144.800 MHz) out of the box instead of North America (144.390). A radio's saved region stays as it is",
+   "name": "APRS_REGION_EU",
+   "needs": {
+    "all": [],
+    "any": []
+   }
+  },
+  {
    "bytes": {
     "DM-1701": "~0*",
     "MD-380": "~0*"
@@ -2223,6 +2241,15 @@
    },
    "notes": "No mode uses the codec yet, so the link leaves the codec out; the code is about 6 KB, more without P25 (the MBE core) (mbe-2400.md)",
    "title": "The 2400 bit/s MBE voice codec, compatible with D-STAR's voice frames"
+  },
+  {
+   "default": "y",
+   "help": "The stock DMR codec hosted in the codec window (platform/hrc7000/vocoder.c, the HR_C7000 boards): n gives the window's RAM back to the image (DM32-packet, a board's memory_nocodec.ld) and leaves DMR without voice; DMR data stays",
+   "name": "CODEC_HOST",
+   "needs": {
+    "all": [],
+    "any": []
+   }
   }
  ],
  "format": "packetp-source/1",

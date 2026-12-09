@@ -148,6 +148,31 @@ class Site:
 		self.not_offered = repo.not_offered()
 		self.releases = repo.releases(self.firmware)
 		self.release, self.beta = release_and_beta([m["version"] for m, _ in self.releases], self.beta)
+		self.release_config()
+
+	def release_config(self):
+		"""The release is the build: a board's "full" switches become those of the release the flasher installs, so its
+		preset selection is exactly that image (release.js installs a release only for its own selection). The
+		snapshot's copy (source/repo.json, tools/snapshot.py) lags whenever DM32-packet's switches change: a difference
+		is only a note (the pages follow the release); a switch the site doesn't know is a warning, as the flasher can't
+		offer it, so its selection can't match the release."""
+		for b in self.boards:
+			rel = [m for m, _ in self.releases if m["board"] == b["id"] and m["version"] == self.release]
+			if not rel:
+				continue
+			on = set(filter(None, str(rel[-1].get("features", "")).split(",")))
+			unknown = on - set(self.fmap)
+			if unknown:
+				self.warn("release %s for %s turns on switches the site doesn't know: %s (run tools/snapshot.py)"
+					  % (self.release, b["id"], ", ".join(sorted(unknown))))
+				on -= unknown
+			snap = set(b["config"]["full"])
+			if on != snap:
+				self.log("note: source/repo.json's %s switches differ from release %s (on there only: %s; in the release "
+					  "only: %s): the site follows the release; run tools/snapshot.py" % (
+						  b["id"], self.release, ", ".join(sorted(snap - on)) or "none",
+						  ", ".join(sorted(on - snap)) or "none"))
+			b["config"]["full"] = sorted(on)
 
 	def feature_state(self, board, name, variant="full"):
 		"""on: in this build; off: the board supports it but this build leaves it out; nw: the hardware can, the

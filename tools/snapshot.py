@@ -8,7 +8,8 @@ The site generator came from RadioFoundry, where it reads the whole repository a
 make queries, rfoundry's flash tables, the UI gallery). This repository has only the site, so those results are
 made here, from a tree with DM32-packet's patches applied, and checked in (source/README.md).
 
-    tools/snapshot.py                       the defaults below: DM32-packet's build/rf, its build.sh CONFIG
+    tools/snapshot.py                       the defaults below: DM32-packet's build/rf, its image's switches
+                                            (tools/build-image.sh --print-config)
     tools/snapshot.py --tree DIR --config "CONFIG_PKT=y ..."
 
 Needs Python 3.11 or later (the tree's tools/boards.py) and make. Runs the tree's own site modules, so the shapes
@@ -31,8 +32,17 @@ BOARD = "dm32"
 UPSTREAM_URL = "https://github.com/radiofoundry/radiofoundry"
 
 
+def packet_config(dm32_packet):
+	"""The switches DM32-packet's image is built with: tools/build-image.sh --print-config, or the CONFIG="..." line of
+	an older tree's build.sh"""
+	script = os.path.join(dm32_packet, "tools", "build-image.sh")
+	if os.path.isfile(script):
+		return subprocess.run(["sh", script, "--print-config"], capture_output=True, text=True, check=True).stdout.split()
+	return build_sh_config(os.path.join(dm32_packet, "build.sh"))
+
+
 def build_sh_config(path):
-	"""The CONFIG="..." of DM32-packet's build.sh, the switches its image is built with."""
+	"""The CONFIG="..." of DM32-packet's build.sh (before tools/build-image.sh held it)."""
 	with open(path, encoding="utf-8") as f:
 		text = f.read()
 	m = re.search(r'^CONFIG="((?:[^"\\]|\\\n)*)"', text, re.M)
@@ -45,13 +55,23 @@ def git(tree, *args):
 	return subprocess.run(["git", "-C", tree, *args], capture_output=True, text=True, check=True).stdout.strip()
 
 
-def upstream_pin(prepare_sh, radiofoundry):
-	"""RadioFoundry's commit under the tree: PIN in DM32-packet's tools/prepare.sh, resolved in the RadioFoundry clone."""
-	with open(prepare_sh, encoding="utf-8") as f:
-		m = re.search(r"PIN=\$\{PIN:-(\w+)\}", f.read())
-	pin = m.group(1) if m else ""
-	full = git(radiofoundry, "rev-parse", pin + "^{commit}") if pin else ""
-	subject = git(radiofoundry, "show", "-s", "--format=%s (%cs)", full) if full else ""
+def upstream_pin(dm32_packet, radiofoundry):
+	"""RadioFoundry's commit under the tree: DM32-packet's submodule upstream/RadioFoundry (an older tree: PIN in
+	tools/prepare.sh), and its subject from the RadioFoundry clone when there is one"""
+	full = ""
+	gitlink = subprocess.run(["git", "-C", dm32_packet, "ls-files", "-s", "upstream/RadioFoundry"], capture_output=True,
+				 text=True).stdout.split()
+	if gitlink[:1] == ["160000"]:
+		full = gitlink[1]
+	else:
+		with open(os.path.join(dm32_packet, "tools", "prepare.sh"), encoding="utf-8") as f:
+			m = re.search(r"PIN=\$\{PIN:-(\w+)\}", f.read())
+		if m and os.path.isdir(radiofoundry):
+			full = git(radiofoundry, "rev-parse", m.group(1) + "^{commit}")
+	subject = ""
+	if full and os.path.isdir(radiofoundry):
+		subject = subprocess.run(["git", "-C", radiofoundry, "show", "-s", "--format=%s (%cs)", full],
+					 capture_output=True, text=True).stdout.strip()
 	return {"commit": full, "subject": subject}
 
 
@@ -59,7 +79,8 @@ def main(argv=None):
 	ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
 	ap.add_argument("--tree", default=os.path.join(DM32_PACKET, "build", "rf"),
 			help="a RadioFoundry tree with DM32-packet's patches (DM32-packet tools/prepare.sh makes build/rf)")
-	ap.add_argument("--config", help="the build's switches, space separated (default: DM32-packet build.sh CONFIG)")
+	ap.add_argument("--config", help="the build's switches, space separated (default: DM32-packet's, from "
+			"tools/build-image.sh --print-config)")
 	ap.add_argument("--radiofoundry", default=os.path.join(HERE, "..", "RadioFoundry"),
 			help="a RadioFoundry clone, to name the pin's full commit")
 	ap.add_argument("--out", default=os.path.join(HERE, "source"))
@@ -68,7 +89,7 @@ def main(argv=None):
 		raise SystemExit("snapshot: needs Python 3.11 or later (the tree's tools/boards.py): "
 				 "uv run --python 3.12 --no-project --with-requirements site/requirements.txt tools/snapshot.py")
 	tree = os.path.abspath(args.tree)
-	config = args.config.split() if args.config else build_sh_config(os.path.join(DM32_PACKET, "build.sh"))
+	config = args.config.split() if args.config else packet_config(DM32_PACKET)
 	for c in config:
 		if not re.match(r"^CONFIG_\w+=[yn]$", c):
 			raise SystemExit("snapshot: %r is not CONFIG_X=y or CONFIG_X=n" % c)
@@ -146,7 +167,7 @@ def main(argv=None):
 	patches = [s for s in git(tree, "log", "--reverse", "--format=%s").splitlines() if s != "pin"]
 	dump("snapshot.json", {
 		"made": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
-		"upstream": dict(upstream_pin(os.path.join(DM32_PACKET, "tools", "prepare.sh"), args.radiofoundry),
+		"upstream": dict(upstream_pin(DM32_PACKET, args.radiofoundry),
 				 url=UPSTREAM_URL),
 		"patches": patches,
 		"board": BOARD,
