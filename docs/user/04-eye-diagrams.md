@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Copyright (c) 2026 The PACKET/P Authors -->
-<!-- From DM32-packet's docs/EYE-DIAGRAMS.md and docs/screens/eye_*.png (build p73, recorded 2026-12-09). The figures
-     are made by DM32-packet's tools/eye_plots.py. -->
+<!-- From DM32-packet's docs/EYE-DIAGRAMS.md and docs/screens/eye40_*.png (build p79, 40 bursts per mode, recorded
+     2026-12-09). The figures are made by DM32-packet's tools/eye_plots.py. -->
 
 # Eye diagrams
 
@@ -15,8 +15,8 @@ parts:
 
 ## How they were made
 
-The radio sent each mode at 500 mW on 438.800 MHz, a few metres from an RTL-SDR. Each mode sent 4 AX.25 connect
-attempts with a 300 ms TXDELAY. The recording was FM-demodulated in software. The eye and the levels use the frame
+The radio sent each mode at 500 mW on 438.800 MHz, a few metres from an RTL-SDR. Each mode sent 40 AX.25 connect
+attempts with a 300 ms TXDELAY, and every burst is used. The recording was FM-demodulated in software. The eye and the levels use the frame
 after the preamble; the spectrum is drawn for the whole burst and for the frame alone. The numbers are printed on each
 figure, and summarised in the table at the end.
 
@@ -74,14 +74,14 @@ The same as 1200A, with IL2Pc framing.
 
 | Mode | At the symbol instants | Peak deviation | Eye opening | 99% bandwidth (frame) |
 |---|---|---|---|---|
-| 9600CI | ±2650 Hz, inner 0.34 of outer | 2918 Hz | 79.1 (worst adjacent pair 25.5) | 8.8 kHz |
-| 19200CI | ±3415 Hz, inner 0.34 of outer | 3821 Hz | 56.2 (worst adjacent pair 19.0) | 11.0 kHz |
-| 9600G | ±2978 Hz | 3425 Hz | 20.3 | 10.4 kHz (whole burst) |
-| 9600GI | ±2933 Hz | 3449 Hz | 20.8 | 10.5 kHz |
-| 4800GI | ±1198 Hz | 1388 Hz | 23.9 | 5.2 kHz |
-| 3600QI | EVM 22% | 1150 Hz (RF) | 4.4 | 4.8 kHz |
-| 1200A | tones 1178 / 2216 Hz | 1636 Hz (RF) | 14.2 | 5.0 kHz |
-| 1200AI | tones 1176 / 2219 Hz | 1665 Hz (RF) | 14.2 | 5.0 kHz |
+| 9600CI | ±2648 Hz, inner 0.34 of outer | 2915 Hz | 64.9 (worst adjacent pair 20.7) | 8.8 kHz |
+| 19200CI | ±3411 Hz, inner 0.34 of outer | 3827 Hz | 42.9 (worst adjacent pair 13.3) | 11.2 kHz |
+| 9600G | ±2978 Hz | 3511 Hz | 19.7 | 10.2 kHz (whole burst) |
+| 9600GI | ±2930 Hz | 3468 Hz | 20.7 | 10.5 kHz |
+| 4800GI | ±1198 Hz | 1427 Hz | 22.4 | 5.2 kHz |
+| 3600QI | EVM 22% | 1150 Hz (RF) | 4.5 | 4.8 kHz |
+| 1200A | tones 1179 / 2216 Hz | 1634 Hz (RF) | 14.1 | 5.2 kHz |
+| 1200AI | tones 1176 / 2219 Hz | 1665 Hz (RF) | 14.1 | 5.0 kHz |
 
 - **Eye opening:** the separation of the outer levels divided by the sum of their spreads (standard deviations).
   Bigger is better. For the 4-level modes the worst pair of neighbouring levels is given too. For QPSK it uses the I
