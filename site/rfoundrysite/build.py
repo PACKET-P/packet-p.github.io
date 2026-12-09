@@ -264,7 +264,7 @@ class Site:
 		       "git": self.git, "assets": self.asset_version, "version": self.version, "built": self.built,
 		       "built_at": self.built_at, "built_iso": self.built_iso, "git_full": self.git_full,
 		       "git_stamp": self.git + ("-dirty" if self.git_dirty else ""), "firmware_release": self.firmware_line(lang),
-		       "repo": self.repo_url, "community": COMMUNITY_URL, "nav_current": nav,
+		       "repo": self.repo_url, "community": COMMUNITY_URL, "nav_current": nav, "docs_start": self.docs_start,
 		       "url": SITE_URL + (full[:-len("index.html")] if full.endswith("index.html") else full),
 		       "og_image": SITE_URL + "static/img/social.png?v=" + self.asset_version,
 		       "og_width": social.W * social.ZOOM, "og_height": social.H * social.ZOOM}
@@ -274,7 +274,7 @@ class Site:
 	def nav(self, lang, home, current):
 		# one radio, no Tools or Screenshots page: its page is the home page (SITE-PLAN.md "Pages kept")
 		items = [("features", "features/index.html"), ("flash", "flash/index.html"), ("codeplug", "codeplug/index.html"),
-			 ("docs", "docs/index.html"), ("support", "support/index.html")]
+			 ("docs", self.docs_start), ("support", "support/index.html")]
 		return "".join('<a href="%s%s"%s>%s</a>' % (home, href, ' aria-current="page"' if key == current else "",
 							    html.escape(self.i18n.t(lang, "nav." + key)))
 			       for key, href in items)
@@ -326,6 +326,8 @@ class Site:
 			shutil.rmtree(self.out)
 		os.makedirs(self.out)
 		self.docs = docsmod.Docs(self.repo_url, self.ref, self.i18n.codes, self.i18n.default)
+		# the Docs nav link's page: the first of the docs (the user manual's first chapter)
+		self.docs_start = self.docs.pages[0]["out"] if self.docs.pages else "docs/index.html"
 		shutil.copytree(repo.path("site", "static"), os.path.join(self.out, "static"))
 		self.version_imports(os.path.join(self.out, "static", "js"))
 		shutil.rmtree(os.path.join(self.out, "static", "img", "radios", "src"), ignore_errors=True)
@@ -557,8 +559,15 @@ class Site:
 			sections.append(self.tpl.partial("docs_section", {
 				"title": self.t(lang, "docs.section." + sec), "blurb": self.t(lang, "docs.blurb." + sec),
 				"links": links}, lang))
-		self.page(lang, "docs/index.html", self.t(lang, "docs.title"),
-			  self.tpl.render("docs_index", {"sections": "".join(sections)}, lang), "docs", nav="docs")
+		# PACKET/P: no docs home page; docs/index.html sends the visitor to the first page (Getting started), as the
+		# nav's Docs link does (self.docs_start)
+		start = posixpath.relpath(self.docs_start, "docs")
+		self.write(prefix + "docs/index.html",
+			   '<!doctype html>\n<html lang="%s"><head><meta charset="utf-8"><title>%s</title>'
+			   '<meta http-equiv="refresh" content="0; url=%s"><link rel="canonical" href="%s"></head>'
+			   '<body><p><a href="%s">%s</a></p></body></html>\n'
+			   % (lang, html.escape(self.t(lang, "docs.title")), start, html.escape(SITE_URL + self.docs_start), start,
+			      html.escape(self.t(lang, "docs.title"))))
 		for sec in docsmod.SECTIONS:
 			pages = self.docs.section_pages(sec)
 			for i, p in enumerate(pages):

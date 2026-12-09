@@ -51,7 +51,7 @@
 	</div>
 	{{{ footer }}}
 	<div class="wrap footer-row">
-		<p>{{t footer.license}} · <a href="{{ repo }}">{{t footer.source}}</a> · <a href="{{ home }}support/index.html">{{t nav.support}}</a> · <a href="{{ home }}docs/index.html">{{t nav.docs}}</a></p>
+		<p>{{t footer.license}} · <a href="{{ repo }}">{{t footer.source}}</a> · <a href="{{ home }}support/index.html">{{t nav.support}}</a> · <a href="{{ home }}{{ docs_start }}">{{t nav.docs}}</a></p>
 		<p class="build-stamp">{{{ firmware_release }}} · <a href="{{ repo }}/commit/{{ git_full }}">{{ git_stamp }}</a> · <time datetime="{{ built_iso }}">{{ built_at }}</time></p>
 		<p class="attribution">{{t footer.attribution}} <a href="https://github.com/radiofoundry/radiofoundry">github.com/radiofoundry/radiofoundry</a></p>
 	</div>
