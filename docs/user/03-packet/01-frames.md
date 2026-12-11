@@ -7,9 +7,6 @@
 Frames (Formerly WhatsPac) is a chat protocol for packet radio, with public channels and direct messages, kept on a
 WPS server that you reach through a packet node.
 
-**Note:** Frames is new. It has been tested end to end against a real WPS in an emulator, but only in part on the
-air. Use at your own risk.
-
 <img src="../img/p7_wps_chats.png" alt="Frames: the chats" width="240">
 <img src="../img/p7_wps_channel.png" alt="Frames: a channel" width="240">
 
