@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: MIT -->
 
-# Getting started
+# Getting Started
 
 PACKET/P is firmware for the Baofeng DM-32UV that adds packet radio: 8 of the NinoTNC's modes, for APRS, connected
 packet and a KISS TNC on the radio's programming cable.
@@ -14,7 +14,7 @@ This guide is being written. Until it is ready:
 <div class="notice info"><p><b>Help wanted.</b> We're looking for help writing this documentation. Pull requests are
 welcome on <a href="https://github.com/PACKET-P/packet-p.github.io">GitHub</a>: the pages are Markdown files in <code>docs/</code>.</p></div>
 
-## RadioFoundry's documentation
+## RadioFoundry's Documentation
 
 PACKET/P is built on [RadioFoundry](https://radiofoundry.org/), so most of the radio (channels and zones, FM, scan,
 settings, the keys and screens) works as RadioFoundry's documentation describes:

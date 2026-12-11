@@ -11,14 +11,14 @@ over serial, a packet terminal on the radio, a BBS mail client, and APRS beacons
 Packet works on a **PACKET channel**. On any other channel the radio is an FM radio, and APRS works as the APRS
 chapter says.
 
-## Before you start
+## Before You Start
 
 - You need an amateur radio license. Packet sends only on amateur frequencies, and the radio refuses others.
 - Your callsign is the first word of the radio name (Settings > My radio, or the codeplug's radio name). Packet uses
   it with the Packet **SSID**. Without a valid callsign nothing is sent.
 - Both ends must use the same mode. A station in 9600CI doesn't hear one in 4800GI.
 
-## PACKET channels
+## PACKET Channels
 
 A PACKET channel is a channel with Mode **PACKET** and a **Packet mode** of its own. Make one in the Codeplug Editor
 (Mode PACKET, then the Packet section), or on the radio: edit a channel, set **Mode** to PACKET and choose the
@@ -40,7 +40,7 @@ On a PACKET channel:
 A computer can change the mode for a while with KISS SETHW (see With a computer below). A channel change or a new
 mode set on the radio ends that.
 
-## Packet modes
+## Packet Modes
 
 | Mode | Short name | NinoTNC mode (SETHW) | Notes |
 |---|---|---|---|
@@ -57,9 +57,9 @@ IL2Pc is IL2P with a CRC: forward error correction for AX.25 frames, as the Nino
 short names everywhere: the channel, Home, the Packet tile and the Packet menu. Every mode has been tested on a bench
 (AFSK 1200 AX.25 in RadioFoundry, which PACKET/P is built on).
 
-[Eye diagrams](04-eye-diagrams.md) shows each mode as the radio transmits it: the eye, the levels and the spectrum.
+[Eye Diagrams](04-eye-diagrams.md) shows each mode as the radio transmits it: the eye, the levels and the spectrum.
 
-## The Packet menu
+## The Packet Menu
 
 Press **OK**, **7** (Packet).
 
@@ -80,7 +80,7 @@ Press **OK**, **7** (Packet).
 
 **OK** steps a setting on and holding **OK** steps it back.
 
-## Link settings
+## Link Settings
 
 Packet > **Link settings**. They apply to the radio's own connections: Terminal, Mail and the computer's terminal.
 
@@ -144,7 +144,7 @@ of seconds after you leave Mail. A BBS may hold a new user's messages until its 
 
 Through a node: the radio connects to the node and asks it for its BBS. Set the node's callsign as the Mail BBS.
 
-## With a computer
+## With a Computer
 
 The radio works with packet programs on the computer over its programming cable.
 

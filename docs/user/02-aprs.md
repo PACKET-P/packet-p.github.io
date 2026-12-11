@@ -11,14 +11,14 @@ APRS (Automatic Packet Reporting System) shares your position with other amateur
 The radio sends APRS on FM: as 1200 baud AFSK packets on the APRS frequency of your region (or in one of the packet
 modes, see Modem below). The radio leaves your channel for about a second, sends, and comes back.
 
-## Before you start
+## Before You Start
 
 - You need an amateur radio license. APRS sends only on amateur frequencies, and the radio refuses others.
 - Your callsign is the first word of the radio name (Settings > My radio, or the codeplug's radio name). Without a
   valid callsign nothing is sent, and the APRS page says why.
 - Sending is off until you turn it on. "Send position now" works at any time.
 
-## The APRS page
+## The APRS Page
 
 Press **OK**, **6** (APRS). The top of the page shows your callsign, the APRS frequency, your position and its source,
 and when the next beacon goes out. If the radio can't send, it says why.
@@ -42,7 +42,7 @@ and when the next beacon goes out. If the radio can't send, it says why.
 | Stations heard | Stations the radio heard, newest first. A station that sent its position shows how far away and which way it was from yours, when the radio has a position too; the age on that row is then the age of that position. Other rows show when the station was last heard. Objects and items a station sends don't count as its position, and a position more than a day old is dropped. Select one and choose Message to fill its callsign |
 | SSID | The number after your callsign (`N0ABC-9`): 0 to 15, 7 by default. **OK** steps up, holding **OK** steps down; 0 sends the callsign alone. See SSID below |
 
-## Station details
+## Station Details
 
 Open **Stations heard**, select a callsign, and press **OK**. **Message** is first; press OK again to open a message
 addressed to that station. The selection stays on the same callsign when incoming packets reorder the heard list.
@@ -87,7 +87,7 @@ frequency. **Back** leaves Chat and keeps APRS mode as it is: write a direct mes
 keeps collecting. To end it, hold **Back** in Chat and press **OK** at "Stop APRS mode?": APRS mode and the
 digipeater go off and the radio is back on your channel as it was. **Back** at the question keeps it on.
 
-## APRS mode
+## APRS Mode
 
 The radio hears APRS only on the APRS frequency. On any other channel (a PACKET channel, a repeater) messages to you
 and the acknowledgments of your own messages go unheard. **APRS mode** fixes that two ways: **Hold** (this section)
@@ -123,7 +123,7 @@ or set **APRS mode** to Off on the APRS page. Either way the digipeater goes off
 With APRS mode off and the radio not on the APRS frequency anyway, the APRS page, Messages and the message screen say
 "Not listening: APRS mode off": a reply would not be heard. In Hold or Scan they don't.
 
-## APRS scan
+## APRS Scan
 
 With **APRS mode** set to Scan, the radio watches two frequencies in turn: your channel and the APRS frequency (in FM,
 12.5 kHz wide with APRS narrow set). It listens to each for a moment, and stays on one while something is heard there:
@@ -152,7 +152,7 @@ your callsign and an APRS frequency it may send on.
   its sender's preamble (TX delay) is long enough, as the usual 300 ms is. A long call on your channel can cost
   packets.
 
-## Digipeater mode
+## Digipeater Mode
 
 With **Digipeater** set to Fill-in or Wide, the radio becomes a digipeater. The digipeater runs inside APRS mode's Hold
 (above): turning it on sets APRS mode to Hold (from Scan too), and Hold's rules apply. It needs your callsign and an
@@ -248,7 +248,7 @@ position**, a page with **Latitude** and **Longitude**. To set the fixed positio
 
 Four decimal places put you within about 11 m. You can also type "latitude" or "fixed" on Home to find the page.
 
-## GPS status
+## GPS Status
 
 **Tools > Position** shows what the radio's GPS is doing, on three pages. Press Up or Down (or turn the knob) for the
 next page, or press its number.
@@ -262,7 +262,7 @@ next page, or press its number.
 "No GPS, or it is off" means **Settings > Location > GPS** is off. A first fix outdoors takes from a few seconds to a
 few minutes; indoors there may be none.
 
-## With a computer (KISS)
+## With a Computer (KISS)
 
 Turn on **KISS on USB**: the radio is then a KISS TNC on its programming cable's serial port, and APRS programs
 (Xastir, YAAC, APRSdroid) can send and receive through it. The radio sends only

@@ -3,7 +3,12 @@
 <!-- From DM32-packet's docs/EYE-DIAGRAMS.md and docs/screens/eye40_*.png (build p79, 40 bursts per mode, recorded
      2026-12-09). The figures are made by DM32-packet's tools/eye_plots.py. -->
 
-# Eye diagrams
+# Eye Diagrams
+
+The DM-32UV's modem only speaks DMR, so PACKET/P generates faster modes by driving the transmitter directly through a
+frequency bias register. It's an unorthodox approach, but the eye diagrams look encouraging.
+
+## Reading the Diagrams
 
 What each packet mode looks like on the air, as a DM-32UV running PACKET/P transmits it. Every figure has three
 parts:
@@ -13,7 +18,7 @@ parts:
 - **Levels:** where the signal sits at the moment each symbol is read. Tight, well-separated peaks are good.
 - **Spectrum:** how much RF bandwidth the signal takes, with the 99% occupied bandwidth marked.
 
-## How they were made
+## How They Were Made
 
 The radio sent each mode at 500 mW on 438.800 MHz, a few metres from an RTL-SDR. Each mode sent 40 AX.25 connect
 attempts with a 300 ms TXDELAY, and every burst is used. The recording was FM-demodulated in software. The eye and the levels use the frame
@@ -70,7 +75,7 @@ The same as 1200A, with IL2Pc framing.
 
 [![Eye diagram, tones and spectrum of 1200AI](img/eye_1200AI.png)](img/eye_1200AI.png)
 
-## The numbers
+## The Numbers
 
 | Mode | At the symbol instants | Peak deviation | Eye opening | 99% bandwidth (frame) |
 |---|---|---|---|---|
