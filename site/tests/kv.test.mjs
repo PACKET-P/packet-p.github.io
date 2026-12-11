@@ -183,7 +183,30 @@ test("settings area: every scalar type follows its row (3.1)", () => {
 	// the rows the editor ships: unique names and keys in the assigned range, a size and a range each
 	assert.equal(new Set(KEYS.map((k) => k.key)).size, KEYS.length);
 	assert.equal(new Set(KEYS.map((k) => k.name)).size, KEYS.length);
-	for (const k of KEYS) assert.ok(k.key >= 1 && k.key <= 0x7FFF && k.size >= 1 && k.size <= 8 && (k.type === "bool" || k.min <= k.max), k.name);
+	for (const k of KEYS) {
+		assert.ok(k.key >= 1 && k.key <= 0x7FFF && k.size >= 1 && (k.type === "bool" || k.min <= k.max), k.name);
+		assert.ok(k.type === "string" ? k.max <= k.size : k.size <= 8, k.name);	// a string's size is its longest
+	}
+});
+
+test("settings area: a string key is printable ASCII of its row's length (PACKET/P)", () => {
+	const s = { name: "bbs", key: 0x700C, type: "string", size: 11, min: 0, max: 11 };
+	const sym = { name: "sym", key: 0x7017, type: "string", size: 2, min: 2, max: 2 };
+	const at = (row, text) => getKey([{ key: row.key, value: Uint8Array.from(text, (c) => c.charCodeAt(0)) }], row);
+	assert.equal(at(s, "GB7PKT-1"), "GB7PKT-1");
+	assert.equal(at(s, ""), "", "empty is a value, not absent");
+	assert.equal(getKey([], s), null, "absent");
+	assert.equal(at(s, "GB7PKT-1234"), "GB7PKT-1234");
+	assert.equal(at(s, "GB7PKT-12345"), null, "longer than the row");
+	assert.equal(at(s, "GB7\u0001"), null, "not printable");
+	assert.equal(at(sym, "/["), "/[");
+	assert.equal(at(sym, "/"), null, "a symbol is two characters");
+	assert.deepEqual(keyValue(s, "AB-1"), Uint8Array.of(0x41, 0x42, 0x2D, 0x31));
+	assert.ok(keyValid(s, "") && !keyValid(s, 5) && !keyValid(sym, "/"));
+	// the time zone in steps of 15 minutes
+	const tz = KEYS.find((k) => k.name === "clockTz");
+	assert.ok(keyValid(tz, -300) && !keyValid(tz, -301) && !keyValid(tz, 855));
+	assert.deepEqual(keyValue(tz, -300), Uint8Array.of(0xD4, 0xFE));
 });
 
 test("settings area: writing over an invalid area starts a new one", () => {

@@ -26,6 +26,45 @@ export const KEYS = [
 	{ name: "totWarnTone", key: 0x0004, type: "bool", size: 1, min: 0, max: 1 },
 	{ name: "batteryTone", key: 0x0005, type: "bool", size: 1, min: 0, max: 1 },
 	{ name: "txDenyTone", key: 0x0006, type: "bool", size: 1, min: 0, max: 1 },
+	// PACKET/P's settings (DM32-packet patch 0118, core/ui/ui_pkt_keys.h): a block of their own, 0x7000-0x70FF. A
+	// string row's size is its longest value, min and max its length range
+	// Settings > Packet
+	{ name: "pktMode", key: 0x7000, type: "enum", size: 1, min: 0, max: 15 },
+	{ name: "pktSsid", key: 0x7001, type: "uint", size: 1, min: 0, max: 15 },
+	{ name: "pktUsbSerial", key: 0x7002, type: "enum", size: 1, min: 0, max: 2 },
+	{ name: "pktKissPause", key: 0x7003, type: "uint", size: 1, min: 5, max: 255 },
+	{ name: "pktTxdelay", key: 0x7004, type: "uint", size: 1, min: 1, max: 100 },
+	{ name: "pktPersist", key: 0x7005, type: "uint", size: 1, min: 1, max: 255 },
+	{ name: "pktSlot", key: 0x7006, type: "uint", size: 1, min: 1, max: 50 },
+	{ name: "pktFrack", key: 0x7007, type: "uint", size: 1, min: 1, max: 30 },
+	{ name: "pktRetry", key: 0x7008, type: "uint", size: 1, min: 1, max: 20 },
+	{ name: "pktMaxframe", key: 0x7009, type: "uint", size: 1, min: 1, max: 7 },
+	{ name: "pktPaclen", key: 0x700A, type: "uint", size: 1, min: 1, max: 128 },
+	{ name: "pktBusy", key: 0x700B, type: "enum", size: 1, min: 0, max: 1 },
+	{ name: "pktMailBbs", key: 0x700C, type: "string", size: 11, min: 0, max: 11 },
+	// Settings > APRS (those the codeplug's APRS record doesn't hold)
+	{ name: "aprsMode", key: 0x7010, type: "enum", size: 1, min: 0, max: 2 },
+	{ name: "aprsAuto", key: 0x7011, type: "bool", size: 1, min: 0, max: 1 },
+	{ name: "aprsModem", key: 0x7012, type: "enum", size: 1, min: 0, max: 15 },
+	{ name: "aprsPower", key: 0x7013, type: "uint", size: 1, min: 0, max: 15 },
+	{ name: "aprsTxdelay", key: 0x7014, type: "uint", size: 1, min: 1, max: 100 },
+	{ name: "aprsInterval", key: 0x7015, type: "uint", size: 2, min: 0, max: 3600 },
+	{ name: "aprsSmart", key: 0x7016, type: "bool", size: 1, min: 0, max: 1 },
+	{ name: "aprsSymbol", key: 0x7017, type: "string", size: 2, min: 2, max: 2 },
+	{ name: "aprsDigi", key: 0x7018, type: "enum", size: 1, min: 0, max: 2 },
+	{ name: "aprsMute", key: 0x7019, type: "bool", size: 1, min: 0, max: 1 },
+	{ name: "aprsChatGroup", key: 0x701A, type: "string", size: 9, min: 1, max: 9 },
+	// Frames
+	{ name: "wpsStation", key: 0x7020, type: "string", size: 23, min: 0, max: 23 },
+	{ name: "wpsVia", key: 0x7021, type: "string", size: 11, min: 0, max: 11 },
+	{ name: "wpsApp", key: 0x7022, type: "string", size: 7, min: 0, max: 7 },
+	{ name: "wpsName", key: 0x7023, type: "string", size: 15, min: 0, max: 15 },
+	{ name: "wpsKeepalive", key: 0x7024, type: "uint", size: 1, min: 0, max: 60 },
+	{ name: "wpsSound", key: 0x7025, type: "enum", size: 1, min: 0, max: 2 },
+	// Settings > Clock
+	{ name: "clockTz", key: 0x7030, type: "int", size: 2, min: -720, max: 840 },
+	{ name: "clockDst", key: 0x7031, type: "enum", size: 1, min: 0, max: 2 },
+	{ name: "clockGps", key: 0x7032, type: "bool", size: 1, min: 0, max: 1 },
 ];
 export const KEY = Object.fromEntries(KEYS.map((k) => [k.name, k.key]));
 
@@ -109,7 +148,9 @@ export function dedupe(entries) {
 
 // Whether v is a value row's setting takes: a bool is true or false, the others an integer in the row's range
 export function keyValid(row, v) {
-	return row.type === "bool" ? typeof v === "boolean" : Number.isInteger(v) && v >= row.min && v <= row.max;
+	if (row.type === "string") return typeof v === "string" && v.length >= row.min && v.length <= row.max && /^[\x20-\x7E]*$/.test(v);
+	if (row.type === "bool") return typeof v === "boolean";
+	return Number.isInteger(v) && v >= row.min && v <= row.max && (row.name !== "clockTz" || v % 15 === 0);
 }
 
 // A scalar key's setting as row describes it: a number, or true or false for a bool; null when the key is absent or
@@ -117,6 +158,11 @@ export function keyValid(row, v) {
 // absent (3.1). A shorter value zero-extends, an int sign-extends from its stored length
 export function getKey(entries, row) {
 	const v = getValue(entries, row.key);
+	if (row.type === "string") {
+		if (!v) return null;
+		const s = String.fromCharCode(...v);
+		return keyValid(row, s) ? s : null;	// printable ASCII of the row's length, else absent
+	}
 	if (!v || v.length === 0 || v.length > SCALAR_MAX) return null;
 	if (row.type === "bool") return v.some((x) => x !== 0);
 	const fill = row.type === "int" && (v[v.length - 1] & 0x80) ? 0xFF : 0;
@@ -132,6 +178,7 @@ export function getKey(entries, row) {
 
 // The value a writer stores for a scalar: row.size bytes, little endian. A scalar is written whole (4)
 export function keyValue(row, v) {
+	if (row.type === "string") return Uint8Array.from(v, (c) => c.charCodeAt(0));	// its own length, no terminator
 	const n = row.type === "bool" ? (v ? 1 : 0) : v;
 	return Uint8Array.from({ length: row.size }, (_, i) => Math.floor(n / 2 ** (8 * i)) & 0xFF);
 }

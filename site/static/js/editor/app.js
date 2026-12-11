@@ -5,7 +5,7 @@
 // bug report (report.js). The working codeplug is kept in this browser (IndexedDB) so a reload doesn't lose edits.
 
 import { h, t, ROOT, HOME, button, notice, download, progressBar, num as fmtNum, date as fmtDate } from "../flasher/dom.js";
-import { editorFeatures, DMR_TABS, DMR_SETTINGS, hasDmrChannel } from "./packetp.js";
+import { editorFeatures, DMR_TABS, DMR_SETTINGS, hasDmrChannel, PACKETP_SECTIONS } from "./packetp.js";
 import { equal } from "../flasher/bytes.js";
 import { SerialStream, serialSupported, serialApi, RFOUNDRY_USB, CABLES, browserErrorKey, noDeviceChosen, knownRadioPort } from "../flasher/link.js";
 import { CodeplugImage, IDDB_HEADER, EDITOR_REGIONS } from "../codeplug/image.js";
@@ -476,6 +476,43 @@ function radioTab() {
 						h("thead", {}, h("tr", {}, h("th", {}, t("editor.sig.step_col")), h("th", {}, t("editor.sig.hz")), h("th", {}, t("editor.sig.ms")))),
 						h("tbody", {}, ...half))))));
 	};
+	// PACKET/P's settings (packetp.js PACKETP_SECTIONS, kv.js 0x7000-0x70FF): Not set is an absent key, the radio keeps
+	// its own. A label that is a key is translated; a mode name or "KISS" is shown as it is
+	const label = (s) => (s.startsWith("editor.") ? t(s) : s);
+	const pktField = (f) => {
+		const row = KEYS.find((r) => r.name === f.name);
+		const id = "g-" + f.name;
+		const put = (v) => change(t("editor.undo.edit"), () => (S.model.general = { ...S.model.general, [f.name]: v }));
+		const name = t(`editor.pktp.f.${f.name}`);
+		const hk = `editor.pktp.h.${f.name}`;
+		const help = t(hk) !== hk ? t(hk) : "";	// a help line where en.json has one
+		if (f.kind === "enum" || f.kind === "bool") {
+			const choices = f.kind === "bool" ? [[1, "editor.general.on"], [0, "editor.general.off"]] : f.choices;
+			const sel = h("select", { id }, h("option", { value: "" }, t("editor.general.not_set")),
+				...choices.map(([v, l]) => h("option", { value: String(v) }, label(l))));
+			const cur = g[f.name];
+			sel.value = cur == null ? "" : String(f.kind === "bool" ? (cur ? 1 : 0) : cur);
+			sel.addEventListener("change", () => put(sel.value === "" ? null : f.kind === "bool" ? sel.value === "1" : Number(sel.value)));
+			return h("div", { class: "form-row" }, h("label", { for: id }, name), sel, help ? h("span", { class: "small muted" }, help) : null);
+		}
+		const input = h("input", { type: "text", id, value: g[f.name] ?? "", spellcheck: "false",
+			maxlength: f.kind === "text" ? row.max : 6, inputmode: f.kind === "num" ? "numeric" : null });
+		const err = h("span", { class: "small ed-err" });
+		input.addEventListener("change", () => {
+			const raw = f.upper ? input.value.toUpperCase() : input.value;
+			const res = parseAreaKey(row, raw, t);
+			if (res.error) {
+				err.textContent = res.error;
+				return;
+			}
+			err.textContent = "";
+			put(res.value);
+		});
+		return h("div", { class: "form-row" }, h("label", { for: id }, name), input,
+			f.unit ? h("span", { class: "small muted" }, f.unit) : null, help ? h("span", { class: "small muted" }, help) : null, err);
+	};
+	const pktSections = PACKETP_SECTIONS.flatMap((s) => [h("h3", {}, t(s.title)),
+		h("div", { class: "form-grid ed-radio-form" }, ...s.fields.map(pktField))]);
 	const parts = [
 		h("div", { class: "form-grid ed-radio-form" },
 			field("dmrId", t("editor.general.dmr_id"), 8, t("editor.general.dmr_id_help"), num(0, 0xFFFFFF)),
@@ -491,6 +528,8 @@ function radioTab() {
 			onOff("batteryTone", t("editor.general.battery_tone")),
 			onOff("txDenyTone", t("editor.general.tx_deny_tone")),
 			...modeSettingsPart(api(), features())),
+		h("p", { class: "small muted" }, t("editor.pktp.help")),
+		...pktSections,
 		h("h3", {}, t("editor.sig.title")),
 		h("p", { class: "small muted" }, t("editor.sig.help")),
 		h("div", { class: "sig-grid" }, ...RECORD_KEYS.map(sigBlock)),

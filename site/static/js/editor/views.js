@@ -129,6 +129,9 @@ const dmrId = (t) => (r, k, v) => {
 export function parseAreaKey(row, v, t) {
 	const s = String(v ?? "").trim();
 	if (s === "") return { value: null };
+	if (row.type === "string") {
+		return keyValid(row, s) ? { value: s } : { error: t("editor.err.text_key", { min: row.min, max: row.max }) };
+	}
 	const n = Number(s);
 	return keyValid(row, n) ? { value: n } : { error: t("editor.err.range", { min: row.min, max: row.max }) };
 }
