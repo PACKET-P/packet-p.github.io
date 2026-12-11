@@ -4,8 +4,8 @@
 
 # Frames
 
-Frames is the radio's client for WhatsPac: chat for packet radio, with public channels and direct messages, kept on a
-WhatsPac server (WPS) that you reach through a packet node.
+Frames (Formerly WhatsPac) is a chat protocol for packet radio, with public channels and direct messages, kept on a
+WPS server that you reach through a packet node.
 
 **Note:** Frames is new. It has been tested end to end against a real WPS in an emulator, but only in part on the
 air. Use at your own risk.

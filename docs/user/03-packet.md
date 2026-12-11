@@ -7,13 +7,13 @@
 # Packet
 
 PACKET/P turns a radio into a packet station. It supports 8 of the NinoTNC's modes, with a KISS and TNC2 interface
-over serial, a packet terminal on the radio, a BBS mail client, Frames (WhatsPac chat), and APRS beacons, messages,
+over serial, a packet terminal on the radio, a BBS mail client, Frames chat, and APRS beacons, messages,
 chat and digipeating.
 
 This page covers what all of packet shares: PACKET channels, the modes, the settings, Mail, the clock and the
 computer. The screens have pages of their own:
 
-- [Frames](03-packet/01-frames.md): WhatsPac chat through a node.
+- [Frames](03-packet/01-frames.md): chat through a packet node.
 - [Terminal](03-packet/02-terminal.md): connect to a station and type.
 - [Monitor](03-packet/03-monitor.md): every packet heard.
 
@@ -35,7 +35,7 @@ The main menu (**OK**) opens with what you use most:
 
 | Key | Row | What it opens |
 |---|---|---|
-| **1** | Frames | WhatsPac chat through a node (see [Frames](03-packet/01-frames.md)). The row shows how many messages you haven't read |
+| **1** | Frames | Chat through a packet node (see [Frames](03-packet/01-frames.md)). The row shows how many messages you haven't read |
 | **2** | Packet Mail | Your mail on a BBS (see Mail below) |
 | **3** | Packet Terminal | Connect to a station and type (see [Terminal](03-packet/02-terminal.md)). The row shows the station while a link is up |
 | **4** | APRS Messages | See the APRS chapter |

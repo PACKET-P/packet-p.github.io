@@ -10,7 +10,7 @@ upstream doesn't list (the packet modes). Each `##` heading is a group; `Bench` 
 
 | Switch | Feature | Notes |
 |---|---|---|
-| `PKT_WPS` | Frames (WhatsPac) | WhatsPac chat through a packet node: channels and direct messages, unread counts, banners, read receipts. The main menu's first row |
+| `PKT_WPS` | Frames | Frames (formerly WhatsPac) chat through a packet node: channels and direct messages, unread counts, banners, read receipts. The main menu's first row |
 | `APRS_CHAT` | APRS Chat | Group messages in a chat window: the main menu's APRS Chat |
 | `PKT_CHAT_TERM` | Chat on the serial port | Frames or APRS Chat from a terminal program (FRAMES or ACHAT at the cmd: prompt): plain ASCII, or ANSI with station colors and a status bar |
 
