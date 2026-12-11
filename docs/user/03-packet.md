@@ -10,6 +10,13 @@ PACKET/P turns a radio into a packet station. It supports 8 of the NinoTNC's mod
 over serial, a packet terminal on the radio, a BBS mail client, Frames (WhatsPac chat), and APRS beacons, messages,
 chat and digipeating.
 
+This page covers what all of packet shares: PACKET channels, the modes, the settings, Mail, the clock and the
+computer. The screens have pages of their own:
+
+- [Frames](03-packet/01-frames.md): WhatsPac chat through a node.
+- [Terminal](03-packet/02-terminal.md): connect to a station and type.
+- [Monitor](03-packet/03-monitor.md): every packet heard.
+
 Packet works on a **PACKET channel**. On any other channel the radio is an FM radio, and APRS works as the APRS
 chapter says.
 
@@ -28,13 +35,13 @@ The main menu (**OK**) opens with what you use most:
 
 | Key | Row | What it opens |
 |---|---|---|
-| **1** | Frames | WhatsPac chat through a node (see Frames below). The row shows how many messages you haven't read |
+| **1** | Frames | WhatsPac chat through a node (see [Frames](03-packet/01-frames.md)). The row shows how many messages you haven't read |
 | **2** | Packet Mail | Your mail on a BBS (see Mail below) |
-| **3** | Packet Terminal | Connect to a station and type (see Terminal below). The row shows the station while a link is up |
+| **3** | Packet Terminal | Connect to a station and type (see [Terminal](03-packet/02-terminal.md)). The row shows the station while a link is up |
 | **4** | APRS Messages | See the APRS chapter |
 | **5** | APRS Chat | See the APRS chapter |
 
-**Tools > Packet Monitor** (**OK**, **8**, **4**) shows every packet heard. The packet settings are in **Settings >
+**Tools > Packet Monitor** (**OK**, **8**, **4**) shows every packet heard (see [Monitor](03-packet/03-monitor.md)). The packet settings are in **Settings >
 Packet** (**OK**, **9**, **2**).
 
 Settings > Keys can give a side key (press or long press) **Frames**, **Packet Mail**, **Packet Terminal** or
@@ -101,7 +108,7 @@ short names everywhere: the channel, Home, the Packet tile and Settings > Packet
 ## Link Settings
 
 Settings > Packet > **Link settings**. They apply to every packet the radio sends on a PACKET channel, and to its own
-connections: Terminal, Mail, Frames and the computer's terminal.
+connections: [Terminal](03-packet/02-terminal.md), Mail, [Frames](03-packet/01-frames.md) and the computer's terminal.
 
 <img src="img/p7_packet_link_settings.png" alt="Settings > Packet > Link settings" width="240">
 
@@ -115,52 +122,6 @@ connections: Terminal, Mail, Frames and the computer's terminal.
 | MAXFRAME | How many packets it sends before it waits for an answer: 1 to 7, 4 by default |
 | PACLEN | The longest packet it sends: 32 to 128 bytes, 128 by default |
 | Busy detect | What counts as a busy channel before the radio sends: **Decoder** (a packet or a preamble heard, the default) or **Decoder + carrier** (any FM carrier too) |
-
-## Terminal
-
-The terminal connects the radio to another station: a node, a BBS, or another radio. You need a PACKET channel on the
-station's frequency, in its mode.
-
-<img src="img/p5_terminal_session.png" alt="Terminal: a connected session" width="240">
-
-1. Press **OK**, **3** (Packet Terminal). The screen says **Disconnected**.
-2. Press **OK**. A list opens: **Type a callsign...**, then the stations you connected to last (Recent), then the
-   stations heard on the PACKET channel, with how long ago.
-3. Pick a station, or type one with the callsign keys. To go through digipeaters, type them after the callsign:
-   `GB7PKT M0ABC-1`. A station picked from the list keeps the digipeaters you used for it last time.
-4. Press **OK** to connect. The title shows the station; "*** CONNECTED to ..." appears when it answers.
-
-While connected:
-
-- The station's text scrolls in, the newest line at the bottom. **Up / Down** or the knob scroll back.
-- Press **OK**, or start typing with a digit key, to write a line. **OK** sends it; it shows dim as "> text".
-- Press **#** to disconnect. Press **#** while connecting to cancel.
-- **Back** leaves the screen; the link stays up. The main menu's Packet Terminal row shows the station.
-- Switching the radio off while a link is up (Terminal, Mail or Frames) sends a disconnect first, so the other station
-  doesn't wait minutes for it to time out. The radio waits up to 3 seconds for the answer.
-
-Other stations can connect to the radio too, while KISS is off. Their text shows in Terminal.
-
-**The command line.** While disconnected, a digit key opens a **Command** line: type a command as at the serial
-terminal's `cmd:` prompt and press **OK**. The line and its answer go into the terminal's log.
-
-<img src="img/terminal_command_help.png" alt="Terminal: the command line's Help" width="240">
-
-| Command | What it does |
-|---|---|
-| `C CALL [V DIGI [DIGI]]` | Connect to a station, through up to two digipeaters |
-| `D` | Disconnect |
-| `MY [CALL[-n] \| n \| OFF]` | Show the callsign, or use another one for this session only: a callsign (with its SSID), an SSID for yours, or OFF for the saved one. It applies to the serial terminal too |
-| `H` | Help |
-
-`DISP` and the link settings answer "?In Settings > Packet": set them there.
-
-## Monitor
-
-**Tools > Packet Monitor** (**OK**, **8**, **4**) shows every packet heard on the PACKET channel, one line each, in
-TNC2 style: `SOURCE>DEST,DIGI*: text`. The newest is at the bottom.
-
-<img src="img/p5_monitor.png" alt="Monitor" width="240">
 
 ## Mail
 
@@ -184,63 +145,10 @@ of seconds after you leave Mail. A BBS may hold a new user's messages until its 
 
 Through a node: the radio connects to the node and asks it for its BBS. Set the node's callsign as the Mail BBS.
 
-## Frames
-
-Frames is the radio's client for WhatsPac: chat for packet radio, with public channels and direct messages, kept on a
-WhatsPac server (WPS) that you reach through a packet node.
-
-**Note:** Frames is new. It has been tested end to end against a real WPS in an emulator, but only in part on the
-air. Use at your own risk.
-
-<img src="img/p7_wps_chats.png" alt="Frames: the chats" width="240">
-<img src="img/p7_wps_channel.png" alt="Frames: a channel" width="240">
-
-Before you start:
-
-- Select a PACKET channel the node can hear, in its mode.
-- Set the clock (Settings > Clock, see Clock below): every message carries the time it was written, and without a
-  time the radio says "Set the clock first". Once connected, the server's time sets the clock if nothing better has.
-
-Press **OK**, **1** (Frames). The first time, Frames settings open:
-
-<img src="img/p7_wps_settings.png" alt="Frames settings" width="240">
-
-| Row | What it does |
-|---|---|
-| Station | The node to connect to, for example GB7PKT. Type its callsign |
-| Then connect | When that node has no WPS of its own, the node to connect on to: a name, sent as `C NAME`, or a whole command. None by default |
-| Node command | What the radio types at the node to reach WPS: **WPS** (the default), or **None** when the station is WPS itself |
-| Name | The name others see beside your callsign: your callsign until you type one |
-| Keep-alive | Off (the default), 5, 10, 15 or 30 minutes: how often the radio tells WPS it is still there while nothing else is sent |
-| Sound | Which new messages sound a tone: **All** (the default), **Direct only** or **Off** |
-
-Then choose **Connect**. The radio connects to the node, reaches WPS and logs in with your callsign. The top line shows
-the station and how many people are online.
-
-The chats list has **Channels** (the ones you joined) and **Messages** (direct messages, one chat per person), newest
-first, each with its unread count and the time of its last message. **Left / Right** jump between the two headings.
-
-- **OK** opens a chat. Its messages are in time order, the newest at the bottom; a check mark follows yours once WPS
-  has it. **Up / Down** scroll; **OK** or a digit key writes a message; **Left / Right** go to the chat beside it.
-- Hold **OK** on the list to open the next chat with something unread.
-- **#** opens **More**: New message (to a callsign), Channels (all of WPS's channels: **OK** joins or leaves one, and
-  joining fetches its last 10 posts), Who's online (**OK** writes to them), Next unread, Settings, and Leave (or
-  Connect).
-
-The session stays open when you leave the Frames screens. A new message raises a banner on a violet band, "Frames from
-CALL" or "CALL in #channel", with the message under it; press **#** to open its chat. The main menu's Frames row counts
-the messages you haven't read. A message that arrives late, after newer ones, is put in its place in time order; if its
-chat is on screen, a toast says "Earlier message from CALL: put in order".
-
-The radio has no emoji: received ones show as emoticons (🙂 as `:)`, 👍 as `(y)`, ❤️ as `<3`, others as `:?`), and
-`:)`, `:D`, `:P`, `;)`, `<3`, `(y)` and the like typed on their own are sent as emoji.
-
-The channel names are fetched once after each power-on; the messages and what you read are kept on WPS.
-
 ## Clock
 
 **Settings > Clock** keeps the date and time (UTC) in the radio's real-time clock, so it is right after a power-off.
-Frames needs it.
+[Frames](03-packet/01-frames.md) needs it.
 
 | Row | What it does |
 |---|---|
@@ -277,10 +185,10 @@ wait; after 10 minutes without typing it closes.
 | `Disconnect` | End the link |
 | `CONVerse` or `K` | Converse mode: each line you type goes to the station. **Ctrl-C** goes back to `cmd:` |
 | `MONitor ON` or `OFF` | Show the packets heard, one TNC2-style line each, at the prompt |
-| `MYcall [CALL[-n] \| n \| OFF]` | Show the callsign, or use another one for this session only (as on the radio's Terminal) |
+| `MYcall [CALL[-n] \| n \| OFF]` | Show the callsign, or use another one for this session only (as on the radio's [Terminal](03-packet/02-terminal.md#the-command-line)) |
 | `DISPlay` | Show the callsign, the mode, the link settings and whether the link is up |
 | `MODE`, `PACLEN`, `MAXframe`, `FRACK`, `RETRY`, `TXdelay` | Show the setting. They are set on the radio: a value answers "?Set in Settings > Packet" |
-| `FRAMES` (or `WPS`) | Frames in the terminal (see below) |
+| `FRAMES` (or `WPS`) | [Frames](03-packet/01-frames.md) in the terminal (see below) |
 | `ACHAT` (or `APRSCHAT`) | APRS Chat in the terminal |
 | `KISS ON` | Leave the prompt with KISS on |
 | `QUIT` | Leave the prompt (`EXIT` too) |

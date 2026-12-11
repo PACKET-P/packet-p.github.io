@@ -604,9 +604,7 @@ class Site:
 					continue	# docs/README.md, if one appears, would shadow the docs home
 				body, toc, fallback = self.docs.render(p, lang)
 				here = posixpath.dirname(p["out"])
-				side = "".join('<li><a href="%s"%s>%s</a></li>' % (
-					docsmod.relpath(q["out"], here), ' aria-current="page"' if q is p else "",
-					html.escape(self.docs.title_for(q, lang))) for q in pages)
+				side = self.doc_side(pages, p, here, lang)
 				toc_html = "".join('<li class="l%d"><a href="#%s">%s</a></li>' % (lvl, hid, html.escape(text))
 						   for lvl, hid, text in toc)
 				prev_next = ""
@@ -624,6 +622,26 @@ class Site:
 					ctx["body"] = '<div lang="%s">%s</div>' % (self.i18n.default, body)
 				self.page(lang, p["out"], self.docs.title_for(p, lang), self.tpl.render("doc", ctx, lang), "doc",
 					  nav="docs")
+
+	def doc_side(self, pages, current, here, lang):
+		"""The side bar's list of a section's pages. A chapter's sub pages (docs/user/03-packet/*.md beside
+		docs/user/03-packet.md) nest under it."""
+		def item(q):
+			return '<a href="%s"%s>%s</a>' % (docsmod.relpath(q["out"], here),
+							   ' aria-current="page"' if q is current else "",
+							   html.escape(self.docs.title_for(q, lang)))
+		out, i = [], 0
+		while i < len(pages):
+			q = pages[i]
+			folder = q["src"][:-len(".md")] + "/"
+			kids = []
+			while i + 1 < len(pages) and pages[i + 1]["src"].startswith(folder):
+				i += 1
+				kids.append(pages[i])
+			sub = '<ul class="sub">%s</ul>' % "".join("<li>%s</li>" % item(k) for k in kids) if kids else ""
+			out.append("<li>%s%s</li>" % (item(q), sub))
+			i += 1
+		return "".join(out)
 
 	def not_found(self, lang):
 		"""404.html in each language's tree: Pages serves the one nearest the missing address (/es/x: es/404.html)."""
