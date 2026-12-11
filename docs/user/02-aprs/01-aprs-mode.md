@@ -12,7 +12,7 @@ channel and the APRS frequency in turn. Hold needs your callsign and an APRS fre
 setting waits and the radio stays on the channel.
 
 Set it on the [APRS page](../02-aprs.md#the-aprs-page)'s first row, with quick settings tile **9** (**\***, **9**: Off, Hold, Scan in turn, Scan
-skipped while KISS on USB is on; it works on APRS mode's Home too), or with a side key set to APRS mode.
+skipped while USB serial is KISS; it works on APRS mode's Home too), or with a side key set to APRS mode.
 
 ## Hold
 
@@ -72,8 +72,9 @@ second after. It needs your callsign and an APRS frequency it may send on.
 - Holding **Back** on Home doesn't stop it. To stop it, set **APRS mode** to Off on the APRS page, or use tile 9 or
   the side key. Opening Chat turns Scan into Hold.
 - The setting is saved: after power off and on, the radio comes up in Scan.
-- Scan is never for packet work. Turning on the digipeater or KISS on USB sets APRS mode to Hold ("KISS on: APRS mode
-  is Hold"), and the APRS mode row skips Scan while KISS on USB is on ("No Scan while KISS is on").
+- Scan is never for packet work. Turning on the digipeater, or setting Settings > Packet > USB serial to KISS, sets
+  APRS mode to Hold ("KISS on: APRS mode is Hold"), and the APRS mode row skips Scan while USB serial is KISS ("No
+  Scan while KISS is on").
 - While the radio is on your channel it can't hear the APRS frequency: a packet that starts then is still heard if
   its sender's preamble (TX delay) is long enough, as the usual 300 ms is. A long call on your channel can cost
   packets.

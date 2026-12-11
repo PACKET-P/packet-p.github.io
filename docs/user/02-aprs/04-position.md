@@ -10,7 +10,7 @@ APRS sends the position the radio has. It comes from:
 
 - **GPS**: the radio's own GPS.
 - **Computer**: NMEA from a GPS on the computer, sent over the programming cable by RadioFoundry's `aprs_gate.py
-  --nmea <GPS port>` (see [With a Computer](../02-aprs.md#with-a-computer-kiss); KISS on USB must be on).
+  --nmea <GPS port>` (see [With a Computer](../02-aprs.md#with-a-computer-kiss); Settings > Packet > USB serial must be KISS).
 - **Fixed**: a position you enter.
 
 Auto takes a fresh GPS position, else the computer's, else the fixed one.

@@ -99,11 +99,14 @@ short names everywhere: the channel, Home, the Packet tile and Settings > Packet
 | Row | What it does |
 |---|---|
 | Default mode | The mode of a new PACKET channel and of the VFO: 1200A by default. Steps through every mode |
-| USB serial | What the programming cable's serial port speaks: **KISS** (a KISS TNC, as KISS on USB on the APRS page), **Terminal** (the TNC2-like terminal, see [Terminal](03-packet/02-terminal.md#on-a-computer)) or **Off** (the default) |
+| USB serial | What the USB serial port is for. **KISS** (the default): a KISS TNC and nothing else; Ctrl-C and the KISS exit frame are ignored, so programs can't switch it off. **Terminal**: the TNC2-like terminal (see [Terminal](03-packet/02-terminal.md#on-a-computer)); `KISS ON` there switches to KISS until Ctrl-C, the KISS exit frame or a restart. **Off**: only flashing and the debug link |
 | KISS beacon pause | After a computer sends KISS data, automatic APRS beacons wait until it has been quiet this long: 30 s to about 4 minutes, 60 s by default. They wait while a link is up too. Tools > Send APRS Beacon still works |
 | SSID | The number after your callsign for packet: 0 to 15, 0 by default (the callsign alone). APRS has its own SSID |
 | Mail BBS | The BBS that Mail connects to, for example GB7PKT-1. Press **OK** to pick a station or type one |
 | Link settings | The channel and connection settings below |
+
+These settings and the Link settings, and the APRS, Frames and Clock settings, are also on the Codeplug Editor's
+**Radio** tab. Reading a radio shows the settings it has; **Not set** leaves the radio's own setting as it is.
 
 ## Link Settings
 
@@ -164,15 +167,16 @@ The clock shows 24-hour time.
 The radio works with packet programs on the computer over its programming cable. **Settings > Packet > USB serial**
 says what the serial port speaks: KISS, Terminal or Off.
 
-**KISS**: set USB serial to KISS (or turn on KISS on USB on the APRS page). The radio is then a KISS TNC for programs
+**KISS**: set USB serial to KISS (the default). The radio is then a KISS TNC for programs
 such as LinBPQ. On a PACKET channel every AX.25 frame passes both ways, in the channel's mode, so a node or a BBS
 program can use the radio as its radio port. On other channels KISS carries APRS only.
 
 - **SETHW** (KISS command 6, as the NinoTNC takes it) changes the PACKET channel's mode. 0 to 7 selects that mode
   and saves it as the Default mode; 16 to 23 selects mode N-16 until a restart or a channel change. The mode numbers
   are in Packet Modes above.
-- The KISS return frame (C0 FF C0) leaves KISS, as a TNC2 does: USB serial goes to Terminal and the `cmd:` prompt
-  opens.
+- With USB serial set to KISS, the KISS return frame (C0 FF C0) and Ctrl-C are ignored: programs often send the
+  return frame as they close, and the next program still finds KISS. To get a `cmd:` prompt, set USB serial to
+  Terminal.
 
 **Terminal**: set USB serial to Terminal and the serial port is the radio's TNC2-like terminal, with the same
 commands as the [Terminal](03-packet/02-terminal.md) screen and more, and chat clients for Frames and APRS Chat. See

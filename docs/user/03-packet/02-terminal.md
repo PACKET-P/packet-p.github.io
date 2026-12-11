@@ -52,10 +52,11 @@ terminal's `cmd:` prompt and press **OK**. The line and its answer go into the t
 
 The same terminal is on the programming cable's serial port, with more commands and a converse mode, for a terminal
 program on the computer. With **Settings > Packet > USB serial** set to Terminal, the port is the radio's TNC2-like
-terminal: type anything and the `cmd:` prompt answers, and it never closes for being idle. In the other settings
-(KISS or Off, see [With a Computer](../03-packet.md#with-a-computer)), send **Ctrl-C** to the radio's
-serial port (in a terminal program) and it answers with a `cmd:` prompt too. While the prompt is open KISS frames
-wait; after 10 minutes without typing it closes.
+terminal: type anything and the `cmd:` prompt answers, and it never closes for being idle. With KISS or Off (see
+[With a Computer](../03-packet.md#with-a-computer)) there is no prompt: set USB serial to Terminal first.
+
+`KISS ON` hands the port to a KISS program for this session: the setting stays Terminal. **Ctrl-C**, the KISS return
+frame (C0 FF C0) or a restart brings the `cmd:` prompt back.
 
 | Command | What it does |
 |---|---|
@@ -68,7 +69,7 @@ wait; after 10 minutes without typing it closes.
 | `MODE`, `PACLEN`, `MAXframe`, `FRACK`, `RETRY`, `TXdelay` | Show the setting. They are set on the radio: a value answers "?Set in Settings > Packet" |
 | `FRAMES` (or `WPS`) | [Frames](01-frames.md) in the terminal (see below) |
 | `ACHAT` (or `APRSCHAT`) | APRS Chat in the terminal |
-| `KISS ON` | Leave the prompt with KISS on |
+| `KISS ON` | KISS until Ctrl-C, the KISS return frame or a restart; the setting stays Terminal |
 | `QUIT` | Leave the prompt (`EXIT` too) |
 | `Help` or `?` | List the commands |
 
