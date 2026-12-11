@@ -15,4 +15,4 @@ A side key can open Monitor from anywhere: give it **Packet Monitor** in Setting
 ## On a Computer
 
 At the serial terminal's `cmd:` prompt, `MONitor ON` prints the same lines: see
-[With a Computer](../03-packet.md#with-a-computer).
+[Terminal: On a Computer](02-terminal.md#on-a-computer).

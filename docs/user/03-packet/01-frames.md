@@ -67,4 +67,4 @@ The channel names are fetched once after each power-on; the messages and what yo
 ## On a Computer
 
 The `FRAMES` command at the serial terminal's `cmd:` prompt opens Frames in a terminal program, with the same session
-as the radio. See [Chat in the terminal](../03-packet.md#with-a-computer).
+as the radio. See [Chat in the Terminal](02-terminal.md#chat-in-the-terminal).

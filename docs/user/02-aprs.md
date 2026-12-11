@@ -321,4 +321,4 @@ port: `--kiss-tcp 8001` gives APRS programs a TCP port, and `--call <your call>`
 passes what it hears to APRS-IS (and, if you allow it, messages from APRS-IS back on the air).
 
 APRS Chat can also be read and written from a terminal program on the serial port: see the Packet chapter's
-[With a Computer](03-packet.md#with-a-computer).
+[Chat in the Terminal](03-packet/02-terminal.md#chat-in-the-terminal).

@@ -99,7 +99,7 @@ short names everywhere: the channel, Home, the Packet tile and Settings > Packet
 | Row | What it does |
 |---|---|
 | Default mode | The mode of a new PACKET channel and of the VFO: 1200A by default. Steps through every mode |
-| USB serial | What the programming cable's serial port speaks: **KISS** (a KISS TNC, as KISS on USB on the APRS page), **Terminal** (the TNC2-like terminal, see With a Computer) or **Off** (the default) |
+| USB serial | What the programming cable's serial port speaks: **KISS** (a KISS TNC, as KISS on USB on the APRS page), **Terminal** (the TNC2-like terminal, see [Terminal](03-packet/02-terminal.md#on-a-computer)) or **Off** (the default) |
 | KISS beacon pause | After a computer sends KISS data, automatic APRS beacons wait until it has been quiet this long: 30 s to about 4 minutes, 60 s by default. They wait while a link is up too. Tools > Send APRS Beacon still works |
 | SSID | The number after your callsign for packet: 0 to 15, 0 by default (the callsign alone). APRS has its own SSID |
 | Mail BBS | The BBS that Mail connects to, for example GB7PKT-1. Press **OK** to pick a station or type one |
@@ -174,42 +174,6 @@ program can use the radio as its radio port. On other channels KISS carries APRS
 - The KISS return frame (C0 FF C0) leaves KISS, as a TNC2 does: USB serial goes to Terminal and the `cmd:` prompt
   opens.
 
-**Terminal**: with USB serial set to Terminal, the port is the radio's TNC2-like terminal: type anything and the
-`cmd:` prompt answers, and it never closes for being idle. In the other settings, send **Ctrl-C** to the radio's
-serial port (in a terminal program) and it answers with a `cmd:` prompt too. While the prompt is open KISS frames
-wait; after 10 minutes without typing it closes.
-
-| Command | What it does |
-|---|---|
-| `Connect CALL [Via DIGI [DIGI]]` | Connect to a station, through up to two digipeaters |
-| `Disconnect` | End the link |
-| `CONVerse` or `K` | Converse mode: each line you type goes to the station. **Ctrl-C** goes back to `cmd:` |
-| `MONitor ON` or `OFF` | Show the packets heard, one TNC2-style line each, at the prompt |
-| `MYcall [CALL[-n] \| n \| OFF]` | Show the callsign, or use another one for this session only (as on the radio's [Terminal](03-packet/02-terminal.md#the-command-line)) |
-| `DISPlay` | Show the callsign, the mode, the link settings and whether the link is up |
-| `MODE`, `PACLEN`, `MAXframe`, `FRACK`, `RETRY`, `TXdelay` | Show the setting. They are set on the radio: a value answers "?Set in Settings > Packet" |
-| `FRAMES` (or `WPS`) | [Frames](03-packet/01-frames.md) in the terminal (see below) |
-| `ACHAT` (or `APRSCHAT`) | APRS Chat in the terminal |
-| `KISS ON` | Leave the prompt with KISS on |
-| `QUIT` | Leave the prompt (`EXIT` too) |
-| `Help` or `?` | List the commands |
-
-The capitals in each command are the shortest form it takes: `C GB7PKT` connects, `D` disconnects.
-
-**Chat in the terminal.** `FRAMES` and `ACHAT` hand the serial port to a chat client, one line at a time: Frames'
-channels and messages, or the APRS Chat group. It prints in plain ASCII, or in ANSI (UTF-8, callsigns in their
-station colors, and a status bar with the chats and what's new), set with `/ansi on` or `off` and remembered.
-
-| Command | What it does |
-|---|---|
-| a line of text | Sends it to the open chat |
-| `/chats` (`/c`) | The chats, numbered, with what's new |
-| `/open N` or `NAME` (`/o`) | Open a chat: its number, a #channel or a callsign. In Frames, `/o home` (or 0) shows who is online and the channels |
-| `/next` (`/n`) | The next chat with something new |
-| `/history [N]` (`/h`) | The open chat's last N messages (20) |
-| `/redraw` (**Ctrl-L**) | Draw the screen again, after resizing the window |
-| `/quit` (`/q`, **Ctrl-C**) | Back to the `cmd:` prompt |
-| `/connect`, `/disconnect`, `/status` | Frames: the session, to the station set on the radio |
-| `/channels`, `/join #NAME`, `/part #NAME`, `/online` | Frames: the channels, joining and leaving one, who's online |
-
-In ANSI, **Tab** and **Shift-Tab** (or **Right** and **Left** on an empty line) open the next and the previous chat.
+**Terminal**: set USB serial to Terminal and the serial port is the radio's TNC2-like terminal, with the same
+commands as the [Terminal](03-packet/02-terminal.md) screen and more, and chat clients for Frames and APRS Chat. See
+[Terminal: On a Computer](03-packet/02-terminal.md#on-a-computer).
