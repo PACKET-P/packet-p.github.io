@@ -293,7 +293,8 @@ details p { margin: var(--space-2) 0 0; font-weight: 400; }
 .prose { max-width: 50rem; }
 .prose h2 { margin-top: var(--space-6); }
 .prose h3 { margin-top: var(--space-5); }
-.prose img { image-rendering: pixelated; }
+/* docs images are all larger than shown (screenshots at 2x, plots): smooth scaling, as the carousel. pixelated
+   shrank them unevenly at fractional device pixel ratios (125%, 150%) */
 .prose table { font-size: 0.92rem; }
 .prev-next { display: flex; justify-content: space-between; gap: var(--space-4); margin: var(--space-6) 0 var(--space-4); }
 .prev-next a { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); text-decoration: none; }
