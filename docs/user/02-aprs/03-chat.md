@@ -25,12 +25,12 @@ How it works on air:
   acknowledges it, so the radio doesn't know who heard it.
 - The same message heard twice (directly and through a digipeater) shows once. Your own line coming back through a
   digipeater doesn't show again; a second radio of yours with another SSID does show.
-- Messages to your callsign still go to [APRS Messages](01-messages.md), and bulletins never show in Chat.
+- Messages to your callsign still go to [APRS Messages](02-messages.md), and bulletins never show in Chat.
 - A new message from another station raises a banner, "Chat: CALL" on a green band, on any other screen; press **#**
   to open Chat. The main menu's APRS Chat row counts the messages you haven't seen.
 - The radio keeps about the last 12 to 60 messages, fewer when they are long. They are gone after power off.
 
-Opening Chat sets [APRS mode](03-aprs-mode.md) to Hold if it is off or in Scan (the toast says "APRS mode on"), so the radio hears the
+Opening Chat sets [APRS mode](01-aprs-mode.md) to Hold if it is off or in Scan (the toast says "APRS mode on"), so the radio hears the
 whole group whatever channel you picked; in Scan it would only hear the lines sent while it listens to the APRS
 frequency. **Back** leaves Chat and keeps APRS mode as it is: write a direct message or change a setting, and Chat
 keeps collecting. Holding **Back** goes to Home, as anywhere, with APRS mode still on. To end it, hold **Back** on

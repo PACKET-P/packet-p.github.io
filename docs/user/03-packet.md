@@ -38,8 +38,8 @@ The main menu (**OK**) opens with what you use most:
 | **1** | Frames | Chat through a packet node (see [Frames](03-packet/01-frames.md)). The row shows how many messages you haven't read |
 | **2** | Packet Mail | Your mail on a BBS (see Mail below) |
 | **3** | Packet Terminal | Connect to a station and type (see [Terminal](03-packet/02-terminal.md)). The row shows the station while a link is up |
-| **4** | APRS Messages | See [Messages](02-aprs/01-messages.md) |
-| **5** | APRS Chat | See [Chat](02-aprs/02-chat.md) |
+| **4** | APRS Messages | See [Messages](02-aprs/02-messages.md) |
+| **5** | APRS Chat | See [Chat](02-aprs/03-chat.md) |
 
 **Tools > Packet Monitor** (**OK**, **8**, **4**) shows every packet heard (see [Monitor](03-packet/03-monitor.md)). The packet settings are in **Settings >
 Packet** (**OK**, **9**, **2**).

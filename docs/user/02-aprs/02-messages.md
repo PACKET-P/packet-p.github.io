@@ -14,7 +14,7 @@ To send one:
    callsign.
 2. Select **To callsign** and enter the recipient's callsign, with an optional SSID (for example, `K1ABC-9`). While
    the callsign is empty, the screen lists up to ten stations to pick: the ones you messaged last, then those whose
-   messages are in APRS Messages, then those heard in [Chat](02-chat.md). A digit key starts typing at once: the callsign while
+   messages are in APRS Messages, then those heard in [Chat](03-chat.md). A digit key starts typing at once: the callsign while
    there is none, else the text.
 3. Choose **Request acknowledgment** and **Include position** if needed. Both apply only to this message.
 4. Choose **Write...** (the first row) to type your own text, or pick a preset, and press **OK** to send. A message
