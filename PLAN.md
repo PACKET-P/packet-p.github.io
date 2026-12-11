@@ -10,7 +10,7 @@ The plan is DM32-packet's `docs/SITE-PLAN.md` (steps 1-7). This file tracks wher
 | 2. Drop RadioFoundry's services | Done in the site: no Sentry, flash log, sample or report upload, build service. Installs take a release the site carries (`flasher/release.js`). **Open:** our release step (below) |
 | 3. Cut pages | Done: Home, Install, Codeplug, Features, Docs, Support; English only; `--strict` passes. Screenshots page removed too (2026-12-08, the user's call); the home carousel shows the packet screens |
 | 4. One radio, our features | Not started |
-| Docs | Getting started (a stub); APRS, adapted from RadioFoundry's user manual chapter; Packet, written from DM32-packet's README, plan and firmware (2026-12-08); Eye diagrams, from DM32-packet's EYE-DIAGRAMS.md and figures (2026-12-09) |
+| Docs | Getting started (a stub); APRS, adapted from RadioFoundry's user manual chapter; Packet, written from DM32-packet's README, plan and firmware (2026-12-08); Eye diagrams, from DM32-packet's EYE-DIAGRAMS.md and figures (2026-12-09). APRS and Packet brought up to DM32-packet patch 0116 (2026-12-11): the main menu and Settings layout, Frames, the Clock, the terminals, the serial chat client |
 | 5. Rebrand and re-theme | Started: name, brand, footer, home, support, beta dialog, `bootstrap-look.css` |
 | 6. GitHub Pages | Workflow written 2026-12-09: `.github/workflows/pages.yml` runs `site/pages-build.sh` (was `cloudflare-build.sh`) on a push to main, a release, a `firmware-release` dispatch, daily and by hand; built end to end in a container on the VM (no Packet_P yet: warning, no firmware; `--strict` 0 warnings). **Open:** Settings > Pages > Source "GitHub Actions", the dispatch token from Packet_P's release workflow |
 | 7. Check | Not started |

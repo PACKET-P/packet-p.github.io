@@ -90,11 +90,10 @@ def main(argv=None):
 				 "uv run --python 3.12 --no-project --with-requirements site/requirements.txt tools/snapshot.py")
 	tree = os.path.abspath(args.tree)
 	config = args.config.split() if args.config else packet_config(DM32_PACKET)
-	# switches (y/n) and settings with a value (features.mk VALUES, such as CONFIG_APRS_POWER_DEFAULT=4): both go to
-	# make as given; only the switches are features the site shows
 	for c in config:
-		if not re.match(r"^CONFIG_\w+=[\w.-]+$", c):
-			raise SystemExit("snapshot: %r is not CONFIG_X=y, CONFIG_X=n or CONFIG_X=<value>" % c)
+		# a feature switch is y or n; a build value (CONFIG_APRS_POWER_DEFAULT=4) is a number
+		if not re.match(r"^CONFIG_\w+=(?:[yn]|\d+)$", c):
+			raise SystemExit("snapshot: %r is not CONFIG_X=y, CONFIG_X=n or CONFIG_X=<number>" % c)
 
 	# the tree's own site modules, reading the tree
 	sys.path.insert(0, os.path.join(tree, "site"))

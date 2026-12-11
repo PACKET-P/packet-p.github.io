@@ -23,4 +23,5 @@ settings, the keys and screens) works as RadioFoundry's documentation describes:
 - [All of RadioFoundry's documentation](https://radiofoundry.org/docs/)
 
 RadioFoundry's manual covers many radios and features PACKET/P doesn't have, such as DMR and other digital voice
-modes. The packet modes, the Packet menu and the APRS changes are in this site's Packet and APRS chapters.
+modes. The packet modes and screens, Frames, the main menu and the APRS changes are in this site's Packet and APRS
+chapters.

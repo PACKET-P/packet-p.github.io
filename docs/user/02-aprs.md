@@ -1,9 +1,10 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Copyright (c) 2026 The RadioFoundry Authors -->
 <!-- Copyright (c) 2026 The PACKET/P Authors -->
-<!-- Adapted from RadioFoundry's user manual, docs/user/13-aprs.md, as DM32-packet's patches left it (RadioFoundry
-     352a320e with patches through 0067): DMR, hotspot, USB network, dual watch and other radios left out; menu numbers
-     after patch 0039; the Modem row added. -->
+<!-- Adapted from RadioFoundry's user manual, docs/user/13-aprs.md and 10-messages-and-signaling.md, as DM32-packet's
+     patches left them (RadioFoundry 352a320e with patches through 0116): DMR, hotspot, USB network, dual watch and
+     other radios left out; the menus after patch 0113 (APRS in Settings, Chat and Messages on the main menu, Send APRS
+     Beacon in Tools), quick tile 9 (0114) and side keys (0115) from the firmware. -->
 
 # APRS
 
@@ -14,32 +15,47 @@ modes, see Modem below). The radio leaves your channel for about a second, sends
 ## Before You Start
 
 - You need an amateur radio license. APRS sends only on amateur frequencies, and the radio refuses others.
-- Your callsign is the first word of the radio name (Settings > My radio, or the codeplug's radio name). Without a
-  valid callsign nothing is sent, and the APRS page says why.
-- Sending is off until you turn it on. "Send position now" works at any time.
+- Your callsign is the first word of the radio name (Settings > My radio > Callsign & name, or the codeplug's radio
+  name). Without a valid callsign nothing is sent, and the APRS page says why.
+- Sending is off until you turn it on. **Tools > Send APRS Beacon** sends your position once, at any time.
+
+## Where APRS Is
+
+| What | Where |
+|---|---|
+| APRS Messages | Main menu **4** (**OK**, **4**). The row shows how many messages you haven't read |
+| APRS Chat | Main menu **5** (**OK**, **5**). The row shows the group, or how many lines you haven't read |
+| APRS settings | **Settings > APRS** (**OK**, **9**, **1**) |
+| Send APRS Beacon | **Tools > Send APRS Beacon** (**OK**, **8**, **3**): your position, once, now |
+| APRS mode | Quick settings tile **9** (**\***, **9**) steps Off, Hold, Scan; see APRS Mode below |
+
+Settings > Keys can also give a side key (press or long press) **APRS mode** (Off and Hold in turn; from Scan, Off),
+**Send APRS Beacon**, **APRS Messages** or **APRS Chat**.
 
 ## The APRS Page
 
-Press **OK**, **6** (APRS). The top of the page shows your callsign, the APRS frequency, your position and its source,
-and when the next beacon goes out. If the radio can't send, it says why.
+**Settings > APRS** holds the APRS settings. The top of the page shows your callsign, the APRS frequency, your position
+and its source, and when the next beacon goes out. If the radio can't send, it says why.
+
+<img src="img/chat_aprs_page.png" alt="Settings > APRS" width="240">
 
 | Row | What it does |
 |---|---|
-| Chat | Open Chat: talk by text with everyone on the APRS frequency who uses the same group (see Chat below). The row shows the group and how many new messages wait |
-| APRS mode | Off (the default), Scan or Hold; **OK** steps on, holding **OK** steps back. Hold: the radio stays on the APRS frequency in FM, whatever channel you picked, so it hears messages, acknowledgments, stations and Chat (see APRS mode below). Scan: the radio listens to your channel and the APRS frequency in turn, so you keep your channel and still hear APRS (see APRS scan below); not offered while KISS on USB is on. Off: the channel is back as it was |
-| Send position now | One position at once |
-| Automatic beacons | On: positions go out by themselves (see Triggers) |
-| Frequency | Your region: N America 144.390, Europe 144.800, Australia 145.175, New Zealand 144.575, Japan 144.660, China 144.640 MHz, or Custom. Press OK to step through them. After China, the radio asks for a custom frequency: type the digits (145570 for 145.570 MHz) and press OK. Press OK without typing to keep the custom frequency you set before. Back takes back a digit, then cancels. You can also set the frequency in the Codeplug Editor's APRS table (TX MHz); the radio takes the new frequency at start-up and whenever a codeplug is written. The first time the radio reads a codeplug frequency, after installing or updating the firmware, the radio keeps its own frequency. To use the codeplug frequency, choose that frequency here |
-| Modem | How APRS packets go out: AFSK 1200, the APRS standard (the default), or one of the packet modes (9600CI, 4800GI, 3600QI, 1200AI and the others). Only stations using the same mode hear them. APRS scan always sends in AFSK 1200 |
-| Power | As channel: APRS transmits at the radio's current power level. Or pick a level of its own, for example a low one for a nearby digipeater |
+| APRS mode | Off (the default), Scan or Hold; **OK** steps on, holding **OK** steps back. Hold: the radio stays on the APRS frequency in FM, whatever channel you picked, so it hears messages, acknowledgments, stations and Chat (see APRS Mode below). Scan: the radio listens to your channel and the APRS frequency in turn, so you keep your channel and still hear APRS (see APRS Scan below); not offered while KISS on USB is on. Off: the channel is back as it was |
+| Automatic beacons | On: positions go out by themselves (see Triggers). Off by default |
+| Frequency | Your region (Europe until you pick another): N America 144.390, Europe 144.800, Australia 145.175, New Zealand 144.575, Japan 144.660, China 144.640 MHz, or Custom. Press OK to step through them. After China, the radio asks for a custom frequency: type the digits (145570 for 145.570 MHz) and press OK. Press OK without typing to keep the custom frequency you set before. Back takes back a digit, then cancels. You can also set the frequency in the Codeplug Editor's APRS table (TX MHz); the radio takes the new frequency at start-up and whenever a codeplug is written. The first time the radio reads a codeplug frequency, after installing or updating the firmware, the radio keeps its own frequency. To use the codeplug frequency, choose that frequency here |
+| Modem | How APRS packets go out: AFSK 1200, the APRS standard (the default), or one of the packet modes (9600CI, 4800GI, 3600QI, 1200AI and the others). Only stations using the same mode hear them. The width on the APRS frequency follows the modem, as a PACKET channel's: 12.5 kHz for AFSK 1200, 1200AI, 3600QI and 4800GI, 25 kHz for the 9600 and 19200 modes. APRS scan always sends in AFSK 1200 |
+| Power | 5 W until you pick another level. As channel: APRS transmits at the radio's current power level. Or pick a level of its own, for example a low one for a nearby digipeater |
 | Path | How far digipeaters pass your packets on: None, WIDE1-1, WIDE1-1,WIDE2-1 (the default), WIDE2-1 or WIDE2-2. See Path below |
-| TXDELAY | How long the radio sends flags before each APRS packet: 50 ms to 1 s, 300 ms by default. Stations in APRS scan (below) look at the APRS frequency for about 150 ms at a time, so keep it at 250 ms or more for them to hear you. APRS's own: the Packet menu's TXDELAY is for PACKET channels. **OK** steps up, holding **OK** steps down |
+| TXDELAY | How long the radio sends flags before each APRS packet: 50 ms to 1 s, 300 ms by default. Stations in APRS scan (below) look at the APRS frequency for about 150 ms at a time, so keep it at 250 ms or more for them to hear you. APRS's own: Settings > Packet > Link settings has the TXDELAY for PACKET channels. **OK** steps up, holding **OK** steps down |
 | Interval | How often: Off, 1, 2, 5, 10 or 30 minutes |
-| SmartBeaconing | More often when you move fast, at once after a turn, rarely when you stand still |
-| KISS on USB | The radio works as a KISS TNC for APRS programs on the computer, over the programming cable |
+| SmartBeaconing | More often when you move fast, at once after a turn, rarely when you stand still. On by default |
+| Symbol | How your position shows on other stations' maps: Person (the default), Car, Van, Truck, Motorcycle, Bicycle, RV, Boat, Sailboat, House or Portable, with its APRS code (Person is `/[`). **OK** steps on, holding **OK** steps back |
+| KISS on USB | The radio works as a KISS TNC for APRS programs on the computer, over the programming cable. It reads Terminal while Settings > Packet > USB serial is set to the TNC2-like terminal; turning it on here sets USB serial to KISS |
 | Chat group | The group Chat sends to and shows: CQ by default. Press **OK**, type 1 to 9 letters and digits (ALL and QST are other common groups), press **OK** |
-| Digipeater | Pass on other stations' packets: Off (the default), Fill-in (only packets asking for WIDE1-1, for filling a gap near you) or Wide (WIDE1-1 and WIDE2-1 or WIDE2-2). Fill-in or Wide sets APRS mode to Hold too, from Scan as well: the digipeater runs inside Hold (see Digipeater mode below). Off leaves APRS mode on. It adds its callsign to the path and sends each packet once. **OK** steps on, holding **OK** steps back |
+| Digipeater | Pass on other stations' packets: Off (the default), Fill-in (only packets asking for WIDE1-1, for filling a gap near you) or Wide (WIDE1-1 and WIDE2-1 or WIDE2-2). Fill-in or Wide sets APRS mode to Hold too, from Scan as well: the digipeater runs inside Hold (see Digipeater Mode below). Off leaves APRS mode on. It adds its callsign to the path and sends each packet once. **OK** steps on, holding **OK** steps back |
 | Stations heard | Stations the radio heard, newest first. A station that sent its position shows how far away and which way it was from yours, when the radio has a position too; the age on that row is then the age of that position. Other rows show when the station was last heard. Objects and items a station sends don't count as its position, and a position more than a day old is dropped. Select one and choose Message to fill its callsign |
+| Mute APRS audio | On by default: the speaker stays off on the APRS frequency (see Receiving) |
 | SSID | The number after your callsign (`N0ABC-9`): 0 to 15, 7 by default. **OK** steps up, holding **OK** steps down; 0 sends the callsign alone. See SSID below |
 
 ## Station Details
@@ -56,10 +72,33 @@ marker; longer comments are incomplete. No digipeater name is retained.
 If the station leaves the heard list, the page says **No longer in list**. You can still choose Message to address
 that callsign.
 
+## Messages
+
+**APRS Messages** (**OK**, **4**) lists the messages you received, newest first, after its first row, **New APRS
+message**. Select a message to read it. The radio keeps messages in memory; they are gone after power off.
+
+To send one:
+
+1. Choose **New APRS message**, or open **Stations heard**, select a station and choose **Message** to fill its
+   callsign.
+2. Select **To callsign** and enter the recipient's callsign, with an optional SSID (for example, `K1ABC-9`). While
+   the callsign is empty, the screen lists up to ten stations to pick: the ones you messaged last, then those whose
+   messages are in APRS Messages, then those heard in Chat. A digit key starts typing at once: the callsign while
+   there is none, else the text.
+3. Choose **Request acknowledgment** and **Include position** if needed. Both apply only to this message.
+4. Choose **Write...** (the first row) to type your own text, or pick a preset, and press **OK** to send. A message
+   holds up to 67 characters. "Sending to ..." means queued, not delivered.
+
+When a message arrives, a banner ("APRS message from &lt;callsign&gt;" on an orange band, and the first words) shows
+for about 8 seconds, with a short tone; press **#** while it is up to open the message. Unread messages are highlighted
+in the list.
+
 ## Chat
 
 Chat is a conversation with every station that sends APRS messages to your group (CQ unless you change the Chat
-group). Open it from the first row of the APRS page: **OK**, **6**, **1**.
+group). Open it from the main menu: **OK**, **5** (APRS Chat).
+
+<img src="img/chat.png" alt="APRS Chat" width="240">
 
 - Each message shows the station's callsign in its own color, how long ago on the right, and the text below.
   Your own messages use your highlight color (Settings > Display). The newest is at the bottom.
@@ -76,24 +115,28 @@ How it works on air:
   acknowledges it, so the radio doesn't know who heard it.
 - The same message heard twice (directly and through a digipeater) shows once. Your own line coming back through a
   digipeater doesn't show again; a second radio of yours with another SSID does show.
-- Messages to your callsign still go to Messages, and bulletins never show in Chat.
-- A new message from another station raises a banner, "Chat: CALL", on any other screen; press **#** to open Chat.
-  The APRS page's Chat row counts the messages you haven't seen.
+- Messages to your callsign still go to APRS Messages, and bulletins never show in Chat.
+- A new message from another station raises a banner, "Chat: CALL" on a green band, on any other screen; press **#**
+  to open Chat. The main menu's APRS Chat row counts the messages you haven't seen.
 - The radio keeps about the last 12 to 60 messages, fewer when they are long. They are gone after power off.
 
-Opening Chat sets APRS mode to Hold if it is off (the toast says "APRS mode on"), so the radio hears the group
-whatever channel you picked. Opened in Scan, it stays in Scan: the group is heard while the radio listens to the APRS
+Opening Chat sets APRS mode to Hold if it is off or in Scan (the toast says "APRS mode on"), so the radio hears the
+whole group whatever channel you picked; in Scan it would only hear the lines sent while it listens to the APRS
 frequency. **Back** leaves Chat and keeps APRS mode as it is: write a direct message or change a setting, and Chat
-keeps collecting. To end it, hold **Back** in Chat and press **OK** at "Stop APRS mode?": APRS mode and the
-digipeater go off and the radio is back on your channel as it was. **Back** at the question keeps it on.
+keeps collecting. Holding **Back** goes to Home, as anywhere, with APRS mode still on. To end it, hold **Back** on
+APRS mode's Home and press **OK** at "Stop APRS mode?": APRS mode and the digipeater go off and the radio is back on
+your channel as it was.
 
 ## APRS Mode
 
 The radio hears APRS only on the APRS frequency. On any other channel (a PACKET channel, a repeater) messages to you
 and the acknowledgments of your own messages go unheard. **APRS mode** fixes that two ways: **Hold** (this section)
-keeps the radio on the APRS frequency, whatever channel or VFO you picked; **Scan** (APRS scan, below) listens to your
+keeps the radio on the APRS frequency, whatever channel or VFO you picked; **Scan** (APRS Scan, below) listens to your
 channel and the APRS frequency in turn. Hold needs your callsign and an APRS frequency it may send on; until then the
 setting waits and the radio stays on the channel.
+
+Set it on the APRS page's first row, with quick settings tile **9** (**\***, **9**: Off, Hold, Scan in turn, Scan
+skipped while KISS on USB is on; it works on APRS mode's Home too), or with a side key set to APRS mode.
 
 - Everything APRS works there: messages and their acknowledgments, Stations heard, Chat, your beacons (as
   **Automatic beacons** says) and the digipeater if it is on.
@@ -107,28 +150,30 @@ setting waits and the radio stays on the channel.
 
 Home shows APRS mode instead of the channel:
 
+<img src="img/aprs_mode_width.png" alt="APRS mode's Home" width="240">
+
 | Line | Shows |
 |---|---|
 | Title | APRS mode |
 | Frequency | The APRS frequency, green while a signal comes in, red while the radio sends |
-| Modem | How packets go out and the width (AFSK 1200, 25 kHz) |
+| Modem | How packets go out and the width, which follows the modem (AFSK 1200, 12.5 kHz) |
 | Digipeater | Digipeater Fill-in or Wide, while the digipeater is on |
 | Messages / Chat | Messages and Chat messages you haven't read; orange when there are any |
 | Heard | Packets heard since power-up, and with the digipeater the packets it repeated |
 | Stations | The last stations heard, newest first, with how long ago. With the digipeater, an arrow marks a packet it repeated; the others are dim |
 
-To stop it, hold **Back** on that screen (or in Chat) and press **OK** at "Stop APRS mode?" (**Back** keeps it on),
-or set **APRS mode** to Off on the APRS page. Either way the digipeater goes off too.
+To stop it, hold **Back** on that screen and press **OK** at "Stop APRS mode?" (**Back** keeps it on), set **APRS
+mode** to Off on the APRS page, or use tile 9 or the side key. Either way the digipeater goes off too.
 
-With APRS mode off and the radio not on the APRS frequency anyway, the APRS page, Messages and the message screen say
-"Not listening: APRS mode off": a reply would not be heard. In Hold or Scan they don't.
+With APRS mode off and the radio not on the APRS frequency anyway, the APRS page, APRS Messages and the message screen
+say "Not listening: APRS mode off": a reply would not be heard. In Hold or Scan they don't.
 
 ## APRS Scan
 
 With **APRS mode** set to Scan, the radio watches two frequencies in turn: your channel and the APRS frequency (in FM,
-12.5 kHz wide with APRS narrow set). It listens to each for a moment, and stays on one while something is heard there:
-a packet on the APRS frequency is heard to its end, a call on your channel to its end and a second after. It needs
-your callsign and an APRS frequency it may send on.
+as wide as the APRS modem needs: 12.5 kHz for AFSK 1200). It listens to each for a moment, and stays on one while
+something is heard there: a packet on the APRS frequency is heard to its end, a call on your channel to its end and a
+second after. It needs your callsign and an APRS frequency it may send on.
 
 - Messages to you and their acknowledgments, your messages' acknowledgments, Chat and Stations heard work while the
   radio listens to the APRS frequency.
@@ -137,14 +182,15 @@ your callsign and an APRS frequency it may send on.
 - PTT talks on your channel, as usual. Afterwards the radio waits on your channel a moment for a reply, then the scan
   goes on.
 - You can change channels, zones and the VFO: the scan follows the channel you pick.
-- On a PACKET channel the scan pauses: the radio stays on your channel and Home says "APRS scan paused". It goes on by
-  itself when you pick an FM channel again.
-- Home is your channel's screen, with "APRS scan 144.390" and "Msg 0  Chat 0" at the bottom: the APRS frequency, and
+- On a PACKET channel there is no scan: the radio stays on your channel and Home says "No APRS scan: PACKET channel".
+  The setting is kept, and the scan goes on by itself when you pick an FM channel again.
+- Home is your channel's screen, with "APRS scan 144.800" and "Msg 0  Chat 0" at the bottom: the APRS frequency, and
   the messages and Chat messages you haven't read (orange when there are any). The screen stays on your channel while
-  the radio checks the APRS frequency: nothing on it changes with each hop.
+  the radio checks the APRS frequency: nothing on it changes with each hop, and the signal bars show your channel's
+  signal, blinking slowly while Scan runs.
 - The status bar's state box says **SCAN** (**RX APRS** while a packet comes in).
-- Holding **Back** on Home doesn't stop it. To stop it, set **APRS mode** to Off on the APRS page, or hold **Back** in
-  Chat and press **OK** at "Stop APRS mode?".
+- Holding **Back** on Home doesn't stop it. To stop it, set **APRS mode** to Off on the APRS page, or use tile 9 or
+  the side key. Opening Chat turns Scan into Hold.
 - The setting is saved: after power off and on, the radio comes up in Scan.
 - Scan is never for packet work. Turning on the digipeater or KISS on USB sets APRS mode to Hold ("KISS on: APRS mode
   is Hold"), and the APRS mode row skips Scan while KISS on USB is on ("No Scan while KISS is on").
@@ -158,12 +204,12 @@ With **Digipeater** set to Fill-in or Wide, the radio becomes a digipeater. The 
 (above): turning it on sets APRS mode to Hold (from Scan too), and Hold's rules apply. It needs your callsign and an
 APRS frequency it may send on; until then the setting waits and the radio works as usual.
 
-- The radio listens in FM on the APRS frequency (12.5 kHz wide with APRS narrow set) and repeats the packets the
-  setting asks for. Your own beacons follow **Automatic beacons** as usual.
+- The radio listens in FM on the APRS frequency (as wide as the APRS modem needs: 12.5 kHz for AFSK 1200) and repeats
+  the packets the setting asks for. Your own beacons follow **Automatic beacons** as usual.
 - Refused changes say "Digipeater on: turn it off first", and PTT says "Digipeater on: PTT off".
 - Home shows APRS mode with a line "Digipeater Fill-in" or "Digipeater Wide", and the packets it repeated.
-- Setting **Digipeater** to Off stops repeating and leaves APRS mode on. Stopping APRS mode (hold **Back**, then
-  **OK**, or **APRS mode** Off) stops the digipeater too.
+- Setting **Digipeater** to Off stops repeating and leaves APRS mode on. Stopping APRS mode (hold **Back** on its
+  Home, then **OK**, or **APRS mode** Off) stops the digipeater too.
 - The setting is saved: after power off and on, the radio comes up as a digipeater.
 
 ## Path
@@ -198,15 +244,16 @@ radio.
 ## Receiving
 
 The radio decodes packets while you listen on the APRS frequency. Make a channel on the frequency shown in
-**Frequency** on the APRS page (your region's, 144.390 MHz in North America) in FM, or tune the VFO there, and leave
-the radio on it, or use APRS mode. If the packets are sent on another frequency, set **Frequency** to Custom and enter
-it first. Heard stations go into **Stations heard** and messages to your callsign appear in **Messages** and are
+**Frequency** on the APRS page (your region's, 144.800 MHz in Europe) in FM, or tune the VFO there, and leave the
+radio on it, or use APRS mode. If the packets are sent on another frequency, set **Frequency** to Custom and enter it
+first. Heard stations go into **Stations heard** and messages to your callsign appear in **APRS Messages** and are
 acknowledged. Messages from internet stations (an APRS messaging service, for example) reach you through a nearby
 iGate. They appear under the sender's callsign, and the acknowledgment goes back to that sender.
 
-When a message arrives, a banner ("APRS message from &lt;callsign&gt;") appears on the home screen for about 8 seconds.
-The home screen's last-activity area also shows the sender's callsign and how long ago the message came in, in place
-of the usual "Last activity Xm ago".
+Home's last-activity line names what the radio heard last on APRS: a message to you ("APRS: CALL 12s"), or else the
+station heard last ("Heard CALL 1m ago"), in place of the usual "Last activity Xm ago".
+
+<img src="img/home_activity_aprs_heard.png" alt="Home: the station heard last" width="240">
 
 - It listens only on the APRS frequency, and the tuned frequency must equal the APRS **Frequency** exactly. On other
   FM channels nothing is decoded.
@@ -215,7 +262,7 @@ of the usual "Last activity Xm ago".
 - Battery saving pauses while the radio listens for APRS: a sleeping receiver misses packets.
 - **Mute APRS audio** (the APRS page, above SSID): the speaker stays off on the APRS frequency, so packets and
   noise there aren't heard; decoding, Stations heard and the green LED go on. Hold the monitor key to listen anyway.
-  Other channels play as usual.
+  Other channels play as usual. On by default, so Chat (which holds the receiver on the APRS frequency) is quiet.
 
 ## Triggers
 
@@ -230,7 +277,7 @@ The position comes from:
 
 - **GPS**: the radio's own GPS.
 - **Computer**: NMEA from a GPS on the computer, sent over the programming cable by RadioFoundry's `aprs_gate.py
-  --nmea <GPS port>` (see With a computer below; KISS on USB must be on).
+  --nmea <GPS port>` (see With a Computer below; KISS on USB must be on).
 - **Fixed**: a position you enter.
 
 Auto takes a fresh GPS position, else the computer's, else the fixed one.
@@ -264,11 +311,14 @@ few minutes; indoors there may be none.
 
 ## With a Computer (KISS)
 
-Turn on **KISS on USB**: the radio is then a KISS TNC on its programming cable's serial port, and APRS programs
-(Xastir, YAAC, APRSdroid) can send and receive through it. The radio sends only
-packets from your own callsign, at most one every 10 seconds after a burst of three.
+Turn on **KISS on USB** (or set Settings > Packet > USB serial to KISS): the radio is then a KISS TNC on its
+programming cable's serial port, and APRS programs (Xastir, YAAC, APRSdroid) can send and receive through it. The
+radio sends only packets from your own callsign, at most one every 10 seconds after a burst of three.
 
 For an iGate or a TCP KISS port on the computer, RadioFoundry's helper
 [aprs_gate.py](https://github.com/radiofoundry/radiofoundry/blob/main/tools/aprs_gate.py) bridges the radio's serial
 port: `--kiss-tcp 8001` gives APRS programs a TCP port, and `--call <your call>` connects to APRS-IS, so the radio
 passes what it hears to APRS-IS (and, if you allow it, messages from APRS-IS back on the air).
+
+APRS Chat can also be read and written from a terminal program on the serial port: see the Packet chapter's
+[With a Computer](03-packet.md#with-a-computer).
