@@ -32,6 +32,7 @@
      "BEEP",
      "CHANNEL_EDIT",
      "CHANNEL_LIST",
+     "CLOCK",
      "CPS_FAST",
      "CPS_OPENFW",
      "CRASH_LOG",
@@ -66,8 +67,10 @@
      "NET_WEBCTL",
      "PKT",
      "PKT_C4_TAP",
+     "PKT_CHAT_TERM",
      "PKT_GFSK_SOFT",
      "PKT_RX_WIDE",
+     "PKT_WPS",
      "REF_TRIM",
      "RX_EXT",
      "SCAN",
@@ -1921,6 +1924,38 @@
    "name": "PKT",
    "needs": {
     "all": [],
+    "any": []
+   }
+  },
+  {
+   "default": "n",
+   "help": "A wall clock (DM32-packet, docs/CLOCK-PLAN.md): UTC kept in the board's RTC (board.rtc, hal_rtc.h), set from GPS, the CPS, the debug link or Settings > Clock; local time from a zone and daylight saving rule (core/time)",
+   "name": "CLOCK",
+   "needs": {
+    "all": [],
+    "any": []
+   }
+  },
+  {
+   "default": "n",
+   "help": "The WhatsPac client (DM32-packet, docs/WHATSPAC-PLAN.md): a WPS session over the radio's connected-mode link, run on the UI task (core/ui/ui_wps.c, src/pkt/pkt_wpschat.c). Needs PKT (the link) and CLOCK (WPS orders by the sender's time)",
+   "name": "PKT_WPS",
+   "needs": {
+    "all": [
+     "PKT",
+     "CLOCK"
+    ],
+    "any": []
+   }
+  },
+  {
+   "default": "n",
+   "help": "The serial chat client (DM32-packet, docs/WHATSPAC-PLAN.md, src/pkt/pkt_cterm.c, core/ui/ui_chatterm.c): WhatsPac and APRS Chat from a terminal program on the USB serial port (CHAT at the TNC prompt). Needs PKT (the serial terminal)",
+   "name": "PKT_CHAT_TERM",
+   "needs": {
+    "all": [
+     "PKT"
+    ],
     "any": []
    }
   },
