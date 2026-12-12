@@ -25,7 +25,7 @@ import { pickProblem, errorProblem, vendorContext, supportedFiles, foldSupported
 import { confirmNoCodec } from "./nocodec.js";
 import { makePlan, KEEP, MERGE } from "./plan.js";
 import { radioPicture, holdKeys, hasNoScreen } from "./radiotop.js";
-import { validRef, refShort, defaultRef, firmwareName, betaLink, isPacketP } from "./version.js";
+import { validRef, refShort, defaultRef, firmwareName, betaLink, isPacketP, isBeta } from "./version.js";
 import { verify, segments, forDevBuild } from "./manifest.js";
 import { Dfu, DfuError, NormalModeError, WebUsbTransport, checkKey, usbSupported } from "./dfu.js";
 import { Link, LinkError, CableError, SerialStream, RFOUNDRY_USB, RFOUNDRY_NET, CABLES, probe, whyNoAnswer, noAnswerKey, serialSupported, serialApi, browserErrorKey, noDeviceChosen, knownRadioPort } from "./link.js";
@@ -189,8 +189,9 @@ function confirmVersion() {
 	return new Promise((done) => {
 		const close = (v) => { dlg.close(); dlg.remove(); done(v); };
 		const dlg = h("dialog", { class: "confirm", "aria-labelledby": "version-confirm-title", oncancel: (e) => { e.preventDefault(); close(false); } },
-			h("h2", { id: "version-confirm-title" }, t("flash.version.confirm_title", { ref: versionShort() })),
-			h("p", {}, t("flash.version.confirm_text", { ref: versionShort() })),
+			// a beta: said as one, at the user's own risk
+			h("h2", { id: "version-confirm-title" }, t(isBeta(VERSION_REF) ? "flash.beta_version.confirm_title" : "flash.version.confirm_title", { ref: versionShort() })),
+			h("p", {}, t(isBeta(VERSION_REF) ? "flash.beta_version.confirm_text" : "flash.version.confirm_text", { ref: versionShort() })),
 			h("p", { class: "small muted" }, t("flash.version.confirm_back")),
 			h("div", { class: "confirm-actions" },
 				button(t("flash.version.use_release"), () => close("release"), { quiet: true }),
@@ -203,9 +204,11 @@ function confirmVersion() {
 // on every step while a version link is in use: what gets built, and the way back to the release
 function versionBanner() {
 	if (!VERSION_REF) return null;
-	const ok = validRef(VERSION_REF);
+	const ok = validRef(VERSION_REF), beta = ok && isBeta(VERSION_REF);
 	return h("div", { class: `notice ${ok ? "warn" : "bad"} version-banner` },
-		h("p", {}, ok ? [h("b", {}, t("flash.version.title", { ref: versionShort() })), " ", t("flash.version.text")] : t("flash.version.bad", { ref: VERSION_REF })),
+		h("p", {}, !ok ? t("flash.version.bad", { ref: VERSION_REF })
+			: beta ? [h("b", {}, t("flash.beta_version.title", { ref: versionShort() })), " ", t("flash.beta_version.text")]
+			: [h("b", {}, t("flash.version.title", { ref: versionShort() })), " ", t("flash.version.text")]),
 		h("p", {}, h("a", { href: "#", onclick: (e) => { e.preventDefault(); dropVersion(); } }, t("flash.version.use_release"))));
 }
 
@@ -1507,13 +1510,16 @@ async function takeRelease(redraw) {
 	S.build = { selection: key, text: t("flash.build.fetching") };
 	redraw();
 	try {
-		if (VERSION_REF) throw new Error(t("flash.build.no_version"));
-		const rel = releaseFor(S.data.releases, S.radio.id, sel.on, startCode);
+		// A version link installs the release of that name, if the site carries it (site/pages-build.sh downloads every
+		// published release); no image is built on request
+		const list = VERSION_REF ? S.data.releases.filter((r) => r.version === VERSION_REF) : S.data.releases;
+		if (VERSION_REF && !list.some((r) => r.board === S.radio.id)) throw new Error(t("flash.build.no_version", { ref: VERSION_REF }));
+		const rel = releaseFor(list, S.radio.id, sel.on, startCode);
 		if (!rel) throw new Error(t(S.data.releases.some((r) => r.board === S.radio.id) ? "flash.build.release_only" : "flash.build.no_release"));
 		const { manifest: m, image: img } = await fetchRelease(rel, ROOT);
 		await verify(m, img, fb(), S.board.id);
 		if (S.build?.selection !== key) return;
-		S.firmware = { manifest: m, image: img, source: t("flash.build.release", { version: m.version }), origin: "release",
+		S.firmware = { manifest: m, image: img, source: t(isBeta(m.version) ? "flash.build.beta" : "flash.build.release", { version: m.version }), origin: "release",
 			variant: rel.variant, selection: key, pinned: false };
 		S.build = null;
 	} catch (e) {

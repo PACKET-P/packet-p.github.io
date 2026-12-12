@@ -36,9 +36,10 @@ release_version = _release_version()
 
 
 def release_and_beta(versions, beta):
-	"""The release the flasher installs (the newest name among the images' versions; they are all one release's, "" for
-	none) and the pre-release it offers (beta when it is newer, else "")."""
-	release = release_version.newest(versions) or ""
+	"""The release the flasher installs by default (the newest full release among the images' versions; with none, the
+	newest pre-release; "" for no image) and the pre-release it offers (beta when it is newer, else "")."""
+	full = [v for v in versions if not release_version.is_prerelease(v)]
+	release = release_version.newest(full or versions) or ""
 	if beta and release_version.parse(beta) is None:
 		raise repo.SourceError("--beta %s is not a release name (tools/release_version.py)" % beta)
 	if beta and release and release_version.parse(beta) <= release_version.parse(release):
@@ -237,8 +238,11 @@ class Site:
 		return int(t) if t.isdigit() else None
 
 	def release_list(self):
+		"""Every image the site carries, oldest version first and the default release's last: the flasher takes a
+		radio's last entry as the release it installs, and a version link's entries by their version"""
 		out = []
-		for m, img in self.releases:
+		key = lambda r: (r[0]["version"] == self.release, release_version.parse(r[0]["version"]) or ())
+		for m, img in sorted(self.releases, key=key):
 			out.append({"board": m["board"], "variant": m.get("variant", "full"), "version": m["version"],
 				    "git": m.get("git"), "git_time": m.get("git_time") or self.commit_time(m.get("git_full")),
 				    "features": m.get("features", ""), "off": m.get("off"),

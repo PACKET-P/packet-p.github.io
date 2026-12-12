@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { validRef, refShort, defaultRef, firmwareName, betaLink, releaseKey, updateFor, isPacketP } from "../static/js/flasher/version.js";
+import { validRef, refShort, defaultRef, firmwareName, betaLink, releaseKey, updateFor, isPacketP, isBeta } from "../static/js/flasher/version.js";
 
 test("tags, full hashes and branch names are valid refs", () => {
 	for (const ok of ["v0.3.0", "v1.2.3-rc1", "a".repeat(40), "main", "feature/mduv380_bringup", "fix-1.2", "a/b/c/d"])
@@ -94,4 +94,10 @@ test("isPacketP: only a VERSION that says product=packetp", () => {
 	assert.equal(isPacketP({ product: "other" }), false);
 	assert.equal(isPacketP({}), false);
 	assert.equal(isPacketP(null), false);
+});
+
+test("a beta is a release name with bN: the flasher calls it a beta at every step", () => {
+	assert.ok(isBeta("v0.2.0b1") && isBeta("v1.10.3b12"));
+	assert.ok(!isBeta("v0.2.0") && !isBeta("v0.2.0-beta.1") && !isBeta("main") && !isBeta(null));
+	assert.ok(!isBeta("0123456789abcdef0123456789abcdef01234567"));
 });

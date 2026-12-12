@@ -18,6 +18,9 @@ export function validRef(ref) {
 	return typeof ref === "string" && (TAG_RE.test(ref) || HASH_RE.test(ref) || isBranch(ref));
 }
 
+// Whether a ref names a beta, a pre-release (v0.2.0b1): the flasher says so on every step and before it installs
+export const isBeta = (ref) => typeof ref === "string" && /^v[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}b[0-9]{1,3}$/.test(ref);
+
 // What the page shows for a ref: a hash shortened, a tag or branch as is
 export function refShort(ref) {
 	return HASH_RE.test(ref) ? ref.slice(0, 7) : ref;

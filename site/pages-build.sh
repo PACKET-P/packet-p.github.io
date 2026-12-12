@@ -57,10 +57,13 @@ if not stable:
 	print("no release yet")
 	sys.exit(0)
 print("release", stable)
-for a in named[stable]["assets"]:
-	if a["name"].startswith("packetp-"):	# packetp-<board>-<version>.bin and .json
-		urllib.request.urlretrieve(a["browser_download_url"], os.path.join(sys.argv[1], a["name"]))
-		print("release asset", a["name"])
+# Every published release's files, betas and older releases too: the flasher installs the newest release by default
+# and any of these by a version link (/flash/?version=v0.2.0b1). The names carry the version, so they never collide
+for tag in sorted(named, key=rv.parse):
+	for a in named[tag]["assets"]:
+		if a["name"].startswith("packetp-"):	# packetp-<board>-<version>.bin and .json
+			urllib.request.urlretrieve(a["browser_download_url"], os.path.join(sys.argv[1], a["name"]))
+			print("release asset", a["name"])
 EOF
 python3 site/build.py --strict --out build/site --firmware build/dist --beta "$(cat build/dist-beta)" \
 	--ref "${PACKETP_SITE_REF:-main}"
