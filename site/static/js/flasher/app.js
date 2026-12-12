@@ -34,7 +34,7 @@ import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codep
 import { Selection } from "./select.js";
 import { codecPresent, decideCodec, DecisionError, usesCodec } from "./decide.js";
 import { tooBig } from "./buildfit.js";
-import { releaseFor, fetchRelease } from "./release.js";
+import { pickRelease, fetchRelease } from "./release.js";
 import { FEATURE_PICKER } from "./packetp.js";
 import { suggestPack, packCode, startCode, startLanguages, startLanguage, setStartLanguage } from "./langsuggest.js";
 import { readBootKey } from "./bootkey.js";
@@ -1510,12 +1510,9 @@ async function takeRelease(redraw) {
 	S.build = { selection: key, text: t("flash.build.fetching") };
 	redraw();
 	try {
-		// A version link installs the release of that name, if the site carries it (site/pages-build.sh downloads every
-		// published release); no image is built on request
-		const list = VERSION_REF ? S.data.releases.filter((r) => r.version === VERSION_REF) : S.data.releases;
-		if (VERSION_REF && !list.some((r) => r.board === S.radio.id)) throw new Error(t("flash.build.no_version", { ref: VERSION_REF }));
-		const rel = releaseFor(list, S.radio.id, sel.on, startCode);
-		if (!rel) throw new Error(t(S.data.releases.some((r) => r.board === S.radio.id) ? "flash.build.release_only" : "flash.build.no_release"));
+		// a version link's release (site/pages-build.sh downloads every published one), else the selection's (release.js)
+		const { rel, error } = pickRelease(S.data.releases, S.radio.id, sel.on, VERSION_REF, startCode);
+		if (error) throw new Error(t(error, { ref: VERSION_REF }));
 		const { manifest: m, image: img } = await fetchRelease(rel, ROOT);
 		await verify(m, img, fb(), S.board.id);
 		if (S.build?.selection !== key) return;

@@ -19,6 +19,19 @@ export function releaseFor(releases, radioId, on, skip = () => false) {
 	return releases.filter((r) => r.board === radioId && fits(r)).at(-1) || null;
 }
 
+// The image the flasher installs for a radio: { rel } or { error } (a message key). Without a version link, the newest
+// release's image that is exactly the selection (releaseFor). With one (versionRef, a release name), that release: the
+// selection's match among its variants, else its image as it was built, since the build step's switches start from
+// the default release's and a newer release (a beta) adds features. The site builds nothing on request, so a version
+// it doesn't carry is an error, never another image
+export function pickRelease(releases, radioId, on, versionRef = null, skip = () => false) {
+	const list = versionRef ? releases.filter((r) => r.version === versionRef) : releases;
+	if (versionRef && !list.some((r) => r.board === radioId)) return { error: "flash.build.no_version" };
+	const rel = releaseFor(list, radioId, on, skip) || (versionRef ? list.filter((r) => r.board === radioId).at(-1) : null);
+	if (rel) return { rel };
+	return { error: releases.some((r) => r.board === radioId) ? "flash.build.release_only" : "flash.build.no_release" };
+}
+
 // The release's manifest and image from the site (root: the path to the site root). The caller verifies them
 export async function fetchRelease(rel, root, fetchFn = fetch) {
 	const get = async (path) => {
