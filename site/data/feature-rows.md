@@ -11,6 +11,9 @@ upstream doesn't list (the packet modes). Each `##` heading is a group; `Bench` 
 | Switch | Feature | Notes |
 |---|---|---|
 | `APRS_CHAT` | APRS Chat | Group messages in a chat window, reached from the APRS page |
+| `PKT_WPS` | WhatsPac | WhatsPac chat on the radio, over a packet connection |
+| `PKT_CHAT_TERM` | Chat from a serial terminal | WhatsPac and APRS Chat from a terminal program on the USB serial port: CHAT at the TNC prompt |
+| `CLOCK` | Clock | The time in UTC, set from GPS, the CPS or Settings > Clock, and shown as local time from a time zone |
 
 Capabilities without a switch of their own (DM32-packet builds most of them under `PKT`), shown after the switches,
 on when the build has every switch in Needs:
