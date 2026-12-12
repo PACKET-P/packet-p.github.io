@@ -2244,6 +2244,8 @@
  "home.shot.settings": "Packet settings",
  "home.shot.monitor": "Monitor",
  "home.shot.menu": "Packet menu",
+ "home.video_title": "Video Tour",
+ "home.video_hint": "Watch the video for a tour of PACKET/P on the radio: the terminal, mail, APRS and chat.",
  "features.modes_title": "Packet Modes",
  "features.modes_lead": "Eight of the NinoTNC's modes, picked per channel or switched over KISS with SETHW. The modes are limited by the radio's hardware: its FM audio is sampled at 8 kHz.",
  "features.modes_mode": "Mode",

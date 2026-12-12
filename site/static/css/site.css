@@ -781,3 +781,12 @@ dialog.lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; ba
 @media (prefers-reduced-motion: reduce) { .github-corner:hover .octo-arm { animation: none; } }
 /* keep the nav (and the narrow-screen Menu button) clear of the corner once the page is narrower than the content plus corner */
 @media (max-width: 1340px) { .header-row { padding-right: 72px; } }
+
+/* home page video: a 16:9 YouTube embed in the hero's right column, where the radio drawing was */
+.video { aspect-ratio: 16 / 9; width: 100%; }
+.video iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 6px; }
+.hero-video { box-shadow: 0 18px 30px rgb(0 0 0 / 25%); border-radius: 6px; }
+/* the home hero with the video: a narrower text column, a bigger video (one column below 800px, as .jumbo-grid) */
+.jumbo-grid.jumbo-video { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: start; }
+.jumbo-video .hero-logo { grid-column: 1 / -1; margin-bottom: 0; }
+@media (max-width: 800px) { .jumbo-grid.jumbo-video { grid-template-columns: 1fr; } }

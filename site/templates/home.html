@@ -1,13 +1,18 @@
 <div class="jumbotron">
-	<div class="wrap jumbo-grid">
+	<div class="wrap jumbo-grid jumbo-video">
+		<h1 class="hero-logo"><img src="{{root}}static/img/logo.svg" alt="{{t home.headline}}" width="300" height="57"></h1>
 		<div>
-			<h1 class="hero-logo"><img src="{{root}}static/img/logo.svg" alt="{{t home.headline}}" width="300" height="57"></h1>
 			<p>{{t home.lead}}</p>
+			<p>{{t home.video_hint}}</p>
 			<p><a class="btn btn-primary btn-lg" href="{{home}}flash/index.html">{{t home.cta_flash}} &raquo;</a>
 			   <a class="btn btn-lg" href="{{home}}codeplug/index.html">{{t home.cta_codeplug}}</a></p>
 			<p class="small muted">{{t home.codec}} <span class="label label-default">{{t home.radio_only}}</span></p>
 		</div>
-		<figure class="hero-device"><img src="{{root}}static/img/radios/{{ flagship_id }}.svg" alt="{{ flagship_name }}"></figure>
+		<div class="video hero-video">
+			<iframe src="https://www.youtube-nocookie.com/embed/vY6d5Pibi-o" title="{{t home.video_title}}"
+				allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+				referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+		</div>
 	</div>
 </div>
 
