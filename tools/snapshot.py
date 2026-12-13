@@ -39,7 +39,7 @@ BOARDS = ["dm32", "mduv380"]
 BETA = {"mduv380"}
 # PACKET/P's names for a radio where RadioFoundry's registry names it otherwise: the RT3S is the one sold most here
 DISPLAY = {"mduv380": {"name": "Retevis RT3S / TYT MD-UV380 / UV390", "model": "RT3S / MD-UV380",
-		       "also": ["TYT MD-UV390"]}}
+		       "also": ["TYT MD-UV390"], "power": "1 / 2 / 5 W"}}	# the 5 W radios only: no 10 W image
 # The hardware build options PACKET/P releases offer (board.toml build_options): the values released, by board and
 # option. The RT3S's 5 W build only (POWER=10w isn't released). An option narrowed to one value loses its help, and
 # the radio its flash notice, since both are about choosing between the values
