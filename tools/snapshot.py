@@ -39,9 +39,10 @@ BOARDS = ["dm32", "mduv380"]
 BETA = {"mduv380"}
 # PACKET/P's names for a radio where RadioFoundry's registry names it otherwise: the RT3S is the one sold most here
 DISPLAY = {"mduv380": {"name": "Retevis RT3S / TYT MD-UV380 / UV390", "model": "RT3S / MD-UV380",
-		       "also": ["TYT MD-UV390", "5 W models: not the MD-UV390 Plus 10 W yet"]}}
+		       "also": ["TYT MD-UV390"]}}
 # The hardware build options PACKET/P releases offer (board.toml build_options): the values released, by board and
-# option. The RT3S's 5 W build only: the MD-UV390 Plus 10 W image (POWER=10w) isn't built or tested yet
+# option. The RT3S's 5 W build only (POWER=10w isn't released). An option narrowed to one value loses its help, and
+# the radio its flash notice, since both are about choosing between the values
 OPTIONS = {"mduv380": {"POWER": ["5w"]}}
 UPSTREAM_URL = "https://github.com/radiofoundry/radiofoundry"
 
@@ -167,6 +168,9 @@ def main(argv=None):
 			keep = OPTIONS.get(bid, {}).get(opt["name"])
 			if keep is not None:
 				opt["values"] = [v for v in opt["values"] if v["id"] in keep]
+				if len(opt["values"]) == 1:
+					opt.pop("help", None)
+					board["flash"].pop("notice", None)
 		board["unsupported_reasons"] = board["unsupported"]
 		board["unsupported"] = list(board["unsupported"])
 		board["not_written_reasons"] = board["not_written"]

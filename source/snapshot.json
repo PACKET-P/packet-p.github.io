@@ -86,7 +86,7 @@
    "CONFIG_PKT_WPS_SCRATCH=y"
   ]
  },
- "made": "2026-12-13T02:57Z",
+ "made": "2026-12-13T03:16Z",
  "patches": [
   "0001-afsk-raw-bit-hook.patch",
   "0002-pkt-build-switch.patch",
@@ -219,13 +219,14 @@
   "wps-knob-steps-chats",
   "softtx-step-measured",
   "softtx-default-on",
-  "stm32-rtc"
+  "stm32-rtc",
+  "boot-logo-small-panels"
  ],
  "screens": {
   "160x128": 184,
   "240x320i10x5": 184
  },
- "tool_sha256": "a0e92eaa6cc52a36522a630c1348deb3ed1a73ca6f23b63c54c0359778902f6a",
+ "tool_sha256": "3cf5a220736820868fd0bfdaf2b47f0489e53ab581f7bec59e3f742d64909b1e",
  "upstream": {
   "commit": "352a320e40445cd8be516e2e4d24dd640597070d",
   "subject": "MD-UV380: Italian out of the maximal build (#1458) (2026-12-04)",

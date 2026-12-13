@@ -195,8 +195,7 @@
   },
   {
    "also": [
-    "TYT MD-UV390",
-    "5 W models: not the MD-UV390 Plus 10 W yet"
+    "TYT MD-UV390"
    ],
    "backup": {
     "rfoundry": "full",
@@ -299,7 +298,6 @@
     "bootloader_hold": [],
     "build_options": [
      {
-      "help": "The MD-UV380, MD-UV390 and RT3S are 5 W radios. Choose 10 W only for an MD-UV390 Plus, whose box and label say 10 W.",
       "name": "POWER",
       "title": "Power",
       "values": [
@@ -316,7 +314,6 @@
     "family": "usb-dfu",
     "first_stage": null,
     "link": "usb",
-    "notice": "MD-UV390 Plus 10 W owners: choose the 10 W image, and everyone else the 5 W one. The two versions swap the transmitter's band select and the backlight pins, and the radio can't yet tell them apart, so a wrong choice isn't caught: it drives the wrong pins. Check the label on the radio or its box.",
     "protect": [
      {
       "end": 512,
