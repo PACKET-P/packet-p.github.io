@@ -203,7 +203,7 @@
     "stock": "none"
    },
    "bands": "136-174 / 400-480 MHz",
-   "beta": true,
+   "beta": false,
    "clock": "unknown",
    "codeplug": {
     "base": 0,

@@ -36,7 +36,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DM32_PACKET = os.path.join(HERE, "..", "DM32-packet")
 BOARDS = ["dm32", "mduv380"]
 # The radios the site offers as beta (a label on their pages and in the flasher), by board id
-BETA = {"mduv380"}
+BETA = set()
 # PACKET/P's names for a radio where RadioFoundry's registry names it otherwise: the RT3S is the one sold most here
 DISPLAY = {"mduv380": {"name": "Retevis RT3S / TYT MD-UV380 / UV390", "model": "RT3S / MD-UV380",
 		       "also": ["TYT MD-UV390"], "power": "1 / 2 / 5 W"}}	# the 5 W radios only: no 10 W image
