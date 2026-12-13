@@ -814,6 +814,7 @@ function render() {
 	if (VERSION_REF && S.task === "install") app.append(versionBanner());
 	else if (S.task === "install" && S.step === 0) app.append(...[betaNotice()].filter(Boolean));
 	if (S.radio && S.radio.status !== "supported" && S.step > 0) app.append(prereleaseNotice());
+	else if (S.radio?.beta && S.step > 0) app.append(radioBetaNotice());
 	// a hardware variant in development, once the page read it or the user picked it (board.toml [hardware] variants)
 	if (S.radio && S.variant && S.step > 0) app.append(...[variantWarning(variantVerdict(S, S.radio.flash.board))].filter(Boolean));
 	// One bar of buttons under every step: back, start over, and the step's own next action, which the view sets (and
@@ -863,6 +864,14 @@ function prereleaseNotice() {
 	return h("div", { class: "notice prerelease", role: "note" },
 		h("p", {}, h("strong", {}, t("flash.prerelease.title")), " ", t("flash.prerelease.text", { radio: S.radio.name })),
 		S.radio.flash.notice ? h("p", {}, h("strong", {}, S.radio.flash.notice)) : null,
+		repo ? h("p", {}, h("a", { href: `${repo}/issues/new/choose`, target: "_blank", rel: "noopener" }, t("flash.prerelease.link"))) : null);
+}
+
+// PACKET/P: a supported radio it offers as beta (radios.json beta, tools/snapshot.py BETA)
+function radioBetaNotice() {
+	const repo = S.data.site.repo;
+	return h("div", { class: "notice prerelease", role: "note" },
+		h("p", {}, h("strong", {}, t("flash.radio_beta.title")), " ", t("flash.radio_beta.text", { radio: S.radio.name })),
 		repo ? h("p", {}, h("a", { href: `${repo}/issues/new/choose`, target: "_blank", rel: "noopener" }, t("flash.prerelease.link"))) : null);
 }
 
@@ -1120,7 +1129,9 @@ function radioView() {
 			onclick: () => { selectRadio(r); next(); } },
 		h("img", { src: ROOT + r.image, alt: "" }), h("strong", {}, r.name),
 		h("span", { class: "small muted" }, r.also.join(", ")),
-		h("span", { class: "small" }, ok ? t(`status.${r.status}`) : t("flash.radio.not_yet")),
+		h("span", { class: "small" }, ok ? t(`status.${r.status}`) : t("flash.radio.not_yet"),
+			// PACKET/P: a radio it offers as beta (radios.json beta)
+			ok && r.beta ? [" ", h("span", { class: "chip chip-beta" }, t("status.beta"))] : null),
 		...variantLines(r));
 	}));
 	const detect = button(t("flash.radio.detect"), async () => {

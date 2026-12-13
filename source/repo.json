@@ -196,8 +196,7 @@
   {
    "also": [
     "TYT MD-UV390",
-    "Retevis RT3S",
-    "TYT MD-UV390 Plus 10 W"
+    "5 W models: not the MD-UV390 Plus 10 W yet"
    ],
    "backup": {
     "rfoundry": "full",
@@ -309,12 +308,6 @@
         "id": "5w",
         "text": "MD-UV380, MD-UV390, RT3S",
         "title": "5 W"
-       },
-       {
-        "board_name": "MD-UV380 10W",
-        "id": "10w",
-        "text": "MD-UV390 Plus 10 W",
-        "title": "10 W"
        }
       ]
      }

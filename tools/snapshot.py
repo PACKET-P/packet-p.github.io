@@ -38,7 +38,11 @@ BOARDS = ["dm32", "mduv380"]
 # The radios the site offers as beta (a label on their pages and in the flasher), by board id
 BETA = {"mduv380"}
 # PACKET/P's names for a radio where RadioFoundry's registry names it otherwise: the RT3S is the one sold most here
-DISPLAY = {"mduv380": {"name": "Retevis RT3S / TYT MD-UV380 / UV390", "model": "RT3S / MD-UV380"}}
+DISPLAY = {"mduv380": {"name": "Retevis RT3S / TYT MD-UV380 / UV390", "model": "RT3S / MD-UV380",
+		       "also": ["TYT MD-UV390", "5 W models: not the MD-UV390 Plus 10 W yet"]}}
+# The hardware build options PACKET/P releases offer (board.toml build_options): the values released, by board and
+# option. The RT3S's 5 W build only: the MD-UV390 Plus 10 W image (POWER=10w) isn't built or tested yet
+OPTIONS = {"mduv380": {"POWER": ["5w"]}}
 UPSTREAM_URL = "https://github.com/radiofoundry/radiofoundry"
 
 
@@ -159,6 +163,10 @@ def main(argv=None):
 		# PACKET/P's own label: a radio it offers as beta (BETA), whatever RadioFoundry's level for the radio
 		board["beta"] = bid in BETA
 		board.update(DISPLAY.get(bid, {}))
+		for opt in board.get("flash", {}).get("build_options", []):
+			keep = OPTIONS.get(bid, {}).get(opt["name"])
+			if keep is not None:
+				opt["values"] = [v for v in opt["values"] if v["id"] in keep]
 		board["unsupported_reasons"] = board["unsupported"]
 		board["unsupported"] = list(board["unsupported"])
 		board["not_written_reasons"] = board["not_written"]

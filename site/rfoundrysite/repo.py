@@ -139,6 +139,17 @@ def not_offered():
 	return out
 
 
+def packet_modes():
+	"""{board: [{nino, short, name, carried, tx, status, note}]} from source/packet-modes.json (tools/snapshot.py, from
+	DM32-packet's tools/packet_modes.py): the packet modes each radio's build carries. {} when the file is missing"""
+	if not os.path.exists(os.path.join(SOURCE, "packet-modes.json")):
+		return {}
+	data = source_json("packet-modes.json")
+	if data.get("format") != "packetp-modes/1":
+		raise SourceError("source/packet-modes.json: format %r, expected packetp-modes/1" % data.get("format"))
+	return data["boards"]
+
+
 def capabilities():
 	"""[{group, title, needs, help}] from site/data/feature-rows.md tables with a Capability column: what the build does
 	that has no switch of its own (DM32-packet puts most of the packet features under PKT). Columns Capability, Needs

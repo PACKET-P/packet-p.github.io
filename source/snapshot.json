@@ -86,7 +86,7 @@
    "CONFIG_PKT_WPS_SCRATCH=y"
   ]
  },
- "made": "2026-12-13T02:55Z",
+ "made": "2026-12-13T02:57Z",
  "patches": [
   "0001-afsk-raw-bit-hook.patch",
   "0002-pkt-build-switch.patch",

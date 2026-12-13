@@ -195,7 +195,7 @@ class Site:
 			r = {k: b[k] for k in ("id", "name", "maker", "model", "also", "kind", "order", "status", "bands",
 					       "power", "gallery", "cpu", "display", "docs", "flash", "backup", "unsupported",
 					       "unsupported_reasons", "not_written", "not_written_reasons", "default_off", "required", "config", "screens", "codeplug", "volts",
-					       "clock", "variants", "variant_pattern", "variant_check")}
+					       "clock", "variants", "variant_pattern", "variant_check", "beta")}
 			r["support"] = docsmod.plain(b["summary"])
 			r["image"] = "static/img/radios/%s.svg" % b["id"]
 			r["frame_image"] = "static/img/radios/%s-frame.svg" % b["id"]
@@ -485,8 +485,40 @@ class Site:
 		key = "group." + docsmod.slug(g)
 		return self.i18n.opt(lang, key, g)
 
+	def board_title(self, lang, b, field="model"):
+		"""A radio's name or model for a page, with PACKET/P's beta label (source/repo.json beta, tools/snapshot.py BETA)"""
+		chip = ' <span class="chip chip-beta">%s</span>' % html.escape(self.t(lang, "status.beta")) if b.get("beta") else ""
+		return html.escape(b[field]) + chip
+
+	def modes_table(self, lang):
+		"""The Packet Modes table: a row per NinoTNC mode, a column per radio (source/packet-modes.json): carried and how
+		it is sent, or not carried and why"""
+		modes = repo.packet_modes()
+		boards = [b for b in self.boards if b["id"] in modes]
+		head = "".join('<th scope="col">%s</th>' % self.board_title(lang, b) for b in boards)
+		order = [m for m in (modes[boards[0]["id"]] if boards else [])]
+		rows = []
+		for m in order:
+			cells = []
+			for b in boards:
+				x = next((y for y in modes[b["id"]] if y["nino"] == m["nino"]), None)
+				if x is None or not x["carried"]:
+					why = (x or {}).get("note", "")
+					cells.append('<td class="mode-cell"><span class="st-na" aria-hidden="true">✕</span> %s%s</td>' % (
+						html.escape(self.t(lang, "features.modes_not_carried")),
+						'<br><span class="small muted">%s</span>' % html.escape(why) if why else ""))
+					continue
+				extra = [t for t in (x["status"] if x["status"] != "bench tested" else "", x["note"]) if t]
+				cells.append('<td class="mode-cell"><span class="st-on" aria-hidden="true">●</span> %s%s</td>' % (
+					html.escape(x["tx"][:1].upper() + x["tx"][1:]),
+					'<br><span class="small muted">%s</span>' % html.escape("; ".join(extra)) if extra else ""))
+			name = self.i18n.opt(lang, "features.mode." + m["short"], m["name"])
+			rows.append('<tr><td>%s</td><td><code>%s</code></td><td>%d</td>%s</tr>' % (
+				html.escape(name), html.escape(m["short"]), m["nino"], "".join(cells)))
+		return head, "".join(rows)
+
 	def features_page(self, lang):
-		bhead = "".join('<th scope="col">%s</th>' % html.escape(b["model"]) for b in self.boards)
+		bhead = "".join('<th scope="col">%s</th>' % self.board_title(lang, b) for b in self.boards)
 		# PACKET/P: the groups of our own feature rows (site/data/feature-rows.md: Packet) get a table of their own
 		# above RadioFoundry's
 		self.caps = repo.capabilities()
@@ -525,7 +557,9 @@ class Site:
 			body = ('<tbody><tr class="group"><th colspan="%d" scope="rowgroup" id="%s">%s</th></tr>%s</tbody>'
 				% (len(self.boards) + 1, docsmod.slug(g), html.escape(self.group_title(lang, g)), "".join(rows)))
 			(packet if g in ours else groups).append(body)
+		modes_head, modes_rows = self.modes_table(lang)
 		ctx = {"board_head": bhead, "groups": "".join(groups), "packet_groups": "".join(packet),
+		       "modes_head": modes_head, "modes_rows": modes_rows,
 		       "toc": "".join('<a href="#%s">%s</a>' % (docsmod.slug(g), html.escape(self.group_title(lang, g)))
 				      for g in self.groups if g not in BENCH_ONLY and g not in ours)}
 		self.page(lang, "features/index.html", self.t(lang, "features.title"),

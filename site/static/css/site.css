@@ -203,6 +203,8 @@ details.notice > summary { font-weight: 600; }
 .badge-planned { background: var(--surface-2); color: var(--muted); }
 .chip { display: inline-block; font-size: 0.75rem; padding: 0 0.5em; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); font-weight: 500; }
 .chip-out { border-style: dashed; }
+/* PACKET/P: a radio offered as beta (source/repo.json beta) */
+.chip-beta { color: var(--accent, #b35c00); border-color: currentColor; vertical-align: middle; }
 
 /* tables */
 .table-wrap { overflow-x: auto; margin: 0 0 var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
@@ -792,3 +794,7 @@ dialog.lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; ba
 .jumbo-grid.jumbo-video { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: start; }
 .jumbo-video .hero-logo { grid-column: 1 / -1; margin-bottom: 0; }
 @media (max-width: 800px) { .jumbo-grid.jumbo-video { grid-template-columns: 1fr; } }
+
+/* PACKET/P: the Packet Modes table, a column per radio */
+.modes-table td.mode-cell { white-space: normal; }
+.modes-table td.mode-cell .st-on, .modes-table td.mode-cell .st-na { margin-right: 0.25em; }
