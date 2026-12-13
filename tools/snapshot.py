@@ -33,7 +33,7 @@ import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # DM32-packet's RT3S work is on its branch rt3s, in this worktree, until it merges
-DM32_PACKET = os.path.join(HERE, "..", "DM32-packet-rt3s")
+DM32_PACKET = os.path.join(HERE, "..", "DM32-packet")
 BOARDS = ["dm32", "mduv380"]
 # The radios the site offers as beta (a label on their pages and in the flasher), by board id
 BETA = {"mduv380"}
