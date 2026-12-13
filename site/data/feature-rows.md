@@ -51,6 +51,8 @@ on when the build has every switch in Needs:
 | `APRS_REGION_EU` | APRS starts on Europe's 144.800 MHz | Not listed on the page: the APRS frequency's default region (DM32-packet patch 0077, on in the build) |
 | `SCREEN_STREAM` | Live screen capture over the debug link | Developer builds' tool (DM32-packet patch 0082, tools/screencap.py) |
 | `CODEC_HOST` | Host for the stock DMR voice codec | Off in the build: no DMR voice in PACKET/P (DM32-packet patch 0073) |
+| `PKT_FAST` | The 9600-baud packet modes (9600G, 9600GI, 19200CI) | Not listed on the page: the Packet Modes table shows them per radio (off on the RT3S, DM32-packet patch 0123) |
+| `PKT_WPS_SCRATCH` | Frames' receive buffers in the flash stub's idle RAM | Not listed on the page: a RAM choice for the RT3S (DM32-packet patch 0130) |
 
 ## Not offered
 

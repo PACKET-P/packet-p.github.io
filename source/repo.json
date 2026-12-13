@@ -8,6 +8,7 @@
     "stock": "full"
    },
    "bands": "136-174 / 400-480 MHz",
+   "beta": false,
    "clock": "backed",
    "codeplug": {
     "base": 7340032,
@@ -68,6 +69,7 @@
      "PKT",
      "PKT_C4_TAP",
      "PKT_CHAT_TERM",
+     "PKT_FAST",
      "PKT_GFSK_SOFT",
      "PKT_RX_WIDE",
      "PKT_WPS",
@@ -185,6 +187,253 @@
     "NAND_STORAGE": "the data flash is SPI NOR, GD25Q128 class (docs/spec/hardware-dm32.md 10)",
     "USB": "no USB data port: the host link runs on the programming cable's UART",
     "USB_NETWORK": "no USB data port for the network adapter: PPP on the host UART stands in"
+   },
+   "variant_check": null,
+   "variant_pattern": null,
+   "variants": [],
+   "volts": "battery"
+  },
+  {
+   "also": [
+    "TYT MD-UV390",
+    "Retevis RT3S",
+    "TYT MD-UV390 Plus 10 W"
+   ],
+   "backup": {
+    "rfoundry": "full",
+    "spi_size": 16777216,
+    "stock": "none"
+   },
+   "bands": "136-174 / 400-480 MHz",
+   "beta": true,
+   "clock": "unknown",
+   "codeplug": {
+    "base": 0,
+    "end": 14680064,
+    "names": [
+     "MD-UV380",
+     "MD-UV380 10W",
+     "mduv380"
+    ],
+    "tftp": true
+   },
+   "config": {
+    "full": [
+     "APRS",
+     "APRS_AFSK",
+     "APRS_CHAT",
+     "APRS_REGION_EU",
+     "APRS_RX",
+     "BATTERY_SAVE",
+     "BEEP",
+     "CHANNEL_EDIT",
+     "CHANNEL_LIST",
+     "CLOCK",
+     "CPS_FAST",
+     "CPS_OPENFW",
+     "CRASH_LOG",
+     "CRASH_REPORT",
+     "CRASH_SCREEN",
+     "DEBUGLINK",
+     "DIAG",
+     "DMR",
+     "DMR_IP_GATEWAY",
+     "DMR_UDP_COMPRESS",
+     "DTMF",
+     "FM",
+     "FM_TX_TONES",
+     "GPS",
+     "GPS_SKY",
+     "HOSTLINK",
+     "IDDB_COMPACT",
+     "KEY_ASSIGN",
+     "NET_KISS",
+     "NET_TCP",
+     "PKT",
+     "PKT_C4_TAP",
+     "PKT_CHAT_TERM",
+     "PKT_GFSK_SOFT",
+     "PKT_RX_WIDE",
+     "PKT_WPS",
+     "PKT_WPS_SCRATCH",
+     "REF_TRIM",
+     "RX_EXT",
+     "SCAN",
+     "SCREEN_STREAM",
+     "SIG_TONES",
+     "STUB_ENTRY",
+     "SUBTONE",
+     "SUPPORT_INFO",
+     "TASK_STACKS",
+     "UI_COLOR",
+     "UI_SETTINGS",
+     "USB",
+     "USB_NETWORK",
+     "USB_SERIAL_REQUEST",
+     "VFO",
+     "VFO_DMR",
+     "VFO_FM",
+     "VOLUME_BAR",
+     "VOX",
+     "WATCHDOG",
+     "ZONE_EDIT"
+    ]
+   },
+   "cpu": "STM32F405",
+   "default_off": {},
+   "display": "1.77\" color, 160 × 128",
+   "docs": {
+    "bringup": "docs/testing/mduv380-bringup.md",
+    "codec": "docs/spec/codec-mduv380.md",
+    "hardware": "docs/spec/hardware-mduv380.md",
+    "install": "docs/user/02-installing.md"
+   },
+   "flash": {
+    "backend": "anyroad-dfu",
+    "board": "mduv380",
+    "bootloader": [
+     "Turn the radio off and connect the programming cable.",
+     "Hold PTT and the side key just above it (SK1).",
+     "Turn the radio on with the volume knob while you hold both keys. The screen stays dark.",
+     "Release the keys."
+    ],
+    "bootloader_hold": [],
+    "build_options": [
+     {
+      "help": "The MD-UV380, MD-UV390 and RT3S are 5 W radios. Choose 10 W only for an MD-UV390 Plus, whose box and label say 10 W.",
+      "name": "POWER",
+      "title": "Power",
+      "values": [
+       {
+        "board_name": "MD-UV380",
+        "id": "5w",
+        "text": "MD-UV380, MD-UV390, RT3S",
+        "title": "5 W"
+       },
+       {
+        "board_name": "MD-UV380 10W",
+        "id": "10w",
+        "text": "MD-UV390 Plus 10 W",
+        "title": "10 W"
+       }
+      ]
+     }
+    ],
+    "codec_version": null,
+    "family": "usb-dfu",
+    "first_stage": null,
+    "link": "usb",
+    "notice": "MD-UV390 Plus 10 W owners: choose the 10 W image, and everyone else the 5 W one. The two versions swap the transmitter's band select and the backlight pins, and the radio can't yet tell them apart, so a wrong choice isn't caught: it drives the wrong pins. Check the label on the radio or its box.",
+    "protect": [
+     {
+      "end": 512,
+      "mem": "secreg",
+      "start": 0,
+      "what": "factory calibration in security registers 1 and 2 (hardware-mduv380.md 8)"
+     },
+     {
+      "end": 768,
+      "mem": "secreg",
+      "start": 512,
+      "what": "factory flags in security register 3: power class, panel type, band limits (hardware-mduv380.md 4, 11)"
+     }
+    ],
+    "read_rate": null,
+    "stock_console": null,
+    "stock_download": "https://passion-radio.com/dmr-equipment/tyt-md380-321.html",
+    "stock_versions": [
+     "V19.26 CSV",
+     "D19.26 REC",
+     "P19.26 CSV-GPS",
+     "S19.26 GPS-REC",
+     "V18.11 CSV",
+     "D18.11 REC",
+     "P18.11 CSV-GPS",
+     "S18.11 GPS-REC",
+     "P18.16 CSV-GPS",
+     "S18.16 GPS-REC",
+     "V18.03 CSV",
+     "D18.03 REC",
+     "P18.03 CSV-GPS",
+     "S18.03 GPS-REC",
+     "V19.06 CSV",
+     "P19.06 CSV-GPS",
+     "P19.33 CSV-GPS",
+     "D19.62 REC",
+     "V19.74 CSV",
+     "D19.74 REC",
+     "P19.74 CSV-GPS",
+     "S19.74 GPS-REC",
+     "10W V19.74 CSV",
+     "10W D19.74 REC",
+     "10W P19.74 CSV-GPS",
+     "10W S19.74 GPS-REC",
+     "V119.33 CSV AES 256",
+     "10W D219.43 REC AES 255",
+     "V219.60 CSV AES 255",
+     "P219.60 CSV-GPS AES 255",
+     "10W S219.43 GPS-REC AES 255",
+     "S219.62 GPS-REC AES 255",
+     "10W D219.71 REC AES 255",
+     "V219.74 CSV AES 255",
+     "D219.74 REC AES 255",
+     "P219.74 CSV-GPS AES 255",
+     "S219.74 GPS-REC AES 255",
+     "10W V219.74 CSV AES 255",
+     "10W D219.74 REC AES 255",
+     "10W P219.74 CSV-GPS AES 255",
+     "10W S219.74 GPS-REC AES 255"
+    ],
+    "stub_tested": false,
+    "update_mode": null
+   },
+   "frame": {
+    "accent": "#e07a1f",
+    "body": "#1b1c1f",
+    "lens": [
+     30,
+     30
+    ],
+    "shape": "handheld"
+   },
+   "gallery": "160x128",
+   "id": "mduv380",
+   "kind": "handheld",
+   "level": "supported",
+   "looks": [
+    {
+     "id": "rt3s",
+     "name": "Retevis RT3S"
+    }
+   ],
+   "maker": "TYT",
+   "model": "RT3S / MD-UV380",
+   "name": "Retevis RT3S / TYT MD-UV380 / UV390",
+   "not_written": [],
+   "not_written_reasons": {},
+   "order": 6,
+   "power": "1 / 2 / 5 W (Plus: 10 W)",
+   "release": "stable",
+   "required": [],
+   "status": "supported",
+   "summary": "Built on the UV380 family code, with the MD-UV380's keys, display, power tables and GPS. Run on radios by community testers.",
+   "unsupported": [
+    "FONT_XL",
+    "FONT_BIG",
+    "AM_RX",
+    "BCAST_FM",
+    "NAND_STORAGE",
+    "VIBRATE",
+    "FAULT_TRACE"
+   ],
+   "unsupported_reasons": {
+    "AM_RX": "no air band receiver: the AT1846S is FM only (docs/spec/airband-and-broadcast.md)",
+    "BCAST_FM": "no broadcast receiver (docs/spec/airband-and-broadcast.md)",
+    "FAULT_TRACE": "needs a host UART: the host port is USB, and the one UART is the G models' GPS line",
+    "FONT_BIG": "the 9x18 font is drawn only on panels 220 px and wider; this one is 160x128",
+    "FONT_XL": "the 160x128 panel is too small for the large font (it is for 240 px and wider)",
+    "NAND_STORAGE": "the data flash is a 16 MB SPI NOR (docs/spec/hardware-mduv380.md, the overview)",
+    "VIBRATE": "no vibration motor (docs/user/23-radios.md, What the MD-UV380 lacks)"
    },
    "variant_check": null,
    "variant_pattern": null,
@@ -2242,6 +2491,27 @@
    }
   },
   {
+   "default": "y",
+   "help": "DM32-packet: the 9600 symbol/s packet modes (19200CI, 9600GI, 9600G), which need the board's fast receive copy and its FM-keyed software modulator. Off: not carried (the RT3S, DM32-packet docs/RT3S-PORT-PLAN.md): SETHW refuses them and the menus skip them. Acts only with PKT",
+   "name": "PKT_FAST",
+   "needs": {
+    "all": [],
+    "any": []
+   }
+  },
+  {
+   "default": "n",
+   "help": "DM32-packet: WhatsPac's receive buffers (6 KB as built in) in RAM the board lends while it doesn't need it (hal_system_t.scratch: an STM32 board's flash-stub staging buffer, 8 KB): on the RT3S for RAM, the line and JSON buffers 3 and 5 KB. A stub load takes it back and ends a WhatsPac session until the restart. Needs PKT_WPS, STUB_ENTRY",
+   "name": "PKT_WPS_SCRATCH",
+   "needs": {
+    "all": [
+     "PKT_WPS",
+     "STUB_ENTRY"
+    ],
+    "any": []
+   }
+  },
+  {
    "default": "n",
    "help": "DM32-packet: the debug link's screen stream, SCREENSHOT format 4 (docs/spec/debuglink.md 3.3): the frame buffer rows that changed since the last reply, for a live capture of the screen over the cable. Needs DEBUGLINK",
    "name": "SCREEN_STREAM",
@@ -2279,7 +2549,7 @@
   },
   {
    "default": "y",
-   "help": "The stock DMR codec hosted in the codec window (platform/hrc7000/vocoder.c, the HR_C7000 boards): n gives the window's RAM back to the image (DM32-packet, a board's memory_nocodec.ld) and leaves DMR without voice; DMR data stays",
+   "help": "The stock DMR codec hosted in the codec window (platform/hrc7000/vocoder.c, the HR_C7000 boards), or run in place from flash (platform/stm32f4/hrc/vocoder.c, the STM32 boards): n leaves DMR without voice, DMR data stays. On an HR_C7000 board it gives the window's RAM back to the image (DM32-packet, a board's memory_nocodec.ld); on an STM32 board the codec's state in CCM goes back to the task heap",
    "name": "CODEC_HOST",
    "needs": {
     "all": [],
@@ -2311,6 +2581,30 @@
    "sk2",
    "star",
    "up"
+  ],
+  "mduv380": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "down",
+   "fn_left",
+   "fn_right",
+   "green",
+   "hash",
+   "ptt",
+   "red",
+   "sk1",
+   "sk2",
+   "sk3",
+   "star",
+   "up"
   ]
  },
  "reported_features": [],
@@ -2318,7 +2612,7 @@
   {
    "id": "full",
    "off": [],
-   "summary": "The PACKET/P build for the DM-32UV.",
+   "summary": "The PACKET/P build for the radio.",
    "title": "PACKET/P"
   }
  ]

@@ -1,0 +1,153 @@
+{
+ "boards": {
+  "dm32": [
+   {
+    "carried": true,
+    "name": "GFSK 9600, AX.25 (G3RUH)",
+    "nino": 0,
+    "note": "25 kHz channel",
+    "short": "9600G",
+    "status": "bench tested",
+    "tx": "software modulator"
+   },
+   {
+    "carried": true,
+    "name": "C4FSK 19200, IL2Pc",
+    "nino": 1,
+    "note": "25 kHz channel; deviation limited to +-3.3 kHz",
+    "short": "19200CI",
+    "status": "bench tested",
+    "tx": "software modulator"
+   },
+   {
+    "carried": true,
+    "name": "GFSK 9600, IL2Pc",
+    "nino": 2,
+    "note": "25 kHz channel",
+    "short": "9600GI",
+    "status": "bench tested",
+    "tx": "software modulator"
+   },
+   {
+    "carried": true,
+    "name": "C4FSK 9600, IL2Pc",
+    "nino": 3,
+    "note": "25 kHz channel",
+    "short": "9600CI",
+    "status": "bench tested",
+    "tx": "software modulator"
+   },
+   {
+    "carried": true,
+    "name": "GFSK 4800, IL2Pc",
+    "nino": 4,
+    "note": "",
+    "short": "4800GI",
+    "status": "bench tested",
+    "tx": "software modulator"
+   },
+   {
+    "carried": true,
+    "name": "QPSK 3600, IL2Pc",
+    "nino": 5,
+    "note": "flat or microphone audio",
+    "short": "3600QI",
+    "status": "bench tested",
+    "tx": "FM audio"
+   },
+   {
+    "carried": true,
+    "name": "AFSK 1200, AX.25",
+    "nino": 6,
+    "note": "",
+    "short": "1200A",
+    "status": "tested upstream",
+    "tx": "FM audio"
+   },
+   {
+    "carried": true,
+    "name": "AFSK 1200, IL2Pc",
+    "nino": 7,
+    "note": "",
+    "short": "1200AI",
+    "status": "bench tested",
+    "tx": "FM audio"
+   }
+  ],
+  "mduv380": [
+   {
+    "carried": false,
+    "name": "GFSK 9600, AX.25 (G3RUH)",
+    "nino": 0,
+    "note": "the radio's receive audio stops at about 3.4 kHz",
+    "short": "9600G",
+    "status": "not carried",
+    "tx": ""
+   },
+   {
+    "carried": false,
+    "name": "C4FSK 19200, IL2Pc",
+    "nino": 1,
+    "note": "the radio's receive audio stops at about 3.4 kHz",
+    "short": "19200CI",
+    "status": "not carried",
+    "tx": ""
+   },
+   {
+    "carried": false,
+    "name": "GFSK 9600, IL2Pc",
+    "nino": 2,
+    "note": "the radio's receive audio stops at about 3.4 kHz",
+    "short": "9600GI",
+    "status": "not carried",
+    "tx": ""
+   },
+   {
+    "carried": true,
+    "name": "C4FSK 9600, IL2Pc",
+    "nino": 3,
+    "note": "25 kHz channel",
+    "short": "9600CI",
+    "status": "bench tested",
+    "tx": "software modulator"
+   },
+   {
+    "carried": true,
+    "name": "GFSK 4800, IL2Pc",
+    "nino": 4,
+    "note": "",
+    "short": "4800GI",
+    "status": "bench tested",
+    "tx": "software modulator"
+   },
+   {
+    "carried": true,
+    "name": "QPSK 3600, IL2Pc",
+    "nino": 5,
+    "note": "receive misses about 1 frame in 10",
+    "short": "3600QI",
+    "status": "bench tested",
+    "tx": "FM audio (PWM)"
+   },
+   {
+    "carried": true,
+    "name": "AFSK 1200, AX.25",
+    "nino": 6,
+    "note": "",
+    "short": "1200A",
+    "status": "bench tested",
+    "tx": "tone generator"
+   },
+   {
+    "carried": true,
+    "name": "AFSK 1200, IL2Pc",
+    "nino": 7,
+    "note": "",
+    "short": "1200AI",
+    "status": "bench tested",
+    "tx": "tone generator"
+   }
+  ]
+ },
+ "format": "packetp-modes/1"
+}

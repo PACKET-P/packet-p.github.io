@@ -8,11 +8,12 @@ they are made here and checked in. Never edit them by hand: run the snapshot aga
 
 | File | What | Upstream source |
 |---|---|---|
-| `repo.json` | Feature switches (help, needs, feature matrix rows), the one build (as variant `full`), the DM-32UV's registry record with the switches our build turns on, the switches a radio reports, the radio's key names | `config/features.mk`, `docs/feature-matrix.md`, `tools/boards.py json --for site`, `make print-config` / `print-required` with DM32-packet's build switches, `core/hostlink/build_info.c`, `tools/svg_keys.py key_names` |
+| `repo.json` | Feature switches (help, needs, feature matrix rows), the one build a radio (as variant `full`), each radio's registry record (tools/snapshot.py BOARDS: the DM-32UV, the RT3S / MD-UV380) with the switches its build turns on and PACKET/P's `beta` label and display name, the switches a radio reports, each radio's key names | `config/features.mk`, `docs/feature-matrix.md`, `tools/boards.py json --for site`, `make print-config` / `print-required` with each radio's DM32-packet build switches, `core/hostlink/build_info.c`, `tools/svg_keys.py key_names` |
+| `packet-modes.json` | The packet modes each radio's build carries, how it sends them, their status and notes (the Features page's Packet Modes table) | DM32-packet `tools/packet_modes.py --board <radio> --json` |
 | `flash-boards.json` | rfoundry's flash tables for the web flasher | `tools/rfoundry` (`boards.py`, `stockfw.py`, `codecmap`), `stub/stubtool.py`, `tools/hrc7000_codec.py`, `stub/f4stub.py` |
 | `c7000-stub.json`, `f4-stub.json` | The stubs the flasher sends | `stub/stubtool.py`, `stub/f4stub.py` |
 | `rfoundry-tool.zip` | The rfoundry tool for the flasher's manual install kit | `tools/rfoundry` and the scripts it loads |
-| `screens/<gallery>/` | The DM-32UV's UI gallery | `docs/ux/screens/<gallery>/` |
+| `screens/<gallery>/` | Each radio's UI gallery (240x320i10x5 the DM-32UV, 160x128 the RT3S) | `docs/ux/screens/<gallery>/` |
 | `snapshot.json` | Where all this came from: RadioFoundry's commit, DM32-packet's patches, the build switches, when | |
 
 ## Making it again
