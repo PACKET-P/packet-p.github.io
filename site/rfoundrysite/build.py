@@ -490,32 +490,24 @@ class Site:
 		chip = ' <span class="chip chip-beta">%s</span>' % html.escape(self.t(lang, "status.beta")) if b.get("beta") else ""
 		return html.escape(b[field]) + chip
 
-	def modes_table(self, lang):
-		"""The Packet Modes table: a row per NinoTNC mode, a column per radio (source/packet-modes.json): carried and how
-		it is sent, or not carried and why"""
+	def modes_group(self, lang):
+		"""The packet modes as a group of the PACKET/P features table: a row per NinoTNC mode, carried (●) or not (✕) on
+		each radio (source/packet-modes.json, from DM32-packet's tools/packet_modes.py)"""
 		modes = repo.packet_modes()
 		boards = [b for b in self.boards if b["id"] in modes]
-		head = "".join('<th scope="col">%s</th>' % self.board_title(lang, b) for b in boards)
-		order = [m for m in (modes[boards[0]["id"]] if boards else [])]
+		if not boards:
+			return ""
 		rows = []
-		for m in order:
+		for m in modes[boards[0]["id"]]:
 			cells = []
-			for b in boards:
-				x = next((y for y in modes[b["id"]] if y["nino"] == m["nino"]), None)
-				if x is None or not x["carried"]:
-					why = (x or {}).get("note", "")
-					cells.append('<td class="mode-cell"><span class="st-na" aria-hidden="true">✕</span> %s%s</td>' % (
-						html.escape(self.t(lang, "features.modes_not_carried")),
-						'<br><span class="small muted">%s</span>' % html.escape(why) if why else ""))
-					continue
-				extra = [t for t in (x["status"] if x["status"] != "bench tested" else "", x["note"]) if t]
-				cells.append('<td class="mode-cell"><span class="st-on" aria-hidden="true">●</span> %s%s</td>' % (
-					html.escape(x["tx"][:1].upper() + x["tx"][1:]),
-					'<br><span class="small muted">%s</span>' % html.escape("; ".join(extra)) if extra else ""))
+			for b in self.boards:
+				x = next((y for y in modes.get(b["id"], []) if y["nino"] == m["nino"]), None)
+				cells.append(self.state_cell(lang, "on" if x and x["carried"] else "na"))
 			name = self.i18n.opt(lang, "features.mode." + m["short"], m["name"])
-			rows.append('<tr><td>%s</td><td><code>%s</code></td><td>%d</td>%s</tr>' % (
-				html.escape(name), html.escape(m["short"]), m["nino"], "".join(cells)))
-		return head, "".join(rows)
+			rows.append('<tr id="mode-%s" data-search="%s"><th scope="row"><span class="ftitle">%s</span></th>%s</tr>'
+				    % (m["short"].lower(), html.escape(name), html.escape(name), "".join(cells)))
+		return ('<tbody><tr class="group"><th colspan="%d" scope="rowgroup" id="packet-modes">%s</th></tr>%s</tbody>'
+			% (len(self.boards) + 1, html.escape(self.t(lang, "features.modes_title")), "".join(rows)))
 
 	def features_page(self, lang):
 		bhead = "".join('<th scope="col">%s</th>' % self.board_title(lang, b) for b in self.boards)
@@ -557,9 +549,9 @@ class Site:
 			body = ('<tbody><tr class="group"><th colspan="%d" scope="rowgroup" id="%s">%s</th></tr>%s</tbody>'
 				% (len(self.boards) + 1, docsmod.slug(g), html.escape(self.group_title(lang, g)), "".join(rows)))
 			(packet if g in ours else groups).append(body)
-		modes_head, modes_rows = self.modes_table(lang)
+		# the packet modes right after the Packet group, in the same table
+		packet.insert(1 if packet else 0, self.modes_group(lang))
 		ctx = {"board_head": bhead, "groups": "".join(groups), "packet_groups": "".join(packet),
-		       "modes_head": modes_head, "modes_rows": modes_rows,
 		       "toc": "".join('<a href="#%s">%s</a>' % (docsmod.slug(g), html.escape(self.group_title(lang, g)))
 				      for g in self.groups if g not in BENCH_ONLY and g not in ours)}
 		self.page(lang, "features/index.html", self.t(lang, "features.title"),

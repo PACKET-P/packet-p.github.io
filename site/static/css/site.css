@@ -795,6 +795,3 @@ dialog.lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; ba
 .jumbo-video .hero-logo { grid-column: 1 / -1; margin-bottom: 0; }
 @media (max-width: 800px) { .jumbo-grid.jumbo-video { grid-template-columns: 1fr; } }
 
-/* PACKET/P: the Packet Modes table, a column per radio */
-.modes-table td.mode-cell { white-space: normal; }
-.modes-table td.mode-cell .st-on, .modes-table td.mode-cell .st-na { margin-right: 0.25em; }
