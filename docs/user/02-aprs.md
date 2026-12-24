@@ -49,7 +49,7 @@ and its source (see [Position](02-aprs/04-position.md)), and when the next beaco
 
 | Row | What it does |
 |---|---|
-| APRS mode | Off (the default), Scan or Hold; **OK** steps on, holding **OK** steps back. Hold: the radio stays on the APRS frequency in FM, whatever channel you picked, so it hears messages, acknowledgments, stations and Chat (see [Hold](02-aprs/01-aprs-mode.md#hold)). Scan: the radio listens to your channel and the APRS frequency in turn, so you keep your channel and still hear APRS (see [Scan](02-aprs/01-aprs-mode.md#scan)); not offered while Settings > Packet > USB serial is KISS. Off: the channel is back as it was |
+| APRS mode | Off (the default), Scan or Hold; **OK** steps on, holding **OK** steps back. Hold: the radio stays on the APRS frequency in FM, whatever channel you picked, so it hears messages, acknowledgments, stations and Chat (see [Hold](02-aprs/01-aprs-mode.md#hold)). Scan: the radio listens to your channel and the APRS frequency in turn, so you keep your channel and still hear APRS (see [Scan](02-aprs/01-aprs-mode.md#scan)); not offered while Settings > Connections > USB serial is KISS. Off: the channel is back as it was |
 | Automatic beacons | On: positions go out by themselves (see Triggers). Off by default |
 | Frequency | Your region (Europe until you pick another): N America 144.390, Europe 144.800, Australia 145.175, New Zealand 144.575, Japan 144.660, China 144.640 MHz, or Custom. Press OK to step through them. After China, the radio asks for a custom frequency: type the digits (145570 for 145.570 MHz) and press OK. Press OK without typing to keep the custom frequency you set before. Back takes back a digit, then cancels. You can also set the frequency in the Codeplug Editor's APRS table (TX MHz); the radio takes the new frequency at start-up and whenever a codeplug is written. The first time the radio reads a codeplug frequency, after installing or updating the firmware, the radio keeps its own frequency. To use the codeplug frequency, choose that frequency here |
 | Modem | How APRS packets go out: AFSK 1200, the APRS standard (the default), or one of the packet modes (9600CI, 4800GI, 3600QI, 1200AI and the others). Only stations using the same mode hear them. The width on the APRS frequency follows the modem, as a PACKET channel's: 12.5 kHz for AFSK 1200, 1200AI, 3600QI and 4800GI, 25 kHz for the 9600 and 19200 modes. APRS scan always sends in AFSK 1200 |
@@ -140,7 +140,7 @@ until the scan stops.
 
 ## With a Computer (KISS)
 
-Set **Settings > Packet > USB serial** to **KISS** (the default): the radio is then a KISS TNC on its
+Set **Settings > Connections > USB serial** to **KISS** (the default): the radio is then a KISS TNC on its
 programming cable's serial port, and APRS programs (Xastir, YAAC, APRSdroid) can send and receive through it. The
 radio sends only packets from your own callsign, at most one every 10 seconds after a burst of three.
 

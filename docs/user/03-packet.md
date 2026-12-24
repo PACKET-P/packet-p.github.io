@@ -99,11 +99,17 @@ short names everywhere: the channel, Home, the Packet tile and Settings > Packet
 | Row | What it does |
 |---|---|
 | Default mode | The mode of a new PACKET channel and of the VFO: 1200A by default. Steps through every mode |
-| USB serial | What the USB serial port is for. **KISS** (the default): a KISS TNC and nothing else; Ctrl-C and the KISS exit frame are ignored, so programs can't switch it off. **Terminal**: the TNC2-like terminal (see [Terminal](03-packet/02-terminal.md#on-a-computer)); `KISS ON` there switches to KISS until Ctrl-C, the KISS exit frame or a restart. **Off**: only flashing and the debug link |
 | KISS beacon pause | After a computer sends KISS data, automatic APRS beacons wait until it has been quiet this long: 30 s to about 4 minutes, 60 s by default. They wait while a link is up too. Tools > Send APRS Beacon still works |
 | SSID | The number after your callsign for packet: 0 to 15, 0 by default (the callsign alone). APRS has its own SSID |
 | Mail BBS | The BBS that Mail connects to, for example GB7PKT-1. Press **OK** to pick a station or type one |
 | Link settings | The channel and connection settings below |
+
+What a computer or phone gets from the radio is in **Settings > Connections**:
+
+| Row | What it does |
+|---|---|
+| USB serial | What the USB serial port is for. **KISS** (the default): a KISS TNC and nothing else; Ctrl-C and the KISS exit frame are ignored, so programs can't switch it off. **Terminal**: the TNC2-like terminal (see [Terminal](03-packet/02-terminal.md#on-a-computer)); `KISS ON` there switches to KISS until Ctrl-C, the KISS exit frame or a restart. **Off**: only flashing and the debug link |
+| Bluetooth | The Baofeng DM-36 only: **KISS** (the default), **Terminal** or **Off**. See [The Baofeng DM-36](06-dm36.md#bluetooth) |
 
 These settings and the Link settings, and the APRS, Frames and Clock settings, are also on the Codeplug Editor's
 **Radio** tab. Reading a radio shows the settings it has; **Not set** leaves the radio's own setting as it is.
@@ -164,7 +170,7 @@ The clock shows 24-hour time.
 
 ## With a Computer
 
-The radio works with packet programs on the computer over its programming cable. **Settings > Packet > USB serial**
+The radio works with packet programs on the computer over its programming cable. **Settings > Connections > USB serial**
 says what the serial port speaks: KISS, Terminal or Off.
 
 **KISS**: set USB serial to KISS (the default). The radio is then a KISS TNC for programs

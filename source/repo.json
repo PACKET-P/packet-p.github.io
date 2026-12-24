@@ -29,7 +29,6 @@
      "APRS_IGATE",
      "APRS_REGION_EU",
      "APRS_RX",
-     "BATTERY_SAVE",
      "BEEP",
      "CHANNEL_EDIT",
      "CHANNEL_LIST",
@@ -37,9 +36,9 @@
      "CPS_FAST",
      "CPS_OPENFW",
      "CRASH_LOG",
-     "CRASH_REPORT",
      "CRASH_SCREEN",
      "DEBUGLINK",
+     "DEBUG_MEM",
      "DIAG",
      "DMR",
      "DMR_CONTROL_STATION",
@@ -60,7 +59,6 @@
      "MDNS",
      "NET_APRSIS",
      "NET_HTTP",
-     "NET_HTTP_GZIP",
      "NET_KISS",
      "NET_PPP",
      "NET_RIGCTL",
@@ -88,10 +86,6 @@
      "UI_COLOR",
      "UI_SETTINGS",
      "VFO",
-     "VFO_DMR",
-     "VFO_FM",
-     "VOLUME_BAR",
-     "WATCHDOG",
      "ZONE_EDIT"
     ]
    },
@@ -157,6 +151,7 @@
    "gallery": "240x320i10x5",
    "id": "dm32",
    "kind": "handheld",
+   "knobs": 1,
    "level": "supported",
    "looks": [],
    "maker": "Baofeng",
@@ -164,11 +159,9 @@
    "name": "Baofeng DM-32UV",
    "not_written": [
     "VOX",
-    "AUDIO_PROBE",
     "NET_USRP"
    ],
    "not_written_reasons": {
-    "AUDIO_PROBE": "no board.audio_tap yet",
     "NET_USRP": "USRP's 8 kHz PCM both ways needs more than the host link's 115200 baud",
     "VOX": "no hal_power_t.mic_level hook yet"
    },
@@ -178,13 +171,249 @@
    "required": [],
    "status": "supported",
    "summary": "FM and DMR voice both ways, CTCSS/DCS, APRS both ways, GPS data, the hotspot and each split duplex half work on air. Open: FM deviation at 12.5 kHz and an outdoor GPS fix.",
+   "unconfirmed": [
+    "VIBRATE",
+    "BT_PTT"
+   ],
+   "unconfirmed_reasons": {
+    "BT_PTT": "whether a Bluetooth module is fitted is not known (docs/spec/hardware-dm32.md)",
+    "VIBRATE": "reported online to have a vibration motor; the part and its drive pin are not confirmed (docs/spec/hardware-dm32.md)"
+   },
    "unsupported": [
     "NAND_STORAGE",
+    "SPEAKER_SELECT",
     "USB",
     "USB_NETWORK"
    ],
    "unsupported_reasons": {
     "NAND_STORAGE": "the data flash is SPI NOR, GD25Q128 class (docs/spec/hardware-dm32.md 10)",
+    "SPEAKER_SELECT": "no speaker besides the one in the radio",
+    "USB": "no USB data port: the host link runs on the programming cable's UART",
+    "USB_NETWORK": "no USB data port for the network adapter: PPP on the host UART stands in"
+   },
+   "variant_check": null,
+   "variant_pattern": null,
+   "variants": [],
+   "volts": "battery"
+  },
+  {
+   "also": [
+    "DM36UV",
+    "DM36PRO",
+    "DM36 PLUS",
+    "DM36Ultra",
+    "MD36UV",
+    "AT36D",
+    "GT36D"
+   ],
+   "backup": {
+    "rfoundry": "full",
+    "spi_size": 16777216,
+    "stock": "full"
+   },
+   "bands": "136-174 / 400-470 MHz",
+   "beta": false,
+   "clock": "backed",
+   "codeplug": {
+    "base": 7340032,
+    "end": 14680064,
+    "names": [
+     "Baofeng DM-36",
+     "dm36"
+    ],
+    "tftp": false
+   },
+   "config": {
+    "full": [
+     "AM_RX",
+     "APRS",
+     "APRS_AFSK",
+     "APRS_CHAT",
+     "APRS_IGATE",
+     "APRS_REGION_EU",
+     "APRS_RX",
+     "BEEP",
+     "CHANNEL_EDIT",
+     "CHANNEL_LIST",
+     "CLOCK",
+     "CPS_FAST",
+     "CPS_OPENFW",
+     "CRASH_LOG",
+     "CRASH_SCREEN",
+     "DEBUGLINK",
+     "DEBUG_MEM",
+     "DIAG",
+     "DMR",
+     "DMR_IP_GATEWAY",
+     "DMR_UDP_COMPRESS",
+     "DTMF",
+     "FAULT_TRACE",
+     "FM",
+     "FM_TX_TONES",
+     "FONT_AA",
+     "FONT_BIG",
+     "FONT_XL",
+     "HOSTLINK",
+     "IDDB_COMPACT",
+     "KEY_ASSIGN",
+     "MDNS",
+     "NET_APRSIS",
+     "NET_HTTP",
+     "NET_KISS",
+     "NET_PPP",
+     "NET_RIGCTL",
+     "NET_TCP",
+     "NET_WEBCTL",
+     "PKT",
+     "PKT_BT",
+     "PKT_C4_TAP",
+     "PKT_CHAT_TERM",
+     "PKT_FAST",
+     "PKT_GFSK_SOFT",
+     "PKT_RX_WIDE",
+     "PKT_WPS",
+     "REF_TRIM",
+     "RX_EXT",
+     "SCAN",
+     "SCREEN_STREAM",
+     "SIG_TONES",
+     "SNMP",
+     "STUB_ENTRY",
+     "SUBTONE",
+     "SUPPORT_INFO",
+     "TASK_STACKS",
+     "TFTP",
+     "TFTP_IDDB",
+     "UI_COLOR",
+     "UI_SETTINGS",
+     "VFO",
+     "ZONE_EDIT"
+    ]
+   },
+   "cpu": "HR_C7000",
+   "default_off": {},
+   "display": "2.0 inch 240x320 color, ST7789-class",
+   "docs": {
+    "hardware": "docs/spec/hardware-dm36.md"
+   },
+   "flash": {
+    "backend": "c7000-stub",
+    "board": "dm36",
+    "bootloader": [
+     "Turn the radio off and connect the programming cable.",
+     "Hold PTT and SK1.",
+     "Turn the radio on while you hold both keys.",
+     "Release the keys."
+    ],
+    "bootloader_hold": [
+     "ptt",
+     "sk1"
+    ],
+    "build_options": [],
+    "codec_version": null,
+    "family": "serial-loader",
+    "first_stage": null,
+    "link": "serial-cable",
+    "notice": "PACKET/P has been tried on one DM-36 so far. Make the backup when the installer offers it and keep the file.",
+    "protect": [
+     {
+      "end": 823296,
+      "mem": "data",
+      "start": 0,
+      "what": "radio-owned header and native codeplug pool, including factory calibration (hardware-dm36.md 10)"
+     },
+     {
+      "end": 1347584,
+      "mem": "data",
+      "start": 823296,
+      "what": "dense radio-owned data (hardware-dm36.md 10)"
+     },
+     {
+      "end": 1531904,
+      "mem": "data",
+      "start": 1376256,
+      "what": "boot images (hardware-dm36.md 10)"
+     },
+     {
+      "end": 2072576,
+      "mem": "data",
+      "start": 1572864,
+      "what": "radio-owned tables and fonts (hardware-dm36.md 10)"
+     },
+     {
+      "end": 2613248,
+      "mem": "data",
+      "start": 2101248,
+      "what": "radio-owned data and voice prompts (hardware-dm36.md 10)"
+     },
+     {
+      "end": 7241728,
+      "mem": "data",
+      "start": 7192576,
+      "what": "sparse radio-owned sectors (hardware-dm36.md 10)"
+     }
+    ],
+    "read_rate": null,
+    "stock_console": null,
+    "stock_versions": [],
+    "stub_tested": false,
+    "update_mode": null
+   },
+   "frame": {
+    "accent": "#e0a526",
+    "body": "#22252a",
+    "lens": [
+     24,
+     34
+    ],
+    "shape": "handheld-tall"
+   },
+   "gallery": "240x320i10x5",
+   "id": "dm36",
+   "kind": "handheld",
+   "knobs": 1,
+   "level": "bring-up",
+   "looks": [],
+   "maker": "Baofeng",
+   "model": "DM-36",
+   "name": "Baofeng DM-36",
+   "not_written": [
+    "VOX",
+    "NET_USRP",
+    "VIBRATE"
+   ],
+   "not_written_reasons": {
+    "NET_USRP": "USRP needs 155 kbit/s (mu-law 91); the 115200 baud PPP link carried 72 kbit/s",
+    "VIBRATE": "the motor is held off at boot",
+    "VOX": "the board has no microphone level hook"
+   },
+   "order": 21,
+   "power": "4 W",
+   "release": "testing",
+   "required": [],
+   "status": "testing",
+   "summary": "All eight packet modes work on air against a DM-32UV. Tried on one radio so far.",
+   "unconfirmed": [
+    "BT_PTT"
+   ],
+   "unconfirmed_reasons": {
+    "BT_PTT": "whether a Bluetooth module is fitted is not known (docs/spec/hardware-dm36.md)"
+   },
+   "unsupported": [
+    "NAND_STORAGE",
+    "SPEAKER_SELECT",
+    "GPS",
+    "GPS_SKY",
+    "DMR_CONTROL_STATION",
+    "USB",
+    "USB_NETWORK"
+   ],
+   "unsupported_reasons": {
+    "DMR_CONTROL_STATION": "control station mode is the USB network adapter's; no USB data port",
+    "GPS": "no GPS module in the photos or manual",
+    "GPS_SKY": "no GPS receiver",
+    "NAND_STORAGE": "16 MiB SPI NOR data flash",
+    "SPEAKER_SELECT": "one speaker, in the radio",
     "USB": "no USB data port: the host link runs on the programming cable's UART",
     "USB_NETWORK": "no USB data port for the network adapter: PPP on the host UART stands in"
    },
@@ -222,7 +451,6 @@
      "APRS_CHAT",
      "APRS_REGION_EU",
      "APRS_RX",
-     "BATTERY_SAVE",
      "BEEP",
      "CHANNEL_EDIT",
      "CHANNEL_LIST",
@@ -230,9 +458,9 @@
      "CPS_FAST",
      "CPS_OPENFW",
      "CRASH_LOG",
-     "CRASH_REPORT",
      "CRASH_SCREEN",
      "DEBUGLINK",
+     "DEBUG_MEM",
      "DIAG",
      "DMR",
      "DMR_IP_GATEWAY",
@@ -269,11 +497,7 @@
      "USB_NETWORK",
      "USB_SERIAL_REQUEST",
      "VFO",
-     "VFO_DMR",
-     "VFO_FM",
-     "VOLUME_BAR",
      "VOX",
-     "WATCHDOG",
      "ZONE_EDIT"
     ]
    },
@@ -389,6 +613,7 @@
    "gallery": "160x128",
    "id": "mduv380",
    "kind": "handheld",
+   "knobs": 1,
    "level": "supported",
    "looks": [
     {
@@ -407,6 +632,8 @@
    "required": [],
    "status": "supported",
    "summary": "Built on the UV380 family code, with the MD-UV380's keys, display, power tables and GPS. Run on radios by community testers.",
+   "unconfirmed": [],
+   "unconfirmed_reasons": {},
    "unsupported": [
     "FONT_XL",
     "FONT_BIG",
@@ -414,15 +641,21 @@
     "BCAST_FM",
     "NAND_STORAGE",
     "VIBRATE",
-    "FAULT_TRACE"
+    "SPEAKER_SELECT",
+    "BT_PTT",
+    "FAULT_TRACE",
+    "SYNTH_LOCK"
    ],
    "unsupported_reasons": {
     "AM_RX": "no air band receiver: the AT1846S is FM only (docs/spec/airband-and-broadcast.md)",
     "BCAST_FM": "no broadcast receiver (docs/spec/airband-and-broadcast.md)",
+    "BT_PTT": "no Bluetooth module",
     "FAULT_TRACE": "needs a host UART: the host port is USB, and the one UART is the G models' GPS line",
     "FONT_BIG": "the 9x18 font is drawn only on panels 220 px and wider; this one is 160x128",
     "FONT_XL": "the 160x128 panel is too small for the large font (it is for 240 px and wider)",
     "NAND_STORAGE": "the data flash is a 16 MB SPI NOR (docs/spec/hardware-mduv380.md, the overview)",
+    "SPEAKER_SELECT": "no speaker besides the one in the radio",
+    "SYNTH_LOCK": "the RF driver reports no lock (BOARD_SYNTH_LOCK)",
     "VIBRATE": "no vibration motor (docs/user/23-radios.md, What the MD-UV380 lacks)"
    },
    "variant_check": null,
@@ -538,24 +771,6 @@
   },
   {
    "bytes": {
-    "DM-1701": "1,088",
-    "MD-380": "1,068"
-   },
-   "default": "$(CONFIG_DMR)",
-   "group": "Radio and voice",
-   "help": "talker alias decode and TX of our radio name (needs DMR)",
-   "name": "DMR_TALKER_ALIAS",
-   "needs": {
-    "all": [
-     "DMR"
-    ],
-    "any": []
-   },
-   "notes": "",
-   "title": "Talker alias receive and send"
-  },
-  {
-   "bytes": {
     "DM-1701": "992",
     "MD-380": "892"
    },
@@ -643,24 +858,6 @@
    },
    "notes": "",
    "title": "LRRP location"
-  },
-  {
-   "bytes": {
-    "DM-1701": "1,044",
-    "MD-380": "988"
-   },
-   "default": "$(CONFIG_DMR)",
-   "group": "Radio and voice",
-   "help": "CSBK signaling: call alert, radio check (needs DMR)",
-   "name": "DMR_SIGNALING",
-   "needs": {
-    "all": [
-     "DMR"
-    ],
-    "any": []
-   },
-   "notes": "",
-   "title": "CSBK signaling: call alert, radio check"
   },
   {
    "bytes": {
@@ -905,25 +1102,6 @@
   },
   {
    "bytes": {
-    "DM-1701": "-19,456",
-    "MD-380": "12,616"
-   },
-   "default": "$(CONFIG_NET_HTTP)",
-   "group": "Network (USB network adapter and IP over DMR)",
-   "help": "the status server's static files (core/net/http_assets) stored gzip compressed at build time and served with Content-Encoding: gzip; off: stored and served as they are (needs NET_HTTP; tools/gen_http_assets.py)",
-   "name": "NET_HTTP_GZIP",
-   "needs": {
-    "all": [
-     "DMR",
-     "NET_HTTP"
-    ],
-    "any": []
-   },
-   "notes": "Negative: saves flash, nearly all of it on web control's files. MD-380: web control follows this switch (hardware-md380.md 19)",
-   "title": "HTTP static files stored and served gzip compressed"
-  },
-  {
-   "bytes": {
     "DM-1701": "14,908",
     "MD-380": "14,732"
    },
@@ -1110,11 +1288,11 @@
   },
   {
    "bytes": {
-    "DM-1701": "12,232"
+    "DM-1701": "13,664"
    },
    "default": "$(CONFIG_DMR)",
    "group": "DMR data",
-   "help": "single frequency repeater (needs DMR): the MMDVM hotspot's SFR mode (core/hotspot/hotspotSfr.c, core/dmr/sfrRunner.c) and the standalone repeater and user roles of a channel (core/radio/radio_sfr.c, docs/spec/sfr.md 4)",
+   "help": "single frequency repeater (needs DMR): the MMDVM hotspot's SFR mode (core/hotspot/hotspotSfr.c, core/dmr/sfrRunner.c), the standalone repeater and user roles of a channel (core/radio/radio_sfr.c, docs/spec/sfr.md 4), the user's dual-path receive mode and the repeater's periodic CW ID (core/radio/radio_cwid.c)",
    "name": "SFR",
    "needs": {
     "all": [
@@ -1123,41 +1301,7 @@
     "any": []
    },
    "notes": "MD-380: HR_C5000 lacks what the SFR glue uses",
-   "title": "Single frequency repeater: MMDVM SFR, and the standalone SFR (experimental)"
-  },
-  {
-   "bytes": {
-    "DM-1701": "624"
-   },
-   "default": "$(CONFIG_SFR)",
-   "group": "DMR data",
-   "help": "SFR user receive mode \"dual-path RX\": a voice frame whose FEC failed is taken from the other copy (needs SFR)",
-   "name": "SFR_DUALPATH_RX",
-   "needs": {
-    "all": [
-     "SFR"
-    ],
-    "any": []
-   },
-   "notes": "Needs SFR",
-   "title": "Experimental: SFR user receive \"dual-path RX\": a voice frame whose FEC failed comes from the other copy"
-  },
-  {
-   "bytes": {
-    "DM-1701": "808"
-   },
-   "default": "$(CONFIG_SFR)",
-   "group": "DMR data",
-   "help": "the standalone SFR repeater's periodic CW ID: its callsign in Morse, in FM on the channel (needs SFR)",
-   "name": "SFR_CWID",
-   "needs": {
-    "all": [
-     "SFR"
-    ],
-    "any": []
-   },
-   "notes": "Needs SFR",
-   "title": "Experimental: standalone SFR repeater's periodic CW ID (callsign in Morse, FM)"
+   "title": "Single frequency repeater: MMDVM SFR, and the standalone SFR (experimental) with dual-path RX and the CW ID"
   },
   {
    "bytes": {
@@ -1322,6 +1466,22 @@
   },
   {
    "bytes": {
+    "DM-1701": "928",
+    "MD-380": "664"
+   },
+   "default": "$(CONFIG_DEBUGLINK)",
+   "group": "Host link and USB",
+   "help": "peek and poke on the debug link: memory and register reads, and, armed with a key, writes and pin changes (docs/spec/debuglink.md 3.24; needs DEBUGLINK or a second SoC's debug link server). About 1 KB",
+   "name": "DEBUG_MEM",
+   "needs": {
+    "all": [],
+    "any": []
+   },
+   "notes": "Reads of any address and, armed with a key, writes, bit changes and GPIO pin changes (debuglink 3.24)",
+   "title": "Memory and pin access on the debug link"
+  },
+  {
+   "bytes": {
     "DM-1701": "6,696",
     "MD-380": "6,840"
    },
@@ -1361,57 +1521,19 @@
   },
   {
    "bytes": {
-    "DM-1701": "2,424",
-    "MD-380": "1,344"
+    "DM-1701": "3,496",
+    "MD-380": "1,592"
    },
    "default": "y",
    "group": "Radio and voice",
-   "help": "VFO: tune a frequency by hand (off: programmed channels only)",
+   "help": "VFO: tune a frequency by hand, analog with FM and digital with DMR (color code, timeslot and talk target typed in, the Mode tile switches it FM / DMR). Off: programmed channels only",
    "name": "VFO",
    "needs": {
     "all": [],
     "any": []
    },
-   "notes": "Includes the DMR VFO and Copy to VFO (dmr-voice.md 2.2), which is about 750 B on the C-SKY radios",
+   "notes": "Includes the FM and DMR VFO and Copy to VFO (dmr-voice.md 2.2), which is about 750 B on the C-SKY radios",
    "title": "VFO (hand-tuned frequency)"
-  },
-  {
-   "bytes": {
-    "DM-1701": "0",
-    "MD-380": "-28"
-   },
-   "default": "$(if $(and $(filter y,$(CONFIG_VFO)),$(filter y,$(CONFIG_FM))),y,n)",
-   "group": "Radio and voice",
-   "help": "analog FM VFO (needs VFO and FM)",
-   "name": "VFO_FM",
-   "needs": {
-    "all": [
-     "VFO",
-     "FM"
-    ],
-    "any": []
-   },
-   "notes": "",
-   "title": "FM VFO"
-  },
-  {
-   "bytes": {
-    "DM-1701": "1,072",
-    "MD-380": "276"
-   },
-   "default": "$(if $(and $(filter y,$(CONFIG_VFO)),$(filter y,$(CONFIG_DMR))),y,n)",
-   "group": "Radio and voice",
-   "help": "digital DMR VFO: color code, timeslot and talk target typed in, the Mode tile switches it FM / DMR (needs VFO and DMR)",
-   "name": "VFO_DMR",
-   "needs": {
-    "all": [
-     "VFO",
-     "DMR"
-    ],
-    "any": []
-   },
-   "notes": "The VFO's mode, color code, slot and talk target are settings of the VFO, kept across power cycles (dmr-voice.md 2.1)",
-   "title": "DMR VFO (color code, slot, talk target typed in; mode change FM / DMR)"
   },
   {
    "bytes": {
@@ -1431,19 +1553,19 @@
   },
   {
    "bytes": {
-    "DM-1701": "1,320*",
+    "DM-1701": "6,056*",
     "MD-380": "1,196*"
    },
    "default": "n",
-   "group": "User interface",
-   "help": "Settings > Advanced > Backlight tests: a bench tool that sets the backlight's raw PWM duty, brightness and rate by hand, to measure a radio's backlight drive (docs/testing/backlight-curve.md). Untranslated; off in every release",
-   "name": "BACKLIGHT_TEST",
+   "group": "Bench",
+   "help": "bench diagnostics, never for a release: the audio path probe (debug link command 0x10: the audio chip's registers and the PCM stream's levels, with DEBUGLINK and DMR; a board without an audio tap answers unavailable), raw air interface sessions (debug link, with P25 or NXDN; docs/spec/debuglink.md) and Settings > Advanced > Backlight tests (raw PWM duty, brightness and rate, on a radio with a display; docs/testing/backlight-curve.md). Untranslated",
+   "name": "BENCH_DIAG",
    "needs": {
     "all": [],
     "any": []
    },
-   "notes": "Off by default; bench work (backlight-curve.md)",
-   "title": "Backlight test pages"
+   "notes": "Bench only, never in a release. The sum of its parts, each measured on its own: the probe 1,176, raw air sessions 3,560, the backlight pages 1,320 (debuglink.md 3.14 and 3.28, backlight-curve.md). Talker alias (1,088), signaling (1,044), the battery saver (272) and the crash report (1,564) are parts of DMR, FM and the crash screen now (build-config.md)",
+   "title": "Bench diagnostics: the audio path probe (debug link 0x10), raw air interface sessions (debug link 0x24), backlight test pages"
   },
   {
    "bytes": {
@@ -1789,7 +1911,7 @@
     "all": [],
     "any": []
    },
-   "notes": "Receive only, FM, off by default; ranges from each receiver chip's documents. MD-380: no receiver range in its chip documents",
+   "notes": "Receive only, FM, off by default; ranges from each receiver chip's documents and, where measured, where its synthesizer locks. MD-380: no receiver range in its chip documents",
    "title": "Receive past the rated bands, Settings > Advanced"
   },
   {
@@ -1828,21 +1950,19 @@
   },
   {
    "bytes": {
-    "DM-1701": "272",
-    "MD-380": "228"
+    "DM-1701": "260",
+    "MD-380": "248"
    },
-   "default": "$(CONFIG_FM)",
+   "default": "y",
    "group": "Radio and voice",
-   "help": "receiver battery saving: FM receiver duty cycling while idle (needs FM)",
-   "name": "BATTERY_SAVE",
+   "help": "a speaker the radio has besides the one in its body: Settings > Sound > Hand mic speaker turns it on beside it (needs the board's hal_radio_t.speaker_select; docs/spec/radio-features.md 4.2a)",
+   "name": "SPEAKER_SELECT",
    "needs": {
-    "all": [
-     "FM"
-    ],
+    "all": [],
     "any": []
    },
-   "notes": "",
-   "title": "Receiver battery saver"
+   "notes": "Needs a speaker besides the one in the radio's body (hal_radio_t.speaker_select): of these two radios, neither has one, so the figure is the setting and its text only. Measured with GCC 12.2 and LTO, not the GCC 15 of the other rows",
+   "title": "Hand mic speaker (Settings > Sound > Hand mic speaker)"
   },
   {
    "bytes": {
@@ -1860,6 +1980,19 @@
    "title": "Vibration alerts (Settings > Sound > Vibrate)"
   },
   {
+   "bytes": {},
+   "default": "n",
+   "group": "Radio and voice",
+   "help": "Bluetooth PTT and keys: the radio's Bluetooth module on a UART, its PTT button and its hand mic's PTT and keys (drivers/input/bt_at, hal_input_t.bt_stats; docs/spec/radio-features.md 3.8). Audio stays with the module and isn't written. On for radios with such a module (their config.mk)",
+   "name": "BT_PTT",
+   "needs": {
+    "all": [],
+    "any": []
+   },
+   "notes": "Needs a Bluetooth module on a UART (build-config)",
+   "title": "Bluetooth PTT and keys: the module's PTT button and its hand mic"
+  },
+  {
    "bytes": {
     "DM-1701": "9,568",
     "MD-380": "9,556"
@@ -1874,24 +2007,6 @@
    },
    "notes": "Needs a GPS receiver. Off, DMR GPS Info, LRRP and APRS send the fixed position when one is set (position). The DM-1701 has none from the factory but listens for an owner-fitted one",
    "title": "GPS receiver: the module driver and its NMEA input (Settings > Location > GPS)"
-  },
-  {
-   "bytes": {
-    "DM-1701": "1,176*"
-   },
-   "default": "n",
-   "group": "Bench",
-   "help": "audio path probe: debug link command 0x10 to read / write the audio chip's registers and watch the PCM stream's levels, for the USB audio feasibility tests on the bench (docs/spec/hardware-dm1701.md 21.3; needs DEBUGLINK and DMR, whose PCM stream it borrows). A diagnostic, never for a release",
-   "name": "AUDIO_PROBE",
-   "needs": {
-    "all": [
-     "DEBUGLINK",
-     "DMR"
-    ],
-    "any": []
-   },
-   "notes": "Bench only, never in a release",
-   "title": "Audio path probe (debug link 0x10)"
   },
   {
    "bytes": {
@@ -1960,41 +2075,6 @@
   },
   {
    "bytes": {
-    "DM-1701": "1,564",
-    "MD-380": "1,268"
-   },
-   "default": "$(if $(and $(filter y,$(CONFIG_CRASH_SCREEN)),$(filter y,$(CONFIG_DMR))),y,n)",
-   "group": "Host link and USB",
-   "help": "the crash report: the crash log's record, packed (76-124 bytes), as one UDP datagram over DMR packet data to a codeplug contact, from the Crash log screen or after the restart (off / ask / automatic; docs/spec/crash-log.md 5) (needs CRASH_SCREEN and DMR)",
-   "name": "CRASH_REPORT",
-   "needs": {
-    "all": [
-     "CRASH_SCREEN",
-     "DMR"
-    ],
-    "any": []
-   },
-   "notes": "Sends the crash record as one UDP datagram to a codeplug contact, from the menu or after the restart (Off, Ask, Auto) (crash-log.md 5). Needs the screen",
-   "title": "Crash report over DMR"
-  },
-  {
-   "bytes": {
-    "DM-1701": "1,248",
-    "MD-380": "572"
-   },
-   "default": "y",
-   "group": "Host link and USB",
-   "help": "the hardware watchdog: started in main(), fed by the idle task, so a hang or a starved system of a few seconds resets the chip (the IWDG on the STM32F4, the SoC's watchdog on the HR_C7000; docs/spec/watchdog.md). With the debug link it also has a bench test (command 0x1D). Off: no watchdog runs, as before. Needs nothing else",
-   "name": "WATCHDOG",
-   "needs": {
-    "all": [],
-    "any": []
-   },
-   "notes": "Fed by the idle task; a hang or a starved system resets the radio. Timeout about 5 s on the STM32 radios, 4 s on the HR_C7000 radios (watchdog.md)",
-   "title": "Hardware watchdog"
-  },
-  {
-   "bytes": {
     "DM-1701": "3,016",
     "MD-380": "2,572"
    },
@@ -2056,18 +2136,18 @@
   },
   {
    "bytes": {
-    "DM-1701": "31,872",
-    "MD-380": "19,664"
+    "DM-1701": "32,600",
+    "MD-380": "19,768"
    },
-   "default": "$(CONFIG_FM)",
+   "default": "$(if $(and $(filter y,$(CONFIG_FM)),$(or $(filter-out n,$(value CONFIG_APRS_AFSK)),$(filter y,$(CONFIG_DMR)))),y,n)",
    "group": "DMR data",
-   "help": "APRS (core/aprs, docs/spec/aprs.md): our position sent by the beacon triggers, its settings and its page. The engine only: it sends through the two backends below, and needs at least one. Transmit stays off until the user turns it on",
+   "help": "APRS (core/aprs, docs/spec/aprs.md): our position sent by the beacon triggers, its settings and its page. It sends over DMR with DMR (LRRP or UDT reports to a gateway ID, core/aprs/aprs_dmr.c, with the DMR data service) and on FM through APRS_AFSK below, and needs one of the two. Transmit stays off until the user turns it on",
    "name": "APRS",
    "needs": {
     "all": [],
     "any": [
      "APRS_AFSK",
-     "APRS_DMR"
+     "DMR"
     ]
    },
    "notes": "Includes APRS receive, KISS over TCP and APRS-IS where built. MD-380: AFSK TX needs the tone path (not written), DMR positions work",
@@ -2091,25 +2171,6 @@
    },
    "notes": "Needs APRS and FM. Includes APRS receive, KISS over TCP and APRS-IS where built. Off, APRS sends positions over DMR only",
    "title": "APRS on FM: AX.25 / AFSK packets, messages, KISS TNC"
-  },
-  {
-   "bytes": {
-    "DM-1701": "728",
-    "MD-380": "104"
-   },
-   "default": "$(if $(and $(filter y,$(CONFIG_APRS)),$(filter y,$(CONFIG_DMR))),y,n)",
-   "group": "DMR data",
-   "help": "APRS over DMR: positions as LRRP or UDT reports to a gateway ID (core/aprs/aprs_dmr.c; needs APRS and DMR). It builds the DMR data service by itself",
-   "name": "APRS_DMR",
-   "needs": {
-    "all": [
-     "DMR",
-     "APRS"
-    ],
-    "any": []
-   },
-   "notes": "Needs APRS and DMR. Off, APRS is FM only",
-   "title": "APRS over DMR: LRRP or UDT positions to a gateway ID"
   },
   {
    "bytes": {
@@ -2199,232 +2260,15 @@
    }
   },
   {
-   "bytes": {
-    "DM-1701": "6,200",
-    "MD-380": "5,332"
-   },
-   "default": "$(CONFIG_GPS)",
-   "group": "DMR data",
-   "help": "the GPS status screen: satellites on a sky plot and signal bars, fix quality, grid locator (core/position/nmea_sky.c, core/ui/ui_gps.c, docs/spec/position.md 3). Needs GPS; off, Tools > Position is a page of text",
-   "name": "GPS_SKY",
-   "needs": {
-    "all": [
-     "GPS"
-    ],
-    "any": []
-   },
-   "notes": "Needs GPS. 176 B of RAM",
-   "title": "GPS screen: sky plot, signal bars, grid locator (Tools > Position)"
-  },
-  {
-   "bytes": {
-    "DM-1701": "28,184",
-    "MD-380": "27,724"
-   },
-   "default": "$(if $(filter y,$(CONFIG_DEBUGLINK)),y,n)",
-   "group": "User interface",
-   "help": "Satellite TLE storage and tracking (docs/spec/satellite.md); needs DEBUGLINK. Full and amateur builds use 12 KB of update staging",
-   "name": "SATELLITE_TLE",
-   "needs": {
-    "all": [
-     "DEBUGLINK"
-    ],
-    "any": []
-   },
-   "notes": "Needs DEBUGLINK. RAM: 1,280 B on DM-1701 (656 B linked, 624 B from the existing heap), 1,272 B on MD-380 (648 B linked, 624 B heap), and 1,264 B on DM-32UV (656 B linked, 608 B heap). Heap figures include allocation overhead and are already reserved in linked RAM. The DM-1701 and MD-UV380 maximal builds keep it on; the MD-9600 maximal build leaves it off to fit app flash. Default builds keep it on (satellite.md).",
-   "title": "Satellite TLE catalog, pass prediction and Doppler compensation"
-  },
-  {
-   "bytes": {
-    "DM-1701": "2,468",
-    "MD-380": "2,224"
-   },
-   "default": "y",
-   "group": "Radio and voice",
-   "help": "key assignment: Settings > Keys and the codeplug's quick-key slots say what the board's programmable keys do (core/input/keyassign.c, docs/spec/ui.md 3.1)",
-   "name": "KEY_ASSIGN",
-   "needs": {
-    "all": [],
-    "any": []
-   },
-   "notes": "Up to 9 keys",
-   "title": "Key assignment (Settings > Keys, codeplug)"
-  },
-  {
-   "bytes": {
-    "DM-1701": "18,320",
-    "MD-380": "16,580"
-   },
-   "default": "y",
-   "group": "Radio and voice",
-   "help": "the hub's Channels list: every codeplug channel by number, and a channel's settings (read only; core/ui/ui_menus.c, docs/spec/ui.md 2)",
-   "name": "CHANNEL_LIST",
-   "needs": {
-    "all": [],
-    "any": []
-   },
-   "notes": "",
-   "title": "Channels list: every channel by number, a channel's settings (hub 5)"
-  },
-  {
-   "bytes": {
-    "DM-1701": "14,532",
-    "MD-380": "13,368"
-   },
-   "default": "$(CONFIG_CHANNEL_LIST)",
-   "group": "Radio and voice",
-   "help": "editing a channel on the radio, New channel from current settings, keypad text entry (docs/spec/ui.md 2.1): with the Channels list",
-   "name": "CHANNEL_EDIT",
-   "needs": {
-    "all": [
-     "CHANNEL_LIST"
-    ],
-    "any": []
-   },
-   "notes": "Needs CHANNEL_LIST. Without it a channel's settings are read only",
-   "title": "Channel editor: edit a channel, New channel from current settings, text entry"
-  },
-  {
-   "bytes": {
-    "DM-1701": "5,188",
-    "MD-380": "5,480"
-   },
-   "default": "$(CONFIG_CHANNEL_EDIT)",
-   "group": "Radio and voice",
-   "help": "the zone editor in a zone's list: add, move, copy here, remove channels; rename, copy, delete zones (docs/spec/ui.md 2.2): with the channel editor",
-   "name": "ZONE_EDIT",
-   "needs": {
-    "all": [
-     "CHANNEL_EDIT"
-    ],
-    "any": []
-   },
-   "notes": "Needs CHANNEL_EDIT. Also about 1.3 KB of RAM",
-   "title": "Zone editor: move, add, copy and remove channels in a zone; rename, copy and delete a zone"
-  },
-  {
-   "bytes": {
-    "DM-1701": "1,728",
-    "MD-380": "1,892"
-   },
-   "default": "$(if $(and $(filter y,$(CONFIG_CHANNEL_EDIT)),$(filter y,$(CONFIG_DMR))),y,n)",
-   "group": "Radio and voice",
-   "help": "the contact editor: a new contact from Find, a call's actions or a typed number, its name, ID, type and timeslot (docs/spec/ui.md 2.4): with the channel editor (its text entry) and DMR",
-   "name": "CONTACT_EDIT",
-   "needs": {
-    "all": [
-     "CHANNEL_EDIT",
-     "DMR"
-    ],
-    "any": []
-   },
-   "notes": "Needs CHANNEL_EDIT and DMR",
-   "title": "Contact editor: a new contact from Find or a call's actions (name, ID, type, timeslot)"
-  },
-  {
-   "bytes": {
-    "DM-1701": "520",
-    "MD-380": "492"
-   },
-   "default": "y",
-   "group": "Radio and voice",
-   "help": "the volume bar over the screen when a knob the MCU reads turns (docs/spec/radio-features.md 4.2)",
-   "name": "VOLUME_BAR",
-   "needs": {
-    "all": [],
-    "any": []
-   },
-   "notes": "Shows only on a radio with such a knob. Off, the volume screen keeps the segment drawing it now shares (about 90 bytes)",
-   "title": "Volume bar when a knob the MCU reads turns (#354)"
-  },
-  {
-   "bytes": {
-    "DM-1701": "56"
-   },
-   "default": "$(CONFIG_DMR)",
-   "group": "Radio and voice",
-   "help": "P25 Phase 1 conventional (core/p25, docs/spec/p25.md): the one switch for everything P25 needs. It brings the air interface (core/air: the framer, the soft modem, the shared FEC, and the board's provider behind board.air), the engine and the P25 channel mode, the full-rate voice decoder and the MBE core it sits on (core/mbe). A board without an air interface provider (board.air) lists it in BOARD_NOT_WRITTEN. Needs DMR: its talk groups are the codeplug's contacts and RX group lists",
-   "name": "P25",
-   "needs": {
-    "all": [
-     "DMR"
-    ],
-    "any": []
-   },
-   "notes": "The codec only: a P25 channel is shown as a mode not in this build (p25-codeplug.md). A stored P25 channel runs on its own parameters (p25.md 7)",
-   "title": "P25 channels in the codeplug: the conventional codec"
-  },
-  {
-   "bytes": {
-    "DM-1701": "13,888"
-   },
-   "default": "$(CONFIG_P25)",
-   "group": "Radio and voice",
-   "help": "P25 trunked: the codec of its systems and channels (docs/spec/p25-codeplug.md 3), a control channel decoded and voice channel grants followed, and where the system allows it registration, voice requests and transmit on the grant (core/p25/p25_follow.c, docs/spec/p25-trunking.md). Needs P25",
-   "name": "P25_TRUNK",
-   "needs": {
-    "all": [
-     "P25"
-    ],
-    "any": []
-   },
-   "notes": "Needs P25; on top of it. Off on the MD-380 with P25. A trunked channel hunts its system's control channel and follows voice grants for its talk group; where the system allows transmit it registers, affiliates, asks for a voice channel on PTT and transmits on the grant (p25-trunking.md). Run on the DM-1701 and the DM-32UV against a control channel the SDR bench plays, not on a live system. RAM: 1,232 B on the DM-1701",
-   "title": "P25 trunked systems in the codeplug: the codec"
-  },
-  {
-   "bytes": {
-    "DM-1701": "10,512"
-   },
-   "default": "$(CONFIG_DMR)",
-   "group": "Radio and voice",
-   "help": "NXDN conventional voice (core/nxdn, docs/spec/nxdn.md): 4800 and 9600 bit/s frames, the call layer and its engine on the air interface, and the NXDN channel mode. Voice frames go to and from the vocoder the board already hosts for DMR, through the DMR voice path; nothing of the vocoder is in it. Needs DMR",
-   "name": "NXDN",
-   "needs": {
-    "all": [
-     "DMR",
-     "CODEC_HOST"
-    ],
-    "any": []
-   },
-   "notes": "Needs DMR (its voice goes through the DMR vocoder path) and a board with an air interface provider (board.air); where the provider only receives a rate, PTT is refused at that rate. The VFO's mode tile, the debug link or a stored NXDN channel sets it (nxdn.md 6, nxdn-codeplug.md). On the DM-1701 and the DM-32UV transmit is checked off air at both rates and receive with a bench transmitter, speech frames through the vocoder included (DM-1701); on the HR_C6000 radios the speaker plays NXDN speech through the chip's prompt tone FIFO, checked by ear on the DM-1701 and the MD-9600 (modem-hrc6000.md 10.6). RAM: 2,184 B on the DM-1701; with P25 also on it shares P25's engine memory (9,464 B flash, 256 B RAM on top of P25)",
-   "title": "NXDN conventional voice, 4800 and 9600 bit/s: the frame codec, receive, the call layer, the engine and the NXDN mode in the radio core"
-  },
-  {
-   "bytes": {
-    "DM-1701": "448"
-   },
-   "default": "$(CONFIG_NXDN)",
-   "group": "Radio and voice",
-   "help": "",
-   "name": "NXDN_SCRAMBLER",
-   "needs": {
-    "all": [
-     "NXDN"
-    ],
-    "any": []
-   },
-   "notes": "Needs NXDN; supports conventional voice calls. The NXDN air interface must support the requested direction. Checked on air against another radio running RadioFoundry and a commercial portable (bring-up record).",
-   "title": "NXDN Scrambler (15-bit)"
-  },
-  {
-   "bytes": {
-    "DM-1701": "3,560*"
-   },
    "default": "n",
-   "group": "Bench",
-   "help": "diagnostics: debug link commands that open an air interface session and move raw symbols, for bench tests (needs an air-framed mode such as P25 or NXDN, and DEBUGLINK; docs/spec/debuglink.md)",
-   "name": "AIR_RAW",
+   "help": "KISS over Bluetooth (DM32-packet, src/pkt/pkt_bt.c, docs/BLUETOOTH.md): the board's Bluetooth module carries the KISS TNC to a phone or computer. Needs PKT and a board with the module wired for it (pkt_bt_board_io: the DM-36)",
+   "name": "PKT_BT",
    "needs": {
     "all": [
-     "DEBUGLINK"
+     "PKT"
     ],
-    "any": [
-     "P25",
-     "NXDN"
-    ]
-   },
-   "notes": "Bench only, never in a release (debuglink.md 3.28)",
-   "title": "Air interface bench: raw symbols and tap samples (debug link 0x24)"
+    "any": []
+   }
   },
   {
    "default": "n",
@@ -2523,19 +2367,251 @@
   },
   {
    "bytes": {
-    "DM-1701": "~0*",
-    "MD-380": "~0*"
+    "DM-1701": "6,200",
+    "MD-380": "5,332"
    },
-   "default": "n",
+   "default": "$(CONFIG_GPS)",
+   "group": "DMR data",
+   "help": "the GPS status screen: satellites on a sky plot and signal bars, fix quality, grid locator (core/position/nmea_sky.c, core/ui/ui_gps.c, docs/spec/position.md 3). Needs GPS; off, Tools > Position is a page of text",
+   "name": "GPS_SKY",
+   "needs": {
+    "all": [
+     "GPS"
+    ],
+    "any": []
+   },
+   "notes": "Needs GPS. 176 B of RAM",
+   "title": "GPS screen: sky plot, signal bars, grid locator (Tools > Position)"
+  },
+  {
+   "bytes": {
+    "DM-1701": "28,184",
+    "MD-380": "27,724"
+   },
+   "default": "$(if $(filter y,$(CONFIG_DEBUGLINK)),y,n)",
+   "group": "User interface",
+   "help": "Satellite TLE storage and tracking (docs/spec/satellite.md); needs DEBUGLINK. Full and amateur builds use 12 KB of update staging",
+   "name": "SATELLITE_TLE",
+   "needs": {
+    "all": [
+     "DEBUGLINK"
+    ],
+    "any": []
+   },
+   "notes": "Needs DEBUGLINK. RAM: 1,280 B on DM-1701 (656 B linked, 624 B from the existing heap), 1,272 B on MD-380 (648 B linked, 624 B heap), and 1,264 B on DM-32UV (656 B linked, 608 B heap). Heap figures include allocation overhead and are already reserved in linked RAM. The DM-1701 and MD-UV380 maximal builds keep it on; the MD-9600 maximal build leaves it off to fit app flash. The AT-D578UV AT32 build leaves it off by default and in its maximal build, for RAM. Other default builds keep it on (satellite.md).",
+   "title": "Satellite TLE catalog, pass prediction and Doppler compensation"
+  },
+  {
+   "bytes": {
+    "DM-1701": "2,468",
+    "MD-380": "2,224"
+   },
+   "default": "y",
    "group": "Radio and voice",
-   "help": "The 2400 bit/s MBE voice codec (core/mbe/mbe2400*, docs/spec/mbe-2400.md), compatible with D-STAR's voice frames: the encoder, the decoder and the frame's FEC on the MBE core. No mode uses the codec yet; the first one turns this on",
-   "name": "MBE2400",
+   "help": "key assignment: Settings > Keys and the codeplug's quick-key slots say what the board's programmable keys do (core/input/keyassign.c, docs/spec/ui.md 3.1)",
+   "name": "KEY_ASSIGN",
    "needs": {
     "all": [],
     "any": []
    },
-   "notes": "No mode uses the codec yet, so the link leaves the codec out; the code is about 6 KB, more without P25 (the MBE core) (mbe-2400.md)",
-   "title": "The 2400 bit/s MBE voice codec, compatible with D-STAR's voice frames"
+   "notes": "Up to 9 keys",
+   "title": "Key assignment (Settings > Keys, codeplug)"
+  },
+  {
+   "bytes": {
+    "DM-1701": "18,320",
+    "MD-380": "16,580"
+   },
+   "default": "y",
+   "group": "Radio and voice",
+   "help": "the hub's Channels list: every codeplug channel by number, and a channel's settings (read only; core/ui/ui_menus.c, docs/spec/ui.md 2)",
+   "name": "CHANNEL_LIST",
+   "needs": {
+    "all": [],
+    "any": []
+   },
+   "notes": "",
+   "title": "Channels list: every channel by number, a channel's settings (hub 5)"
+  },
+  {
+   "bytes": {
+    "DM-1701": "14,532",
+    "MD-380": "13,368"
+   },
+   "default": "$(CONFIG_CHANNEL_LIST)",
+   "group": "Radio and voice",
+   "help": "editing a channel on the radio, New channel from current settings, keypad text entry (docs/spec/ui.md 2.1): with the Channels list",
+   "name": "CHANNEL_EDIT",
+   "needs": {
+    "all": [
+     "CHANNEL_LIST"
+    ],
+    "any": []
+   },
+   "notes": "Needs CHANNEL_LIST. Without it a channel's settings are read only",
+   "title": "Channel editor: edit a channel, New channel from current settings, text entry"
+  },
+  {
+   "bytes": {
+    "DM-1701": "5,188",
+    "MD-380": "5,480"
+   },
+   "default": "$(CONFIG_CHANNEL_EDIT)",
+   "group": "Radio and voice",
+   "help": "the zone editor in a zone's list: add, move, copy here, remove channels; rename, copy, delete zones (docs/spec/ui.md 2.2): with the channel editor",
+   "name": "ZONE_EDIT",
+   "needs": {
+    "all": [
+     "CHANNEL_EDIT"
+    ],
+    "any": []
+   },
+   "notes": "Needs CHANNEL_EDIT. Also about 1.3 KB of RAM",
+   "title": "Zone editor: move, add, copy and remove channels in a zone; rename, copy and delete a zone"
+  },
+  {
+   "bytes": {
+    "DM-1701": "1,728",
+    "MD-380": "1,892"
+   },
+   "default": "$(if $(and $(filter y,$(CONFIG_CHANNEL_EDIT)),$(filter y,$(CONFIG_DMR))),y,n)",
+   "group": "Radio and voice",
+   "help": "the contact editor: a new contact from Find, a call's actions or a typed number, its name, ID, type and timeslot (docs/spec/ui.md 2.4): with the channel editor (its text entry) and DMR",
+   "name": "CONTACT_EDIT",
+   "needs": {
+    "all": [
+     "CHANNEL_EDIT",
+     "DMR"
+    ],
+    "any": []
+   },
+   "notes": "Needs CHANNEL_EDIT and DMR",
+   "title": "Contact editor: a new contact from Find or a call's actions (name, ID, type, timeslot)"
+  },
+  {
+   "bytes": {
+    "DM-1701": "56"
+   },
+   "default": "$(CONFIG_DMR)",
+   "group": "Radio and voice",
+   "help": "P25 Phase 1 conventional (core/p25, docs/spec/p25.md): the one switch for everything P25 needs. It brings the air interface (core/air: the framer, the soft modem, the shared FEC, and the board's provider behind board.air), the engine and the P25 channel mode, the full-rate voice decoder and the MBE core it sits on (core/mbe). A board without an air interface provider (board.air) lists it in BOARD_NOT_WRITTEN. Needs DMR: its talk groups are the codeplug's contacts and RX group lists",
+   "name": "P25",
+   "needs": {
+    "all": [
+     "DMR"
+    ],
+    "any": []
+   },
+   "notes": "The codec only: a P25 channel is shown as a mode not in this build (p25-codeplug.md). A stored P25 channel runs on its own parameters (p25.md 7)",
+   "title": "P25 channels in the codeplug: the conventional codec"
+  },
+  {
+   "bytes": {
+    "DM-1701": "13,888"
+   },
+   "default": "$(CONFIG_P25)",
+   "group": "Radio and voice",
+   "help": "P25 trunked: the codec of its systems and channels (docs/spec/p25-codeplug.md 3), a control channel decoded and voice channel grants followed, and where the system allows it registration, voice requests and transmit on the grant (core/p25/p25_follow.c, docs/spec/p25-trunking.md). Needs P25",
+   "name": "P25_TRUNK",
+   "needs": {
+    "all": [
+     "P25"
+    ],
+    "any": []
+   },
+   "notes": "Needs P25; on top of it. Off on the MD-380 with P25. A trunked channel hunts its system's control channel and follows voice grants for its talk group; where the system allows transmit it registers, affiliates, asks for a voice channel on PTT and transmits on the grant (p25-trunking.md). Run on the DM-1701 and the DM-32UV against a control channel the SDR bench plays, not on a live system. RAM: 1,232 B on the DM-1701",
+   "title": "P25 trunked systems in the codeplug: the codec"
+  },
+  {
+   "bytes": {
+    "DM-1701": "5,888"
+   },
+   "default": "$(CONFIG_P25_TRUNK)",
+   "group": "Radio and voice",
+   "help": "P25 Phase 2 (TDMA) receive: the outbound voice channel's bursts, its MAC signaling and voice decoded for one of its two slots (core/p25/p25p2*.c, docs/spec/p25-phase2.md), where the follower takes a grant on such a carrier. Needs P25_TRUNK and DMR (the voice is the DMR vocoder's)",
+   "name": "P25_PHASE2",
+   "needs": {
+    "all": [
+     "P25_TRUNK",
+     "DMR"
+    ],
+    "any": []
+   },
+   "notes": "Needs P25_TRUNK and DMR. Receive only. Run on the DM-1701, the DM-32UV, the MD-9600, the GD-88 and the DB25-D against a mixed Phase 1 and Phase 2 site the SDR bench plays, not on a live system: recorded speech on both phases in turn, every call followed and decoded, and on the GD-88 and the DB25-D the speaker's sound matched to the speech sent (p25-phase2.md). RAM: 72 B on the DM-1701",
+   "title": "P25 Phase 2 (TDMA) voice channels: the follower takes a grant on a two-slot carrier, and the soft modem's receive engine decodes the slot's signaling and voice, which plays through the DMR vocoder"
+  },
+  {
+   "bytes": {
+    "DM-1701": "10,512"
+   },
+   "default": "$(CONFIG_DMR)",
+   "group": "Radio and voice",
+   "help": "NXDN conventional voice (core/nxdn, docs/spec/nxdn.md): 4800 and 9600 bit/s frames, the call layer and its engine on the air interface, and the NXDN channel mode. Voice frames go to and from the vocoder the board already hosts for DMR, through the DMR voice path; nothing of the vocoder is in it. Needs DMR",
+   "name": "NXDN",
+   "needs": {
+    "all": [
+     "DMR",
+     "CODEC_HOST"
+    ],
+    "any": []
+   },
+   "notes": "Needs DMR (its voice goes through the DMR vocoder path) and a board with an air interface provider (board.air); where the provider only receives a rate, PTT is refused at that rate. The VFO's mode tile, the debug link or a stored NXDN channel sets it (nxdn.md 6, nxdn-codeplug.md). On the DM-1701 and the DM-32UV transmit is checked off air at both rates and receive with a bench transmitter, speech frames through the vocoder included (DM-1701); on the HR_C6000 radios the speaker plays NXDN speech through the chip's prompt tone FIFO, checked by ear on the DM-1701 and the MD-9600 (modem-hrc6000.md 10.6). On the D578UV the SCT baseband plays received NXDN speech, checked with a bench transmitter (modem-sct.md 7.1), and the baseband encodes the microphone on transmit, checked off air at 4800 bit/s (7.2). RAM: 2,184 B on the DM-1701; with P25 also on it shares P25's engine memory (9,464 B flash, 256 B RAM on top of P25)",
+   "title": "NXDN conventional voice, 4800 and 9600 bit/s: the frame codec, receive, the call layer, the engine and the NXDN mode in the radio core"
+  },
+  {
+   "bytes": {
+    "DM-1701": "448"
+   },
+   "default": "$(CONFIG_NXDN)",
+   "group": "Radio and voice",
+   "help": "",
+   "name": "NXDN_SCRAMBLER",
+   "needs": {
+    "all": [
+     "NXDN"
+    ],
+    "any": []
+   },
+   "notes": "Needs NXDN; supports conventional voice calls. The NXDN air interface must support the requested direction. Checked on air against another radio running RadioFoundry and a commercial portable (bring-up record).",
+   "title": "NXDN Scrambler (15-bit)"
+  },
+  {
+   "bytes": {
+    "DM-1701": "26,100"
+   },
+   "default": "$(CONFIG_DMR)",
+   "group": "Radio and voice",
+   "help": "YSF (C4FM) voice, DN and VW (core/ysf, docs/spec/ysf.md): frames, the call layer and its engine on the air interface, and the YSF channel mode. DN's voice goes to and from the vocoder the board already hosts for DMR, through the DMR voice path, as NXDN's does; VW's through the full-rate codec (core/mbe, core/imbe), P25's too and on with either. Needs DMR",
+   "name": "YSF",
+   "needs": {
+    "all": [
+     "DMR"
+    ],
+    "any": []
+   },
+   "notes": "Needs DMR (DN's voice is the DMR vocoder's) and a board with an air interface provider (board.air). Off on the MD-380 until its receive is written (hardware-md380.md 4.11). The figure includes AIR_RX_ADAPT, which follows it. Receive and transmit of DN, VW and DN with a position, and V/D mode 1 receive, checked on air against the SDR bench on the DM-32UV and the DB25-D PRO, and DN and Rooms through a hotspot; DN checked by a tester on the DM-1701 and the MD-UV380. What it leaves out is in ysf.md 8. RAM: 968 B on the DM-1701",
+   "title": "YSF (C4FM) voice, DN and VW, direct and through repeaters, with callsign, radio ID and DG-ID, positions in calls, V/D mode 1 receive and the Rooms page's node commands, on the air interface and shared FEC"
+  },
+  {
+   "bytes": {
+    "DM-1701": "4,320"
+   },
+   "default": "$(if $(filter y,$(CONFIG_SUBTONE)),$(CONFIG_YSF),n)",
+   "group": "Radio and voice",
+   "help": "the soft modem's adaptive receive options (air_profile_t.rx_opts, docs/spec/air-interface.md 6.3): an equalizer and a CTCSS / DCS remover a mode's profile may ask for, in memory the mode's engine lends. On with YSF, the mode that asks for them (needs an air-framed mode, and SUBTONE for the tone and code lists: without it YSF runs without them)",
+   "name": "AIR_RX_ADAPT",
+   "needs": {
+    "all": [
+     "SUBTONE"
+    ],
+    "any": [
+     "P25",
+     "NXDN",
+     "YSF"
+    ]
+   },
+   "notes": "YSF asks for them, so they follow YSF; P25 and NXDN don't (air-interface.md 6.3). Needs SUBTONE. Off on the MD-380 with its receive (hardware-md380.md 4.11). RAM: 32 B on the DM-1701; on the DM-32UV 4,768 B of flash and 1,168 B of RAM (1,144 B of the RAM is the per-sample code, which runs from RAM)",
+   "title": "The soft modem's adaptive receive options: CTCSS notch, DCS remover and equalizer, for a mode that asks for them"
   },
   {
    "default": "y",
@@ -2550,6 +2626,29 @@
  "format": "packetp-source/1",
  "keys": {
   "dm32": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "down",
+   "green",
+   "hash",
+   "left",
+   "ptt",
+   "red",
+   "right",
+   "sk1",
+   "sk2",
+   "star",
+   "up"
+  ],
+  "dm36": [
    "0",
    "1",
    "2",

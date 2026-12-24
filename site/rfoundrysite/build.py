@@ -194,8 +194,10 @@ class Site:
 		for b in self.boards:
 			r = {k: b[k] for k in ("id", "name", "maker", "model", "also", "kind", "order", "status", "bands",
 					       "power", "gallery", "cpu", "display", "docs", "flash", "backup", "unsupported",
-					       "unsupported_reasons", "not_written", "not_written_reasons", "default_off", "required", "config", "screens", "codeplug", "volts",
+					       "unsupported_reasons", "not_written", "not_written_reasons", "unconfirmed", "unconfirmed_reasons", "default_off", "required", "config", "screens", "codeplug", "volts",
 					       "clock", "variants", "variant_pattern", "variant_check", "beta")}
+			if b.get("variant_boards"):
+				r["variant_boards"] = b["variant_boards"]
 			r["support"] = docsmod.plain(b["summary"])
 			r["image"] = "static/img/radios/%s.svg" % b["id"]
 			r["frame_image"] = "static/img/radios/%s-frame.svg" % b["id"]
@@ -318,9 +320,10 @@ class Site:
 
 	def has_screen(self, board, name):
 		"""The board's build shows this gallery screen: its gallery has the shot and the full build has every switch
-		the screen needs."""
+		the screen needs; a screen with "knobs" (a knob per side, which no switch says) only on a board with as many."""
 		s = self.screen(name)
-		return name in board["screens"] and s is not None and all(x in board["config"]["full"] for x in s["needs"])
+		return (name in board["screens"] and s is not None and all(x in board["config"]["full"] for x in s["needs"])
+			and board.get("knobs", 1) >= s.get("knobs", 1))
 
 	def screen_caption(self, lang, name):
 		page, _, color = name.partition("__")
@@ -381,6 +384,7 @@ class Site:
 			self.flash_page(lang)
 			self.support_pages(lang)
 			self.codeplug_page(lang)
+			self.btmodule_page(lang)
 			self.docs_pages(lang)
 			self.not_found(lang)
 		for b in self.boards:
@@ -486,7 +490,11 @@ class Site:
 		return self.i18n.opt(lang, key, g)
 
 	def board_title(self, lang, b, field="model"):
-		"""A radio's name or model for a page, with PACKET/P's beta label (source/repo.json beta, tools/snapshot.py BETA)"""
+		"""A radio's name or model for a page, with PACKET/P's beta label (source/repo.json beta, tools/snapshot.py BETA), or
+		"In development" for a radio RadioFoundry's board.toml [status] has below supported"""
+		if b["status"] != "supported":
+			return html.escape(b[field]) + ' <span class="badge badge-testing">%s</span>' % html.escape(
+				self.t(lang, "status." + b["status"]))
 		chip = ' <span class="chip chip-beta">%s</span>' % html.escape(self.t(lang, "status.beta")) if b.get("beta") else ""
 		return html.escape(b[field]) + chip
 
@@ -582,6 +590,15 @@ class Site:
 		self.page(lang, "support/index.html", self.t(lang, "support.title"),
 			  self.tpl.render("support", {"issues": self.repo_url + "/issues/new/choose"}, lang), "support",
 			  scripts=scripts, nav="support")
+
+	def btmodule_page(self, lang):
+		"""The DM-36's Bluetooth module (static/js/btmodule, BT-PATCHER-PLAN.md): a task of the Install page
+		(startView in static/js/flasher/app.js) with an address of its own"""
+		strings = json.dumps(self.i18n.subset(lang, ("btmodule.", "flash.err.")), ensure_ascii=False).replace("</", "<\\/")
+		scripts = ('<script type="application/json" id="i18n">%s</script>'
+			   '<script type="module" src="{{root}}static/js/btmodule/app.js?v=%s"></script>' % (strings, self.asset_version))
+		self.page(lang, "bluetooth/index.html", self.t(lang, "btmodule.title"), self.tpl.render("btmodule", {}, lang),
+			  "bluetooth", scripts=scripts, nav="flash")
 
 	def codeplug_page(self, lang):
 		strings = json.dumps(self.i18n.subset(lang, ("editor.", "flash.part.", "flash.net.", "report.", "flash.progress.", "flash.stay_on_page")), ensure_ascii=False).replace("</", "<\\/")

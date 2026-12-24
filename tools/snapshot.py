@@ -32,14 +32,25 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# DM32-packet's RT3S work is on its branch rt3s, in this worktree, until it merges
 DM32_PACKET = os.path.join(HERE, "..", "DM32-packet")
-BOARDS = ["dm32", "mduv380"]
+BOARDS = ["dm32", "dm36", "mduv380"]
 # The radios the site offers as beta (a label on their pages and in the flasher), by board id
 BETA = set()
 # PACKET/P's names for a radio where RadioFoundry's registry names it otherwise: the RT3S is the one sold most here
 DISPLAY = {"mduv380": {"name": "Retevis RT3S / TYT MD-UV380 / UV390", "model": "RT3S / MD-UV380",
-		       "also": ["TYT MD-UV390"], "power": "1 / 2 / 5 W"}}	# the 5 W radios only: no 10 W image
+		       "also": ["TYT MD-UV390"], "power": "1 / 2 / 5 W"},	# the 5 W radios only: no 10 W image
+	   "dm36": {"power": "4 W", "bands": "136-174 / 400-470 MHz",
+		    "summary": "All eight packet modes work on air against a DM-32UV. Tried on one radio so far.",
+		    # a full backup of the original firmware through this installer's route worked on a DM-36 (2026-12-18)
+		    "backup": {"stock": "full", "rfoundry": "full", "spi_size": 0x1000000}}}
+# What the installer says and offers for a radio where RadioFoundry's board.toml [flash] is written for its developers:
+# the DM-36's is its bring-up plan. No update_mode: installing through Baofeng's update mode hasn't been tried on a
+# DM-36, so only the route through the chip's boot ROM (with a backup first) is offered
+FLASH = {"dm36": {
+	"notice": "PACKET/P has been tried on one DM-36 so far. Make the backup when the installer offers it and keep the file.",
+	"bootloader": ["Turn the radio off and connect the programming cable.", "Hold PTT and SK1.",
+		       "Turn the radio on while you hold both keys.", "Release the keys."],
+	"update_mode": None}}
 # The hardware build options PACKET/P releases offer (board.toml build_options): the values released, by board and
 # option. The RT3S's 5 W build only (POWER=10w isn't released). An option narrowed to one value loses its help, and
 # the radio its flash notice, since both are about choosing between the values
@@ -164,6 +175,7 @@ def main(argv=None):
 		# PACKET/P's own label: a radio it offers as beta (BETA), whatever RadioFoundry's level for the radio
 		board["beta"] = bid in BETA
 		board.update(DISPLAY.get(bid, {}))
+		board["flash"].update(FLASH.get(bid, {}))
 		for opt in board.get("flash", {}).get("build_options", []):
 			keep = OPTIONS.get(bid, {}).get(opt["name"])
 			if keep is not None:
@@ -175,6 +187,9 @@ def main(argv=None):
 		board["unsupported"] = list(board["unsupported"])
 		board["not_written_reasons"] = board["not_written"]
 		board["not_written"] = list(board["not_written"])
+		# not known yet whether the radio has the part (board.toml [hardware] unconfirmed): not offered either
+		board["unconfirmed_reasons"] = board["unconfirmed"]
+		board["unconfirmed"] = list(board["unconfirmed"])
 		board["required"] = query("print-required").split()
 		# one build a radio: DM32-packet's image, as the "full" variant
 		board["config"] = {"full": sorted(k for k, v in cfg.items() if v == "y")}

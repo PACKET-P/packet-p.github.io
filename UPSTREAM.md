@@ -8,6 +8,7 @@
 |---|---|
 | Upstream | https://github.com/radiofoundry/radiofoundry, directory `site/` |
 | Forked at | `352a320e40445cd8be516e2e4d24dd640597070d` (2026-12-04), this repository's first commit |
+| Merged up to | `2bb59fe1b663fe5b158917b81ffb2731e35099eb` (2026-12-18): `git diff 352a320e 2bb59fe1 -- site/`, without the pages we cut |
 | Then | DM32-packet patch 0018's `site/` part (PACKET channels in the codeplug editor), the second commit |
 | Data | `source/` from a RadioFoundry tree at the same commit with DM32-packet's patches ([source/README.md](source/README.md)) |
 
@@ -17,11 +18,11 @@ The first commit is upstream's `site/` unchanged, so `git diff f89ca3b -- site/`
 
 ```sh
 git -C ../RadioFoundry fetch
-git -C ../RadioFoundry diff 352a320e <new> -- site/ > /tmp/upstream-site.diff
+git -C ../RadioFoundry diff 2bb59fe1 <new> -- site/ > /tmp/upstream-site.diff
 git apply -3 /tmp/upstream-site.diff      # resolve conflicts against the table below
 ```
 
-Then update "Forked at" above, run `tools/snapshot.py` against a tree at the new commit, and build with `--strict`.
+Then update "Merged up to" above, run `tools/snapshot.py` against a tree at the new commit, and build with `--strict`.
 Upstream's changes to files we deleted are dropped; check the table for where their content went.
 
 ## What we changed in upstream's files
@@ -54,7 +55,10 @@ Every change to an upstream file, so a merge knows what to keep. New files of ou
 | `site/templates/features.html` | No lead line, no Build Versions section; a PACKET/P table, then the packet modes panel (from the home page), above the RadioFoundry table, with a gap | One build; ours first |
 | `site/templates/partials/beta_notice.html` | Rewritten around the README's disclaimer | RadioFoundry's testing claims aren't ours |
 | `site/i18n/languages.json` | English only | Decided 2026-12-08 |
-| Deleted | `templates/{radios,radio,tools,satellite_tle,faq,screenshots}.html`, `partials/{radio_card,radio_row,request_card,variant_card,variant_custom_card}.html`, `static/js/{tools,satellite-tle,satellite-radio,tletool}.js` and their tests, `faq/`, `i18n/{es,it,zh}.json` | Pages and languages cut |
+| `site/rfoundrysite/build.py` | `board_title`: "In development" beside a radio below `supported` | The DM-36 |
+| `site/static/js/flasher/{c7000,c7000ui,iapui}.js` | `codecUnused` / `d.unused`: no codec is asked for when the image has no `CODEC_HOST` | PACKET/P has no DMR voice |
+| `site/tests/{anytoneui,flasherpage}.test.mjs` | "can run PACKET/P" | Rebrand. The AnyTone tests that need the build service or `FEATURE_PICKER` fail here |
+| Deleted | `tests/flash_cta_test.py` (radio pages), `templates/{radios,radio,tools,satellite_tle,faq,screenshots}.html`, `partials/{radio_card,radio_row,request_card,variant_card,variant_custom_card}.html`, `static/js/{tools,satellite-tle,satellite-radio,tletool}.js` and their tests, `faq/`, `i18n/{es,it,zh}.json` | Pages and languages cut |
 
 `tools/release_version.py`, `tools/glossary.py` and `tools/svg_keys.py` are upstream's, unchanged; the generator
 imports them by path.

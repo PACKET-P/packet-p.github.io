@@ -51,7 +51,7 @@ terminal's `cmd:` prompt and press **OK**. The line and its answer go into the t
 ## On a Computer
 
 The same terminal is on the programming cable's serial port, with more commands and a converse mode, for a terminal
-program on the computer. With **Settings > Packet > USB serial** set to Terminal, the port is the radio's TNC2-like
+program on the computer. With **Settings > Connections > USB serial** set to Terminal, the port is the radio's TNC2-like
 terminal: type anything and the `cmd:` prompt answers, and it never closes for being idle. With KISS or Off (see
 [With a Computer](../03-packet.md#with-a-computer)) there is no prompt: set USB serial to Terminal first.
 
