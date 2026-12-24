@@ -4,8 +4,8 @@
 
 PACKET/P is firmware for the Baofeng DM-32UV that adds packet radio: 8 of the NinoTNC's modes, for APRS, connected
 packet and a KISS TNC on the radio's programming cable. It also runs on the Retevis RT3S and the TYT MD-UV380
-and MD-UV390, with five of the modes: see [The Retevis RT3S](05-rt3s.md). The [Baofeng DM-36](06-dm36.md) is in
-development.
+and MD-UV390, with five of the modes: see [The Retevis RT3S](05-rt3s.md). The [Baofeng DM-36](06-dm36.md) and
+[DM-1701](07-dm1701.md) are in development.
 
 This guide is being written. Until it is ready:
 
