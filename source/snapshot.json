@@ -163,7 +163,7 @@
    "CONFIG_PKT_WPS_SCRATCH=y"
   ]
  },
- "made": "2026-12-24T19:43Z",
+ "made": "2026-12-24T22:37Z",
  "patches": [
   "82d657e1-flash-protection.patch",
   "930c71dc-stale-position.patch",
@@ -336,14 +336,15 @@
   "0167-dm36-fm-ramp.patch",
   "0168-rt3s-2m-softtx-fit.patch",
   "0169-rt3s-packet-channel-rx-audio.patch",
-  "0170-pkt-non-afsk-switch.patch"
+  "0170-pkt-non-afsk-switch.patch",
+  "0171-task-stacks.patch"
  ],
  "screens": {
   "160x120i5": 187,
   "160x128": 187,
   "240x320i10x5": 187
  },
- "tool_sha256": "5efe4d8bcbd010504ac52809695409ec6407353fa3ea02e46979e751c513860b",
+ "tool_sha256": "a23a4dd97d5beb7190a4cf46786a3152eb69f259f724d7685a5110007d8e0a34",
  "upstream": {
   "commit": "2bb59fe1b663fe5b158917b81ffb2731e35099eb",
   "subject": "Dual watch: find calls in progress in a look (#2003) (2026-12-18)",
