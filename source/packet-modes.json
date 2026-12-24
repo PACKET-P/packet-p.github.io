@@ -1,5 +1,79 @@
 {
  "boards": {
+  "dm1701": [
+   {
+    "carried": false,
+    "name": "GFSK 9600, AX.25 (G3RUH)",
+    "nino": 0,
+    "note": "not tried on this radio",
+    "short": "9600G",
+    "status": "not carried",
+    "tx": ""
+   },
+   {
+    "carried": false,
+    "name": "C4FSK 19200, IL2Pc",
+    "nino": 1,
+    "note": "not tried on this radio",
+    "short": "19200CI",
+    "status": "not carried",
+    "tx": ""
+   },
+   {
+    "carried": false,
+    "name": "GFSK 9600, IL2Pc",
+    "nino": 2,
+    "note": "not tried on this radio",
+    "short": "9600GI",
+    "status": "not carried",
+    "tx": ""
+   },
+   {
+    "carried": false,
+    "name": "C4FSK 9600, IL2Pc",
+    "nino": 3,
+    "note": "not tried on this radio",
+    "short": "9600CI",
+    "status": "not carried",
+    "tx": ""
+   },
+   {
+    "carried": false,
+    "name": "GFSK 4800, IL2Pc",
+    "nino": 4,
+    "note": "not tried on this radio",
+    "short": "4800GI",
+    "status": "not carried",
+    "tx": ""
+   },
+   {
+    "carried": false,
+    "name": "QPSK 3600, IL2Pc",
+    "nino": 5,
+    "note": "not tried on this radio",
+    "short": "3600QI",
+    "status": "not carried",
+    "tx": ""
+   },
+   {
+    "carried": true,
+    "name": "AFSK 1200, AX.25",
+    "nino": 6,
+    "note": "",
+    "short": "1200A",
+    "status": "not tested on this radio",
+    "tx": "tone generator"
+   },
+   {
+    "carried": true,
+    "name": "AFSK 1200, IL2Pc",
+    "nino": 7,
+    "note": "",
+    "short": "1200AI",
+    "status": "not tested on this radio",
+    "tx": "tone generator"
+   }
+  ],
   "dm32": [
    {
     "carried": true,

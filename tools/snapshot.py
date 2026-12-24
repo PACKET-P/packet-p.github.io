@@ -33,7 +33,7 @@ import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DM32_PACKET = os.path.join(HERE, "..", "DM32-packet")
-BOARDS = ["dm32", "dm36", "mduv380"]
+BOARDS = ["dm32", "dm36", "mduv380", "dm1701"]
 # The radios the site offers as beta (a label on their pages and in the flasher), by board id
 BETA = set()
 # PACKET/P's names for a radio where RadioFoundry's registry names it otherwise: the RT3S is the one sold most here
@@ -42,7 +42,11 @@ DISPLAY = {"mduv380": {"name": "Retevis RT3S / TYT MD-UV380 / UV390", "model": "
 	   "dm36": {"power": "4 W", "bands": "136-174 / 400-470 MHz",
 		    "summary": "All eight packet modes work on air against a DM-32UV. Tried on one radio so far.",
 		    # a full backup of the original firmware through this installer's route worked on a DM-36 (2026-12-18)
-		    "backup": {"stock": "full", "rfoundry": "full", "spi_size": 0x1000000}}}
+		    "backup": {"stock": "full", "rfoundry": "full", "spi_size": 0x1000000}},
+	   # RadioFoundry supports it; PACKET/P has never been run on one, so it is in development here (status, level:
+	   # repo.LEVEL_STATUS's "testing")
+	   "dm1701": {"level": "testing", "status": "testing",
+		      "summary": "In development: 1200A and 1200AI only. PACKET/P has never been run on this radio."}}
 # What the installer says and offers for a radio where RadioFoundry's board.toml [flash] is written for its developers:
 # the DM-36's is its bring-up plan. No update_mode: installing through Baofeng's update mode hasn't been tried on a
 # DM-36, so only the route through the chip's boot ROM (with a backup first) is offered
@@ -50,7 +54,10 @@ FLASH = {"dm36": {
 	"notice": "PACKET/P has been tried on one DM-36 so far. Make the backup when the installer offers it and keep the file.",
 	"bootloader": ["Turn the radio off and connect the programming cable.", "Hold PTT and SK1.",
 		       "Turn the radio on while you hold both keys.", "Release the keys."],
-	"update_mode": None}}
+	"update_mode": None},
+	 "dm1701": {
+	"notice": "PACKET/P has never been run on a DM-1701. Install it only to test it, and keep the stock firmware file: it is "
+		  "the way back."}}
 # The hardware build options PACKET/P releases offer (board.toml build_options): the values released, by board and
 # option. The RT3S's 5 W build only (POWER=10w isn't released). An option narrowed to one value loses its help, and
 # the radio its flash notice, since both are about choosing between the values

@@ -43,6 +43,7 @@ on when the build has every switch in Needs:
 
 | Switch | Feature | Notes |
 |---|---|---|
+| `PKT_NON_AFSK` | Packet modes above 1200 baud | The modes beyond 1200A and 1200AI. Left out on the Baofeng DM-1701, where nobody has tested them yet |
 | `PKT_BENCH` | Packet bench commands | Developer builds only |
 | `PKT_DIAG` | Packet receiver diagnostics | Developer builds only |
 | `PKT_RX_WIDE` | Wide receive filter for 9600 | Not listed on the page (the user's call) |
